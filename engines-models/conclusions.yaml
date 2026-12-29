@@ -277,15 +277,15 @@ services:
     tesla-v100s:
       first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
       others:
-      - {recipe: qwen3.8-27b/1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu, when: 'the answers matter more than the wait: it answered a little better, for one person at a time'}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-official, when: there is only one GPU}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. It answers right up to 256K and it takes more people than the others with documents of 32K,
-        measured with the original weights and version 1.6.0 of the engine. Qwen3.6 in one GPU is too slow with long documents.
-        The image is public.
+        measured with the original weights and version 1.6.0 of the engine. Qwen3.6 in one GPU is too slow with long
+        documents. The image is public. Qwen3.8 27B answered a little better, for one person at a time, but that was
+        measured without an image to download.
       evidence:
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: scale 1.0}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority, measure: documents/prefill_tok_s, condition: 'about 72,000'}
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority, measure: documents/prefill_tok_s, condition: 'about 72,000'}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: documents/users_follow_up_32k}
@@ -294,8 +294,7 @@ services:
       - {recipe: qwen3.8-27b/1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu, measure: documents/document_right_128k}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m, measure: documents/users_follow_up_128k}
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: documents/users_follow_up_32k}
-      not_measured: >-
-        Long documents with the merged weights
+      not_measured: Long documents with the merged weights
       date: '2026-12-29'
   vision:
     h100-nvl:
@@ -325,9 +324,10 @@ services:
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision
       others:
-      - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, when: 'more people with images on one GPU matter more than right answers, and there is no chat on it'}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, when: there is already a pair with it}
-      why: It is as right as Qwen4 and it needs half of the GPUs. Its image can be downloaded.
+      why: >-
+        It is as right as Qwen4 and it needs half of the GPUs. Its image can be downloaded. Gemma 4 takes more people on
+        one GPU, and it is less right; it was measured without a container image to download.
       evidence:
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/users_vision}
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/accuracy}
@@ -364,14 +364,16 @@ services:
       first: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16
       others:
       - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, when: speed or memory matter more than the last errors}
-      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-ct2, when: a language that Cohere does not have is needed}
-      why: The fewest errors in Spanish and several times the speed of Whisper.
+      - {recipe: whisper-large-v3-turbo/speaches-latest-cuda-6ec12ebf, when: a language that Cohere does not have is needed}
+      why: >-
+        The fewest errors in Spanish and several times the speed of Whisper.
       evidence:
       - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/x_real_time}
       - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, measure: stt/x_real_time}
       - {recipe: whisper-large-v3-turbo/speaches-0.8.3-ct2, measure: stt/wer_es}
-      date: '2026-12-28'
+      - {recipe: whisper-large-v3-turbo/speaches-latest-cuda-6ec12ebf, measure: stt/x_real_time}
+      date: '2026-12-29'
     tesla-v100s:
       first: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0
       others:
@@ -504,10 +506,9 @@ services:
       first: voxcpm2/audio.cpp-0.9.9-gguf-q8_0
       others:
       - {recipe: voxcpm2/pytorch-fp16, when: 'dialogues, which have not been tried in audio.cpp. Slower than real time'}
-      - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, when: 'dialogues of two voices, with the whole GPU for it'}
       why: >-
-        Clear voices in little memory, more than four times faster than real time, with an image that anyone can download.
-        In PyTorch the same model is slower than real time and gets more words wrong.
+        Clear voices in little memory, more than four times faster than real time, with an image that anyone can
+        download. In PyTorch the same model is slower than real time and gets more words wrong.
       evidence:
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/rtf}
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/wer_round_trip}
@@ -601,22 +602,20 @@ services:
     gb10:
       others:
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, when: it does not have to be live}
-      - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, when: 'it has to be live, from English to Spanish'}
       why: >-
         No good model translates live here: they add more than half a second. Only OPUS-MT does it, from English to
-        Spanish and with worse translations.
+        Spanish with worse translations and without an image to download.
       evidence:
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
       - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/sessions_slo}
       - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/comet}
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation
-      others:
-      - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, when: it does not have to be live}
       why: >-
-        The good one that holds the most people live, together with HY-MT3 1.8B, that has about the same quality.
+        The good one that holds the most people live, together with HY-MT3 1.8B, that has about the same quality. Index
+        Translate 9B, for what does not have to be live, was measured in an image that is not published.
       evidence:
       - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation, measure: translation/sessions_slo}
       - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
@@ -861,7 +860,7 @@ services:
     tesla-v100s:
       first: ovisocr3/1cat-vllm-1.6.1-public-image-direct
       others:
-      - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, when: 'the GPU is shared: it needs very little memory. Not in 1Cat, where its text comes out broken'}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official, when: 'the GPU is shared: it needs very little memory. Not in 1Cat, where its text comes out broken'}
       why: >-
         The fastest, and as right as the others, with each page straight to the engine and several at once.
       evidence:
@@ -870,6 +869,8 @@ services:
       - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/stability_failed_requests}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/f1_words}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/pages_per_min}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official, measure: ocr/pages_per_min_straight}
       date: '2026-12-29'
   classification:
     h100-nvl:
@@ -906,7 +907,7 @@ services:
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
       others:
-      - {recipe: clef-flash/llama.cpp-gguf-q8_0, when: 'there is no chat model on the GPU, or the probabilities have to be trusted'}
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, when: 'there is no chat model on the GPU, or the probabilities have to be trusted'}
       - {recipe: d3-flash/llama.cpp-gguf-q8_0, when: the last right answers matter and it has the whole GPU}
       why: >-
         As right as Clef Flash and several times as fast, by the probabilities of its first token, in the same server as
@@ -918,6 +919,8 @@ services:
       - {recipe: clef-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
       - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/accuracy}
       - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/accuracy}
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/decisions_per_s}
       not_measured: Classification with the public image
       date: '2026-12-29'
   extraction:
@@ -941,17 +944,15 @@ services:
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
       first: nuextract3/vllm-0.35.0-fp8-mtp2
-      others:
-      - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, when: the GPU is shared}
       why: >-
-        Almost every field right, but it takes the whole GPU. The GGUF fits beside others, and it is clearly worse and
-        slower.
+        Almost every field right, but it takes the whole GPU. The GGUF fits beside others, but it is clearly worse and
+        slower, and it was measured without an image to download.
       evidence:
       - {recipe: nuextract3/vllm-0.35.0-fp8-mtp2, measure: extraction/accuracy}
       - {recipe: nuextract3/vllm-0.35.0-fp8-mtp2, measure: extraction/documents_per_min}
       - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/accuracy}
       - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/memory_gb}
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: nuextract3/1cat-vllm-1.6.1-public
       why: >-
@@ -986,11 +987,11 @@ services:
     rtx-pro-4000-blackwell:
       first: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: z-image-turbo/diffusers-bf16, when: 'there is less memory left, and time does not matter'}
-      - {recipe: flux2-klein-4b/diffusers-bf16, when: speed matters and the image has no text}
+      - {recipe: flux2-klein-4b/sd.cpp-400a530-gguf-q8_0-official, when: speed matters and the image has no text}
       why: >-
-        Twice as fast as in Diffusers, with an image that anyone can download. It writes the text of the posters about as
-        well: all of it in 14 of 30, against 15. A request to edit an image stops its server: do not send them to it.
+        Twice as fast as in Diffusers, with an image that anyone can download. It writes the text of the posters about
+        as well: all of it in 14 of 30, against 15. A request to edit an image stops its server: do not send them to it.
+        In Diffusers it takes less memory, without an image to download.
       evidence:
       - {recipe: z-image-turbo/diffusers-bf16, measure: image/text_similarity}
       - {recipe: z-image-turbo/diffusers-bf16, measure: image/s_per_image}
@@ -998,14 +999,15 @@ services:
       - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/text_similarity}
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
+      - {recipe: flux2-klein-4b/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       date: '2026-12-29'
     tesla-v100s:
       first: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: flux2-klein-4b/diffusers-fp16, when: speed matters and the image has no text}
+      - {recipe: flux2-klein-4b/sd.cpp-400a530-gguf-q8_0-official, when: speed matters and the image has no text}
       why: >-
-        The best text in the image, with an image that anyone can download. The same engine compiled apart was stable for hours.
-        In Diffusers its images come out black on this GPU.
+        The best text in the image, with an image that anyone can download. The same engine compiled apart was stable
+        for hours. In Diffusers its images come out black on this GPU.
       evidence:
       - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/text_similarity}
       - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
@@ -1014,19 +1016,19 @@ services:
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/stability_failed_requests}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/text_similarity}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/s_per_image}
+      - {recipe: flux2-klein-4b/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       date: '2026-12-29'
   video:
     h100-nvl:
       first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: 'the time matters: the same model, in half of it, in an image that is not published'}
       - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official-tiles, when: 'the GPU is shared: half of the memory, for a little more time'}
       - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'a larger model is wanted, at 480p, with an image that anyone can download'}
       - {recipe: wan2.2-i2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'the same, from an image'}
       why: >-
-        At 720p, with an image that anyone can download. The video service of queve has the same model and makes twice as much,
-        but its image is not published, and videos can wait. On another GPU, one viewer who did not know which was which
-        found the videos of both about equal, and rather bad.
+        At 720p, with an image that anyone can download. The video service of queve has the same model and makes twice
+        as much, but its image is not published, and videos can wait. On another GPU, one viewer who did not know which
+        was which found the videos of both about equal, and rather bad.
       evidence:
       - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/video_s_per_hour}
       - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
@@ -1036,25 +1038,23 @@ services:
       not_measured: Which one makes better videos
       date: '2026-12-29'
     gb10:
-      first: wan2.2-ti2v-5b/diffusers
+      none: true
       why: >-
-        The only one with a time that can be accepted, and only for videos that can wait. The model of 14 B takes an
-        hour for each one. There is no image to download for it: that of sd.cpp, used on the other GPUs, has no version for Arm
-        with CUDA. By eye, on another GPU, the videos of this model are rather bad: this machine is better used for something
-        else.
+        None is recommended on this machine, and it is better used for something else. The only one with a time that can
+        be accepted, Wan 2.2 of 5 B in Diffusers, has no image to download, and that of sd.cpp, used on the other GPUs,
+        has no version for Arm with CUDA. It is slow, only for videos that can wait, and by eye, on another GPU, its
+        videos are rather bad. The model of 14 B takes an hour for each one.
       evidence:
       - {recipe: wan2.2-ti2v-5b/diffusers, measure: video/video_s_per_hour}
       - {recipe: wan2.2-i2v-a14b/wan2.2-bf16-offload, measure: video/video_s_per_hour_480p}
       date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
-      others:
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, when: 'the original weights are wanted: the same model, about as fast, in an image that is not published'}
       why: >-
         Two engines with the same model. One viewer who did not know which was which found their videos about equal, and
         rather bad, and preferred that of the official image of sd.cpp in four of five. So what decides is that it is no
-        slower, that it takes less memory and that anyone can download it. It takes minutes for each few seconds: it is for
-        videos that can wait.
+        slower, that it takes less memory and that anyone can download it: that of the other one is not published. It
+        takes minutes for each few seconds: it is for videos that can wait.
       evidence:
       - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81, condition: 50 steps}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/s_per_video_720p_81}
@@ -1067,12 +1067,11 @@ services:
       date: '2026-12-29'
     tesla-v100s:
       first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
-      others:
-      - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, when: 'the 5 s of the model are wanted in one go: about the same speed, and it fills the GPU'}
       why: >-
-        The only model that fits, and slow: about 20 minutes for 3.4 s of video, for videos that can wait. This image can be
-        downloaded, and leaves part of the GPU free. By eye, on another GPU, its videos are rather bad: this machine is
-        better used for something else.
+        The only model that fits, and slow: about 20 minutes for 3.4 s of video, for videos that can wait. This image
+        can be downloaded, and leaves part of the GPU free. By eye, on another GPU, its videos are rather bad: this
+        machine is better used for something else. The code of its authors makes the 5 s of the model in one go, but it
+        fills the GPU and it has no image to download.
       evidence:
       - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
       - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, measure: video/s_per_video_720p_121}
@@ -1081,28 +1080,26 @@ services:
     h100-nvl:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'a little less time matters: the same model, proven for hours, in an image that is not published'}
-      - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, when: 'somebody prefers how it sings: by ear, on another GPU, ten songs of each ended in a draw. In a test of ten songs here, two came out impossible to understand'}
       why: >-
-        Seconds for each song, with an image that anyone can download, and almost as fast as the music service of queve, that
-        has the same model in an image that is not published. HeartMuLa is much slower.
+        Seconds for each song, with an image that anyone can download, and almost as fast as the music service of queve,
+        that has the same model in an image that is not published. HeartMuLa is much slower.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
       - {recipe: heartmula-oss-3b/queve-music-bf16, measure: music/s_per_audio_minute}
-      not_measured: By ear, ACE-Step in audio.cpp. Hours of use of it
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, measure: music/s_per_audio_minute}
+      not_measured: 'By ear, ACE-Step in audio.cpp. Hours of use of it'
       date: '2026-12-29'
     gb10:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
-      others:
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'the time matters: the same model, in about half of it, in an image that is not published'}
-      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
-      - {recipe: ace-step-1.5-turbo/queve-music-bf16, when: 'it is background music, and speed matters'}
       why: >-
-        Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in the
-        transcriber, and it takes seconds for each song, with an image that anyone can download. HeartMuLa is much slower.
+        Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in
+        the transcriber, and it takes seconds for each song, with an image that anyone can download. The music service
+        of queve takes about half of the time with the same model, and less with the small one, for background music,
+        but its image is not published. HeartMuLa is much slower, and here it was measured without an image to download.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
@@ -1115,14 +1112,14 @@ services:
     rtx-pro-4000-blackwell:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'the time matters: the same model, in less than half of it, in an image that is not published'}
-      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         For music without lyrics: seconds for each piece, no voice in any of them, and by ear it is liked as much as
-        HeartMuLa, which puts a voice in some. With lyrics, one listener who did not know the model understood both as well
-        in ten songs and preferred each in four, so the speed decides. HeartMuLa in audio.cpp fits beside others. What was
-        listened to is ACE-Step in the music service of queve, whose image is not published. In audio.cpp, that anyone can
-        download, a program finds no voice in any piece without lyrics, and those of the songs are understood as well.
+        HeartMuLa, which puts a voice in some. With lyrics, one listener who did not know the model understood both as
+        well in ten songs and preferred each in four, so the speed decides. HeartMuLa in audio.cpp fits beside others.
+        What was listened to is ACE-Step in the music service of queve, whose image is not published. In audio.cpp, that
+        anyone can download, a program finds no voice in any piece without lyrics, and those of the songs are understood
+        as well. It takes more than twice the time than in that service.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/pieces_without_voice, condition: by ear}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 'without knowing the model; two'}
@@ -1138,17 +1135,18 @@ services:
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median, condition: take 1 of 2}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, measure: music/s_per_audio_minute}
       not_measured: 'By ear, ACE-Step in audio.cpp. Hours of use of it'
       date: '2026-12-29'
     tesla-v100s:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, when: 'the words have to be understood a little better: the same model, in an image that is not published'}
-      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
-        Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is slower
-        than real time. By ear they were compared only on the RTX, and it was a draw. Its image can be
-        downloaded.
+        Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is
+        slower than real time. By ear they were compared only on the RTX, and it was a draw. Its image can be
+        downloaded. In the music service of queve, whose image is not published, its words are understood a little
+        better.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
@@ -1157,12 +1155,13 @@ services:
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/s_per_audio_minute}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
+      - {recipe: heartmula-oss-3b/audio.cpp-gguf-q8_0-nano, measure: music/s_per_audio_minute}
       date: '2026-12-29'
   search:
     tesla-v100s:
       first: bge-m3/infinity-0.0.80-together
       others:
-      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, when: there are many searches at once}
+      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-published, when: 'there are many searches at once: this one, and another server of the same image with bge-m3'}
       why: >-
         The vectors and the reranker in one process do more searches with a few at once. With many at once, two servers
         hold better.
@@ -1171,8 +1170,9 @@ services:
       - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, measure: search/searches_per_min, condition: 4 at once}
       - {recipe: bge-m3/infinity-0.0.80-together, measure: search/searches_per_min, condition: 16 at once}
       - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, measure: search/searches_per_min, condition: 16 at once}
+      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-published, measure: search/reranks_per_min, condition: 4 at once}
       not_measured: 'Other models of vectors, and the other GPUs'
-      date: '2026-12-28'
+      date: '2026-12-29'
 lessons:
   people-and-requests:
     lesson: >-

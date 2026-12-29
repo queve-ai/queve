@@ -131,6 +131,7 @@ problems of others that the study keeps.
 |---|---|
 | `first` | The recipe to start with. Without it, none of those measured is good enough |
 | `public` | If nobody else can download the weights of `first`, the best ones that anyone can |
+| `none` | `true` if none is recommended there: `why` says the reason, and no recipe is named |
 | `others` | Other recipes, each with `when` it is the better one |
 | `why` | The reason, without figures |
 | `evidence` | The measures that say so: a recipe, `measure` (its service and its metric) and, if it has several, some words of the `condition` of the one meant. Each piece names one measure |

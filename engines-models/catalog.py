@@ -37,7 +37,7 @@ MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "u
 STATE = ({"model": TEXT, "state": TEXT, "gpus": WHOLE, "method": TEXT, "source": TEXT},
          {"choice": TEXT, "engine": TEXT, "version": TEXT, "format": TEXT, "note": TEXT})
 CONCLUSION = ({"why": TEXT, "evidence": list, "date": TEXT},
-              {"first": TEXT, "public": TEXT, "others": list, "not_measured": TEXT})
+              {"first": TEXT, "public": TEXT, "none": YES, "others": list, "not_measured": TEXT})
 OTHER = ({"recipe": TEXT, "when": TEXT}, {})
 LESSON = ({"lesson": TEXT, "evidence": list, "date": TEXT}, {})
 EVIDENCE = ({"recipe": TEXT, "measure": TEXT}, {"condition": TEXT})
@@ -207,8 +207,10 @@ def _conclusion(its: dict, gpu: str, where: str, catalog: dict, words: dict) -> 
     recipes = catalog["recipes"].get(gpu, {})
     named = [its.get("first"), its.get("public"), *(o.get("recipe") for o in its.get("others", []) if isinstance(o, dict))]
     wrong += [f"{where}: there is no recipe {name}" for name in named if name is not None and name not in recipes]
-    if "first" not in its and not its.get("not_measured") and not its.get("others"):
-        wrong.append(f"{where}: without a first, others or what is not measured is expected")
+    if its.get("none") and any(name is not None for name in named):
+        wrong.append(f"{where}: none, and it names a recipe")
+    if "first" not in its and not any(its.get(name) for name in ("none", "others", "not_measured")):
+        wrong.append(f"{where}: without a first, none, others or what is not measured is expected")
     if recipes.get(its.get("first"), {}).get("published") is False and "public" not in its:
         wrong.append(f"{where}: nobody else can download the weights of its first: public is expected")
     if recipes.get(its.get("public"), {}).get("published") is False:

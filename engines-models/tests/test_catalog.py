@@ -67,6 +67,8 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: c["recipes"]["rtx-pro-4000-blackwell"][conclusion(c, "agents", "rtx-pro-4000-blackwell")["first"]].update(published=False),
      "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
+    (lambda c: conclusion(c, "video", "gb10").pop("none"), "without a first"),
+    (lambda c: conclusion(c).update(none=True), "none, and it names a recipe"),
     (lambda c: c["conclusions"]["lessons"]["pairs"]["evidence"][0].pop("gpu"), "lacks gpu"),
 ])
 def test_what_the_check_refuses(change, why):
