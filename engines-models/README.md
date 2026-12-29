@@ -38,7 +38,7 @@ platform has to ask for the image by its digest and for the weights by their rev
 | `id` | Its name, the same one in every edition |
 | `report` | Who publishes it (`publisher`), the edition, or nothing if it is a draft, and the digest of the data |
 | `model` | Its name, `kind` (one of those of `vocabulary.yaml`), license and parameters, and what it `can` do with these options (`reasoning`, `tools`) |
-| `gpu` | The GPU that it is for, with its memory, and how many |
+| `gpu` | The GPU that it is for, with its memory, its generation (`compute_capability`, as nvidia-smi says it: `12.0`), and how many |
 | `engine` | Its name, version, image, digest and platform |
 | `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |

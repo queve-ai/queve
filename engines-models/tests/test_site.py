@@ -173,6 +173,13 @@ def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     assert {its["role"] for its in others} >= {"draft", "text_encoder", "vae"} and all("/" in its["repository"] for its in others)
 
 
+def test_a_program_compares_its_gpu_with_that_of_a_recipe():
+    listed = site["index"](REPORT)["gpus"]
+    said = {gpu: its["compute_capability"] for gpu, its in listed.items()}
+    assert said["tesla-v100s"] == "7.0" and said["gb10"] == "12.1" and said["rtx-pro-4000-blackwell"] == "12.0"
+    assert all(one["gpu"]["compute_capability"] == said[gpu] for gpu, names in REPORT["recipe_files"].items() for one in names.values())
+
+
 def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
     wrong = copy.deepcopy(CATALOG)
     gpu, name = next((gpu, name) for gpu, names in REPORT["recipe_files"].items() for name in names)

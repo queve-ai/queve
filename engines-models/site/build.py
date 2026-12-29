@@ -137,6 +137,12 @@ def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
 
 
+def capability(card: dict) -> str:
+    """The generation of a GPU as nvidia-smi says it (compute_cap): sm_121 is 12.1."""
+    digits = card["sm"].removeprefix("sm_")
+    return f"{digits[:-1]}.{digits[-1]}"
+
+
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
     """A whole recipe with what a program needs to offer it and to start it, without reading anything else. What is not known is not in it."""
     recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
@@ -152,7 +158,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "id": f"{gpu}/{name}",
         "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
         "model": {**{key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model}, **({"can": can} if can else {})},
-        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
+        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "compute_capability": capability(card), "count": recipe["gpus"]},
         "engine": {"name": engine, **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe},
                    "platform": "linux/arm64" if gpu in ARM else "linux/amd64"},
         "weights": _weights(recipe, model, options),
@@ -181,7 +187,8 @@ def index(whole: dict) -> dict:
         "format": "queve-recipes/1",
         "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"],
                    "date": None if said["draft"] else said["editions"][0]["date"], "digest": said["digest"]},
-        "gpus": {gpu: {key: card[key] for key in ("name", "memory_gb", "sm")} for gpu, card in whole["catalog"]["gpus"].items()},
+        "gpus": {gpu: {"name": card["name"], "memory_gb": card["memory_gb"], "compute_capability": capability(card)}
+                 for gpu, card in whole["catalog"]["gpus"].items()},
         "recipes": [{"id": one["id"], "file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],
                      "kind": one["model"]["kind"], "engine": one["engine"]["name"], "weights": one["weights"][0]["repository"],
                      **({"chosen": chosen[gpu, name]} if (gpu, name) in chosen else {})}
