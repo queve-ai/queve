@@ -1027,18 +1027,24 @@ services:
       - {recipe: wan2.2-i2v-a14b/wan2.2-bf16-offload, measure: video/video_s_per_hour_480p}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: wan2.2-ti2v-5b/queve-video-bf16-offload
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: '480p is enough: it is faster and takes less memory'}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, when: 'the original weights are wanted: the same model, about as fast, in an image that is not published'}
       why: >-
-        The only one that fits, at the limit of the memory of the GPU and with much of the RAM. It takes minutes for
-        each few seconds: it is for videos that can wait. Its engine is the video service of queve, whose image is not
-        published.
+        Two engines with the same model. One viewer who did not know which was which found their videos about equal, and
+        rather bad, and preferred that of the official image of sd.cpp in four of five. So what decides is that it is no
+        slower, that it takes less memory and that anyone can download it. It takes minutes for each few seconds: it is for
+        videos that can wait.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81, condition: 50 steps}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/s_per_video_720p_81}
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/s_per_video_480p}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/videos_preferred}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/videos_preferred}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_480p}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/memory_gb}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/memory_gb}
-      date: '2026-12-28'
+      not_measured: Hours of use of sd.cpp with videos
+      date: '2026-12-29'
     tesla-v100s:
       first: wan2.2-ti2v-5b/wan2.2-fp16
       why: >-

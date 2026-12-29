@@ -394,6 +394,7 @@ metrics:
   users_screening: Users of screening
   users_slo: Users at once that are in time
   users_vision: Users with images
+  videos_preferred: Videos preferred by eye
   video_s_per_hour: Seconds of video per hour, 720p
   video_s_per_hour_480p: Seconds of video per hour, 480p
   voice_start_p95: Start of the translated voice, p95
