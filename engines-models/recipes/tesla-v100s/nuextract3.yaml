@@ -1,11 +1,13 @@
 1cat-vllm-1.6.1:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: numind/NuExtract3
   revision: c99dc8f5641b866aa0192b6ea78f84bf9f3535f1
   gpus: 1
   options: '--max-model-len 32768 --gpu-memory-utilization 0.85 --dtype half --trust-remote-code --limit-mm-per-prompt ''{"image":
     99, "video": 0}'' --chat-template-content-format openai --generation-config vllm'
+  note: The image, with 1Cat 1.6.1 compiled here, is not published
 1cat-vllm-1.6.1-service:
   engine: 1cat-vllm
   version: 1.6.1

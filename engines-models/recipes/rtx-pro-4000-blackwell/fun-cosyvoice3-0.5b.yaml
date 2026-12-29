@@ -4,6 +4,7 @@ vllm-omni-0.34.0-fp16-voice-tts:
   image: vllm/vllm-omni:v0.34.0
   digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
   model: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
+  revision: 29e01c4e8d000f4bcd70751be16fa94bf3d85a18
   format: fp16
   gpus: 1
   options: --omni --trust-remote-code

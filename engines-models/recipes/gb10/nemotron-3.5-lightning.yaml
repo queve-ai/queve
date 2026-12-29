@@ -14,14 +14,16 @@ vllm-0.34.0-nvfp4-dspark3-nano:
 vllm-0.35.0-nvfp4-voice-translation:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  revision: bee7596271d1495f6992ae224aefde4410e816b8
   format: nvfp4
   gpus: 1
   options: --enable-prefix-caching --max-model-len 8192 --max-num-seqs 512 --gpu-memory-utilization 0.8
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 vllm-0.34.0-nvfp4-dspark3:
   engine: vllm
   version: 0.34.0

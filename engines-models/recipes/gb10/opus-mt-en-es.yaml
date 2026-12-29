@@ -1,5 +1,7 @@
 transformers-fp32-voice-translation:
   engine: transformers
+  image_published: false
   model: Helsinki-NLP/opus-mt-en-es
+  revision: 5bc4493d463cf000c1f0b50f8d56886a392ed4ab
   format: fp32
   gpus: 1

@@ -4,6 +4,7 @@ vllm-omni-0.34.0-bf16-voice-to-voice:
   image: vllm/vllm-omni:v0.34.0
   digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
   model: Qwen/Qwen3-Omni-30B-A3B-Instruct
+  revision: 26291f793822fb6be9555850f06dfe95f2d7e695
   format: bf16
   gpus: 1
   options: '--omni --stage-overrides ''{"0": {"devices": "0", "gpu_memory_utilization": 0.74, "max_model_len": 32768}, "1":

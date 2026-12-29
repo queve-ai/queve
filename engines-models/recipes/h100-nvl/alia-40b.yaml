@@ -1,11 +1,13 @@
 vllm-0.35.0-fp8-voice-minutes:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: BSC-LT/ALIA-40b-instruct-2606
+  revision: 70c037ff3ef449f6716be15d4a9fea49d27b32cd
   format: fp8
   gpus: 1
   options: --enable-prefix-caching --max-model-len 32768 --quantization fp8
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

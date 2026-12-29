@@ -1,5 +1,7 @@
 gigaam-fp32-voice-captions:
   engine: gigaam
+  image_published: false
   model: ai-sage/GigaAM-Multilingual-v2
+  revision: c9d7aee4afe99fcc50064ac3ebab35d7db6fbc36
   format: fp32
   gpus: 1

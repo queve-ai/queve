@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-bf16-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: IndexTeam/Index-Translate-2B
+  revision: 9bc08445315723eb9b77d1b93505915eb03c3f01
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 8192 --gpu-memory-utilization 0.5 --dtype half

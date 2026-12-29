@@ -5,7 +5,9 @@ transformers:
   gpus: 1
 transformers-fp16-voice-stt:
   engine: transformers
+  image_published: false
   model: CohereLabs/cohere-transcribe-2.0
+  revision: e7a14c47621a0b2f905fe22e42f601ac0e218201
   format: fp16
   gpus: 1
 audio.cpp-0.9.9-gguf-q8_0:

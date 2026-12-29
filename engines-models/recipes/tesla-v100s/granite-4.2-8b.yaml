@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-fp16-voice-minutes:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: ibm-granite/granite-4.2-8b
+  revision: a7042144125ce5ae64f89610e8289647fc000b9a
   format: fp16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 65536 --dtype half
@@ -11,7 +13,9 @@
 1cat-vllm-1.6.1-fp16-voice-live-minutes:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: ibm-granite/granite-4.2-8b
+  revision: a7042144125ce5ae64f89610e8289647fc000b9a
   format: fp16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 32768 --dtype half

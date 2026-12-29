@@ -1,7 +1,9 @@
 vllm-0.35.0-fp8-voice-stt:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: mistralai/Voxtral-Small-24B-2507
+  revision: da5b42409f279fdd92febee0511a6c32828569c1
   format: fp8
   gpus: 1
   options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
@@ -9,4 +11,4 @@ vllm-0.35.0-fp8-voice-stt:
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

@@ -1,30 +1,40 @@
 sherpa-onnx-fp32-voice-translated-captions:
   engine: sherpa-onnx
+  image_published: false
   model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  revision: 88535ae65d52ba59d5234be261df60176ab848a3
   format: onnx
   quantization: ONNX in FP32
   gpus: 1
   note: With Hy-MT3 1.8B for the translation
 nemo-fp32-voice-captions:
   engine: nemo
+  image_published: false
   model: nvidia/nemotron-3.5-asr-streaming-0.6b
+  revision: ea30d66debe3740a08b573244286791d423d6b3e
   format: fp32
   gpus: 1
 sherpa-onnx-int8-voice-captions-160ms:
   engine: sherpa-onnx
+  image_published: false
   model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-160ms-int8-2026-06-11
+  revision: b3a4dbde84fba1a13cb4270e6730b525ac6a2db6
   format: onnx
   quantization: ONNX in INT8
   gpus: 1
 sherpa-onnx-int8-voice-captions-560ms:
   engine: sherpa-onnx
+  image_published: false
   model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11
+  revision: ab43d895f5985b1bbab8b6eac8607fcdc05343f3
   format: onnx
   quantization: ONNX in INT8
   gpus: 1
 sherpa-onnx-fp32-voice-captions-80ms:
   engine: sherpa-onnx
+  image_published: false
   model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  revision: 88535ae65d52ba59d5234be261df60176ab848a3
   format: onnx
   quantization: ONNX in FP32
   gpus: 1

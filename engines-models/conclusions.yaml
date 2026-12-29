@@ -312,13 +312,13 @@ services:
         Images with the merged weights
       date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat
+      first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision
       others:
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, when: 'few people, or the same GPU has agents: it reads charts and tables a little better'}
       why: Several times the people of Qwen4 with an image, and almost as many right answers.
       evidence:
-      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: vision/users_vision}
-      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: vision/accuracy}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision, measure: vision/users_vision}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision, measure: vision/accuracy}
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/users_vision}
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/accuracy}
       date: '2026-12-28'

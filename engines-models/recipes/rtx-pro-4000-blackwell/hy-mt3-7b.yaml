@@ -1,7 +1,9 @@
 vllm-0.35.0-fp8-voice-translation:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: tencent/Hy-MT3-7B-FP8
+  revision: 890a023b5ab94a5be510892d68ea2de81865fffd
   format: fp8
   gpus: 1
   options: --enable-prefix-caching --max-model-len 8192
@@ -9,4 +11,4 @@ vllm-0.35.0-fp8-voice-translation:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

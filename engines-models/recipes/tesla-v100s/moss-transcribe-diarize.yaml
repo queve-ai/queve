@@ -1,5 +1,7 @@
 transformers-fp16-voice-stt:
   engine: transformers
+  image_published: false
   model: OpenMOSS-Team/MOSS-Transcribe-Diarize
+  revision: 10304d926740cf5a5cee05a268086e3265197910
   format: fp16
   gpus: 1

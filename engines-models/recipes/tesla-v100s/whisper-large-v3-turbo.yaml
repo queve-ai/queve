@@ -8,7 +8,9 @@ speaches:
   note: faster-whisper
 transformers-fp16-voice-captions:
   engine: transformers
+  image_published: false
   model: openai/whisper-large-v3-turbo
+  revision: 41f01f3fe87f28c78e2fbf8b568835947dd65ed9
   format: fp16
   gpus: 1
 whisperlive-fp16-voice-captions:
@@ -16,6 +18,7 @@ whisperlive-fp16-voice-captions:
   image: ghcr.io/collabora/whisperlive-gpu:latest
   digest: sha256:c60dd2b50e1a12b223f45f2e826988b7074ff9e74b7d7f6d212bdf14a31fefea
   model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
   format: fp16
   gpus: 1
 speaches-latest-cuda-6ec12ebf:

@@ -1,6 +1,7 @@
 1cat-vllm-1.6.1-bf16-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: utter-project/EuroLLM-9B-Instruct-2512
   format: bf16
   gpus: 1

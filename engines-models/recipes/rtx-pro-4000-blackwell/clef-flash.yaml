@@ -1,6 +1,7 @@
 llama.cpp-v1.1.1-gguf-q8_0:
   engine: llama.cpp
   version: v1.1.1
+  image_published: false
   model: ggml-org/Clef-Flash-GGUF
   revision: c3d925454595d792d5333da8b35f3c09911f7568
   file: Clef-Flash-Q8_0.gguf
@@ -8,9 +9,9 @@ llama.cpp-v1.1.1-gguf-q8_0:
   quantization: Q8_0
   gpus: 1
   options: -ngl 999 -fa on --jinja --metrics -np 16 -b 4096 -ub 4096
-  note: 'It is asked through POST /v1/systemone, not through chat/completions: model, state (the text) and questions; it answers
-    with the probabilities of each question. A question of yes or no comes in the form of llama.cpp, {"type": "noul", "noul":
-    the probability of yes}'
+  note: 'It is asked through POST /v1/systemone, not through chat/completions: model, state (the text) and questions; it
+    answers with the probabilities of each question. A question of yes or no comes in the form of llama.cpp, {"type": "noul",
+    "noul": the probability of yes}. The image, with llama.cpp v1.1.1 compiled here, is not published'
 llama.cpp-v1.1.1-gguf-q8_0-official:
   engine: llama.cpp
   version: v1.1.1

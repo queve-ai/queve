@@ -7,11 +7,18 @@ vllm-cohere-asr-bf16:
   engine: vllm
   version: cohere-asr
   image: vllm/vllm-openai
-  digest: sha256:e9017cae
+  digest: sha256:e9017cae8e0c7ef40f68fe4dd811b355a327fb88bf5d0449b9e6d5f4b3480901
   model: CohereLabs/cohere-transcribe-2.0-vllm
   revision: faabecdb2427a8a7d2ea1715927cb8cf8caf4f25
   format: bf16
   gpus: 1
+  options: --trust-remote-code --max-num-seqs 1024 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.15
+  environment:
+    VLLM_USE_V2_MODEL_RUNNER: '1'
+    VLLM_MAX_AUDIO_PREPROCESS_WORKERS: '3'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '4000'
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '700'
+    VLLM_MAX_AUDIO_DECODE_BYTES: '536870912'
   note: 0.15 of the memory
 vllm-cohere-asr-bf16-service:
   engine: vllm
@@ -37,6 +44,8 @@ vllm-cohere-asr-v2-nano:
   note: For recordings of more than 10 minutes, also VLLM_MAX_AUDIO_DECODE_DURATION_S=4000
 transformers-bf16-voice-stt:
   engine: transformers
+  image_published: false
   model: CohereLabs/cohere-transcribe-2.0
+  revision: e7a14c47621a0b2f905fe22e42f601ac0e218201
   format: bf16
   gpus: 1

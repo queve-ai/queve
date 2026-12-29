@@ -1,22 +1,26 @@
 vllm-0.35.0-bf16-voice-minutes:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: ibm-granite/granite-4.2-8b
+  revision: a7042144125ce5ae64f89610e8289647fc000b9a
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 65536
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 vllm-0.35.0-bf16-voice-live-minutes:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: ibm-granite/granite-4.2-8b
+  revision: a7042144125ce5ae64f89610e8289647fc000b9a
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 32768
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

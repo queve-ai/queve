@@ -13,6 +13,8 @@ speaches-onnx:
   note: JSON answers, as on the RTX PRO 4000
 nemo-bf16-voice-stt:
   engine: nemo
+  image_published: false
   model: nvidia/parakeet-tdt-0.6b-v3
+  revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
   format: bf16
   gpus: 1

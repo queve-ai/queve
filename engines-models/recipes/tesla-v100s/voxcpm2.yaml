@@ -7,6 +7,7 @@ pytorch-fp16:
   note: PyTorch SDPA
 pytorch-fp16-voice-tts:
   engine: pytorch
+  image_published: false
   model: openbmb/VoxCPM2
   revision: 7936080b41163874f38610f46f438e2c0757f9fd
   format: fp16

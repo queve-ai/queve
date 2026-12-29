@@ -1,10 +1,14 @@
 nemo-bf16-voice-captions:
   engine: nemo
+  image_published: false
   model: nvidia/nemotron-labs-unified-asr-0.6b
+  revision: 023ce907267a09a308a5cb69239447cb3d0c1597
   format: bf16
   gpus: 1
 nemo-bf16-voice-stt:
   engine: nemo
+  image_published: false
   model: nvidia/nemotron-labs-unified-asr-0.6b
+  revision: 023ce907267a09a308a5cb69239447cb3d0c1597
   format: bf16
   gpus: 1
