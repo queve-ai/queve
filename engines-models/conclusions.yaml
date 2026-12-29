@@ -736,7 +736,7 @@ services:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time, condition: AMI meetings}
       date: '2026-12-29'
     tesla-v100s:
-      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes
       others:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, when: there are four GPUs}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, when: 'speed matters: it scored the same, and it is several times as fast'}
@@ -744,6 +744,7 @@ services:
         Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. The model that
         scored the minutes is Qwen3.6 itself, and there were few meetings.
       evidence:
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_coverage}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/reference_recall}
@@ -752,7 +753,7 @@ services:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
-      date: '2026-12-28'
+      date: '2026-12-29'
   live_minutes:
     h100-nvl:
       first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-live-minutes
@@ -800,16 +801,16 @@ services:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
       date: '2026-12-29'
     tesla-v100s:
-      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-live-minutes
       why: >-
         As good as any of the others here, on one GPU. None of them is very faithful: somebody has to read them. The
         model that scored the minutes is Qwen3.6 itself, and there were few meetings.
       evidence:
-      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_coverage}
       - {recipe: granite-4.2-8b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
-      date: '2026-12-28'
+      date: '2026-12-29'
   ocr:
     h100-nvl:
       first: ovisocr3/vllm-0.35.0-bf16
