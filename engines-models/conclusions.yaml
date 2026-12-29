@@ -609,19 +609,19 @@ services:
       - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/comet}
       date: '2026-12-28'
     tesla-v100s:
-      first: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation
+      first: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation
       others:
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, when: it does not have to be live}
       why: >-
         The good one that holds the most people live, together with HY-MT3 1.8B, that has about the same quality.
       evidence:
-      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation, measure: translation/sessions_slo}
       - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
       - {recipe: hy-mt3-1.8b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo, condition: each sentence when it ends}
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
       not_measured: Other pairs of languages with it
-      date: '2026-12-28'
+      date: '2026-12-29'
   translated_captions:
     h100-nvl:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
@@ -1388,6 +1388,7 @@ lessons:
     lesson: >-
       If people and batch work share an engine, it needs priorities. llama.cpp has none, and a person waits for what is in the
       queue; with vLLM and 1Cat-vLLM, that person goes before the queue, and only waits for what is already running.
+      SGLang has priorities too; vLLM-Omni, audio.cpp and sd.cpp have none.
     evidence:
     - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-nano, measure: chat/priority_wait}
     - {gpu: rtx-pro-4000-blackwell, recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-nano, measure: chat/priority_wait}

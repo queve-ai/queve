@@ -12,3 +12,6 @@ vllm-omni-0.34.0:
   revision: f332072aa78be7aecdf3ee76d5c247082da564a6
   gpus: 1
   options: --omni
+  request:
+    num_inference_steps: 9
+    guidance_scale: 0.0

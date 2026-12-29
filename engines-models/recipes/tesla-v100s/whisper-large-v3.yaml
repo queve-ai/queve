@@ -19,3 +19,4 @@ speaches:
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: 'The image queveai/vllm-volta:1.6.1 does not do for it: it has no libraries for audio'

@@ -6,6 +6,19 @@ vllm-omni-0.34.0-nvfp4-autoround:
   format: nvfp4
   quantization: AutoRound
   gpus: 1
+  request:
+    num_frames: 81
+    fps: 16
+    num_inference_steps: 40
+    guidance_scale: 4.0
+    guidance_scale_2: 3.0
+    boundary_ratio: 0.875
+    flow_shift: 5.0
+  model: intel-ai/Wan2.2-T2V-A14B-Diffusers-NVFP4-AutoRound
+  revision: 71ab6f676b92281b01c9b2fc362aeb5cc2ef53b5
+  options: --omni --enforce-eager --vae-use-tiling
+  environment:
+    PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
 vllm-omni-nvfp4-autoround-nano:
   engine: vllm-omni
   version: 0.34.0
@@ -18,3 +31,11 @@ vllm-omni-nvfp4-autoround-nano:
   options: --omni --enforce-eager --vae-use-tiling
   environment:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+  request:
+    num_frames: 81
+    fps: 16
+    num_inference_steps: 40
+    guidance_scale: 4.0
+    guidance_scale_2: 3.0
+    boundary_ratio: 0.875
+    flow_shift: 5.0

@@ -1,3 +1,13 @@
+1cat-vllm-1.6.1-bf16-public-image-translation:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: BSC-LT/salamandraTA-2b-instruct
+  revision: 655f4ef2152ee365b4c8cc8a6f743329fbbc024f
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192 --gpu-memory-utilization 0.5 --dtype half
 1cat-vllm-1.6.1-bf16-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
