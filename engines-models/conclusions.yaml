@@ -502,20 +502,22 @@ services:
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
       date: '2026-12-29'
     tesla-v100s:
-      first: voxcpm2/pytorch-fp16
+      first: voxcpm2/audio.cpp-0.9.9-gguf-q8_0
       others:
-      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, when: 'it has to be faster than real time, or with an image that anyone can download'}
+      - {recipe: voxcpm2/pytorch-fp16, when: 'dialogues, which have not been tried in audio.cpp. Slower than real time'}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, when: 'dialogues of two voices, with the whole GPU for it'}
       why: >-
-        Clear voices in little memory, but in PyTorch a little slower than real time: it is for speech that can wait. In
-        audio.cpp the same model is several times faster than real time, and its quality is only checked with a few sentences.
+        Clear voices in little memory, more than four times faster than real time, with an image that anyone can download.
+        In PyTorch the same model is slower than real time and gets more words wrong.
       evidence:
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/rtf}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/wer_round_trip}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
       - {recipe: voxcpm2/pytorch-fp16, measure: tts/wer_round_trip}
       - {recipe: voxcpm2/pytorch-fp16, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16, measure: tts/wer_round_trip_dialogue}
-      not_measured: 'In audio.cpp, the bench of quality, how long it takes to start to speak, and hours of stability'
+      not_measured: 'In audio.cpp, dialogues, what people think of the voice, and hours of stability'
       date: '2026-12-29'
   captions:
     h100-nvl:
