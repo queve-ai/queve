@@ -1,0 +1,52 @@
+queveai/speaches-spanish: what it changes, the third-party software under the GPL and the LGPL, and where its source code is.
+
+It is the image ghcr.io/speaches-ai/speaches:0.8.3-cuda with two modules more, kokoro_spanish.py and spanish_figures.py (Apache-2.0),
+and two files of Speaches changed to call them: speaches/executors/kokoro/utils.py and speaches/routers/speech.py. install.py has the
+exact changes: https://github.com/queve-ai/queve/tree/main/images/speaches-spanish
+
+kokoro_spanish.py imports phonemizer. Apache-2.0 is compatible with GPL-3.0: together, they are distributed under the GPL-3.0.
+
+What says the phonemes, without changes:
+  phonemizer-fork 3.3.1, GPL-3.0-or-later   https://pypi.org/project/phonemizer-fork/3.3.1/#files
+  espeak-ng 1.52.0, GPL-3.0-or-later        https://github.com/espeak-ng/espeak-ng/tree/1.52.0
+    in the wheel espeakng-loader 0.2.4, built with
+    https://github.com/thewh1teagle/espeakng-loader/tree/146599e29be31bf17d99f0bcb7dbb2f92aef3d95
+Others that the official image has, without changes:
+  aiostream 0.7.0, GPL-3.0                  https://pypi.org/project/aiostream/0.7.0/#files
+  espeak-ng 1.52.0.1, GPL-3.0-or-later      https://github.com/rhasspy/espeak-ng/tree/0f65aa301e0d6bae5e172cc74197d32a6182200f
+    in the wheel piper_phonemize 1.2.0, built with
+    https://github.com/fedirz/piper-phonemize/tree/8a88b53a8f3fc1080058d2ced3e14222f9ce2e87
+  The wheel av 14.4.0 has FFmpeg 7.1.1 with x264, under the GPL-3.0-or-later as a whole:
+    How it is built, with the patches       https://github.com/PyAV-Org/pyav-ffmpeg/tree/7.1.1-4
+    FFmpeg 7.1.1                            https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz
+    x264, GPL-2.0-or-later                  https://code.videolan.org/videolan/x264/-/tree/32c3b801191522961102d4bea292cdb61068d0dd
+  The wheel soundfile 0.13.1 has libsndfile, LGPL-2.1-or-later
+                                            https://github.com/bastibe/libsndfile-binaries
+
+The packages of Ubuntu, FFmpeg 6.1.1 among them, have their licenses in /usr/share/doc/, and their source code in
+https://snapshot.ubuntu.com/. The text of the GPL-3.0 is in /usr/share/common-licenses/GPL-3. The other packages of Python have their
+licenses in their *.dist-info folders. The libraries of CUDA are of NVIDIA, under its own terms: /NGC-DL-CONTAINER-LICENSE.
+
+Speaches 0.8.3 (https://github.com/speaches-ai/speaches/tree/v0.8.3) has this license:
+
+MIT License
+
+Copyright (c) 2024 Fedir Zadniprovskyi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
