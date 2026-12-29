@@ -16,7 +16,7 @@ infinity-0.0.80-together:
   model: BAAI/bge-m3
   revision: 5617a9f61b028005a4858fdac845db406aefb181
   gpus: 1
-  options: --engine torch --device cuda --dtype float16 --batch-size 32
-  note: 'The two models in one process: its command (v2) has another --model-id, that of BAAI/bge-reranker-v2-m3, revision
-    953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e. The published image of Infinity, unchanged: its reranker gives the sigmoid of
-    the score unless raw_scores is asked for'
+  options: --model-id BAAI/bge-reranker-v2-m3 --revision 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e --engine torch --device
+    cuda --dtype float16 --batch-size 32
+  note: 'The two models in one process. The published image of Infinity, unchanged: its reranker gives the sigmoid of the
+    score unless raw_scores is asked for'

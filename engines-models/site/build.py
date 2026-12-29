@@ -51,6 +51,7 @@ LAUNCH = {
                ["-m sglang.launch_server", "--model-path {model}", "--revision {revision}", "--host 0.0.0.0", "--port 8000"]),
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
                   ["--hf-repo {model}:{quantization}", "--host 0.0.0.0", "--port 8080"]),
+    "infinity": (["-p 127.0.0.1:8000:7997", "-v models:/app/.cache"], ["v2", "--model-id {model}", "--revision {revision}"]),
 }
 
 

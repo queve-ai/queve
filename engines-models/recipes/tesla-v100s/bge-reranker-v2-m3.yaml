@@ -35,5 +35,5 @@ infinity-0.0.80-published:
   revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
   format: fp16
   gpus: 1
-  options: v2 --engine torch --device cuda --dtype float16 --batch-size 32
+  options: --engine torch --device cuda --dtype float16 --batch-size 32
   note: The published image, with only the reranker. It gives the sigmoid of the score
