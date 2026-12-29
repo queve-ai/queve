@@ -8,7 +8,7 @@ on:
         description: One of images/images.yaml
         required: true
         type: choice
-        options: [diarization, diarization-volta, vllm-audio, vllm-omni-voxcpm, vllm-volta]
+        options: [diarization, diarization-volta, sherpa-onnx, sherpa-onnx-volta, vllm-audio, vllm-omni-voxcpm, vllm-volta]
 permissions:
   contents: read
 concurrency:

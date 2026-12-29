@@ -1,0 +1,10 @@
+-r requirements.in
+sherpa-onnx @ https://huggingface.co/csukuangfj2/sherpa-onnx-wheels/resolve/ffa6227300b1b35d11c188e9796986fa65b9e821/cuda/2.0.4/sherpa_onnx-2.0.4%2Bcuda12.cudnn9.onnxruntime1.32.0-cp312-cp312-linux_x86_64.whl#sha256=2d46d126ca3fe3d3967432ff2badefa02daa94f39678a8dd391a3c1f05951e62
+# ONNX Runtime 1.32 needs CUDA 12.8 or later.
+nvidia-cuda-runtime-cu12>=12.8,<13
+nvidia-cublas-cu12>=12.8,<13
+nvidia-cufft-cu12>=11.3,<12
+nvidia-curand-cu12>=10.3,<11
+nvidia-cuda-nvrtc-cu12>=12.8,<13
+# After 9.10, cuDNN fails on Volta (CUDNN_STATUS_EXECUTION_FAILED_CUDART in the LSTM of the decoder).
+nvidia-cudnn-cu12>=9.5,<9.11

@@ -1,0 +1,11 @@
+-r requirements.in
+sherpa-onnx @ https://huggingface.co/csukuangfj2/sherpa-onnx-wheels/resolve/ffa6227300b1b35d11c188e9796986fa65b9e821/cuda/2.0.4/sherpa_onnx-2.0.4%2Bcuda13.cudnn9.onnxruntime1.32.0-cp312-cp312-linux_x86_64.whl#sha256=bb50346b198abb3f2439f69023989550106e90b27e8e308f63e60a63d7c7c2cd ; platform_machine == "x86_64"
+nvidia-cuda-runtime>=13.0,<13.1
+nvidia-cublas>=13.0,<13.2
+nvidia-cufft>=12.0,<12.1
+nvidia-curand>=10.4,<10.4.1
+nvidia-cuda-nvrtc>=13.0,<13.1
+nvidia-nvjitlink>=13.0,<13.1
+# Those of each measure.
+nvidia-cudnn-cu13==9.29.0.40 ; platform_machine == "x86_64"
+nvidia-cudnn-cu13==9.14.0.64 ; platform_machine == "aarch64"

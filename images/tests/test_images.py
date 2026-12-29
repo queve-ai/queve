@@ -38,7 +38,11 @@ def test_the_workflow_offers_every_image():
 
 def test_the_bases_and_the_actions_are_fixed():
     for name in FOLDERS:
-        for base in re.findall(r"^FROM (\S+)", (IMAGES / name / "Dockerfile").read_text(), re.M):
+        text = (IMAGES / name / "Dockerfile").read_text()
+        stages = re.findall(r"^FROM \S+ AS (\S+)", text, re.M)
+        for base in re.findall(r"^FROM (\S+)", text, re.M):
+            if base in stages or base.replace("${TARGETARCH}", "amd64") in stages:
+                continue
             assert re.search(r"@sha256:[0-9a-f]{64}$", base), name
     for action in re.findall(r"uses: (\S+)", WORKFLOW.read_text()):
         assert re.search(r"@[0-9a-f]{40}$", action), action
