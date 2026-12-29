@@ -4,7 +4,6 @@ services:
   chat:
     h100-nvl:
       first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
-      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8
       others:
       - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: 'Spanish without words of other languages matters more than people at once, and its reasoning can stay on: how to turn it off is not known'}
       - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-bf16, when: many short requests at once and no hard questions}
@@ -12,7 +11,7 @@ services:
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. It holds the most people with pauses, and the same server does agents, images and documents.
         Qwen3.6 takes more requests without pauses, but it is a much worse agent. The people were measured with the
-        public weights.
+        original weights.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3, measure: languages/leaks_es}
@@ -28,15 +27,14 @@ services:
         same GPU
       date: '2026-12-29'
     gb10:
-      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
-      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service
       others:
       - {recipe: qwen3.5-9b/vllm-0.35.0-nvfp4, when: only chat is needed and the people at once matter more than agents or long documents}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. One model does chat, agents and long documents, and there is memory for its cache. The
         bandwidth of the memory is the limit, so each person gets few tokens per second. The people with pauses were
-        measured with these weights; the requests without pauses, with the public ones.
+        measured with these weights; the requests without pauses, with the original ones.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: 'presence_penalty 0'}
@@ -49,7 +47,7 @@ services:
     rtx-pro-4000-blackwell:
       first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat
       others:
-      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, when: the same GPU also has to serve agents}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual, when: the same GPU also has to serve agents}
       - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-awq, when: the GPU is shared with other models and a small one is enough}
       why: >-
         It holds several times the people of Qwen4, that only fits in 24 GB with llama.cpp and part of it out of the GPU. The
@@ -86,14 +84,13 @@ services:
   rag:
     h100-nvl:
       first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
-      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8
       others:
       - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: the GPU is only for RAG with people who make pauses}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. As many requests without pauses as any other model of its quality, and the same server as chat
         and agents. Muse Glimmer held more people with pauses, but fewer requests without them. The people were
-        measured with the public weights.
+        measured with the original weights.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: rag/people_paused}
@@ -104,12 +101,11 @@ services:
         RAG on its own with the merged weights
       date: '2026-12-29'
     gb10:
-      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
-      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. The same model as chat. The people with pauses were measured with these weights; the requests
-        without pauses, twice those of Mistral 5 Nano, with the public ones.
+        without pauses, twice those of Mistral 5 Nano, with the original ones.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: rag/users_slo}
@@ -143,7 +139,6 @@ services:
   agents:
     h100-nvl:
       first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
-      public: qwen4-35b-a3b/vllm-qwen4-fp8-service
       others:
       - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, when: 'agents are the main use: it solves more and goes faster with many at once. Its license asks for an agreement to offer it as a service'}
       - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: Mistral 5 Nano cannot be used because of its license and the GPU is mostly for agents}
@@ -162,14 +157,13 @@ services:
       - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: agents/solved_16_sessions}
       date: '2026-12-29'
     gb10:
-      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
-      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service
       others:
       - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4, when: 'the machine is only for agents: it is too slow for chat. Its license asks for an agreement to offer it as a service'}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. It solves about the same as Mistral 5 Nano and it leaves room for people in the chat. The
-        others solve far fewer tasks. The sessions at once were measured with the public weights; the merged ones did
+        others solve far fewer tasks. The sessions at once were measured with the original weights; the merged ones did
         24 hours of chat and agents.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv12, measure: chat/stability_failed_requests}
@@ -182,8 +176,7 @@ services:
         The batch of agents on its own with the merged weights
       date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k
-      public: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs
+      first: qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. The only one with a license without limits that solves most of the tasks in 24 GB. It is slow:
@@ -203,15 +196,14 @@ services:
       date: '2026-12-29'
     tesla-v100s:
       first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
-      public: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority
       others:
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, when: there is only one GPU and one or two agents}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. Two GPUs solve almost every task, up to eight agents at once. In one GPU its window is too
         small with 1Cat, and with llama.cpp it does far fewer tasks per hour. The eight sessions on their own were
-        measured with the public weights; six batches, with both, and they solve the same. The public image was measured
-        for six hours with four agents and 16 people, with the public weights and without failures; the rest is of version
+        measured with the original weights; six batches, with both, and they solve the same. The public image was measured
+        for six hours with four agents and 16 people, with the original weights and without failures; the rest is of version
         1.6.0 of the engine.
       evidence:
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
@@ -231,12 +223,11 @@ services:
   documents:
     h100-nvl:
       first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
-      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k
       others:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, when: 'the documents have more than 128K'}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
-        the same size. Its window is of 128K. With the public weights and a window of 256K it had the fastest first
+        the same size. Its window is of 128K. With the original weights and a window of 256K it had the fastest first
         token with a new document, and the most people with a new one at once.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone, measure: documents/questions_per_min_reasoning, condition: '48 users'}
@@ -249,12 +240,11 @@ services:
         with a document of 128K
       date: '2026-12-29'
     gb10:
-      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
-      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. Twice the people of Qwen3.6 with long documents and the same right answers, measured with the
-        public weights. The first question about a new document takes long: the next ones reuse it.
+        original weights. The first question about a new document takes long: the next ones reuse it.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
       - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/users_follow_up_128k}
@@ -266,14 +256,13 @@ services:
         Long documents with the merged weights
       date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k
-      public: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs
+      first: qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual
       others:
       - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf, when: several people ask about documents of up to 32K}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. The one that answers right about documents of 128K, for one person at a time and with a long
-        wait for the first answer: measured with the public weights. Gemma 4 in vLLM takes more people, but it gets
+        wait for the first answer: measured with the original weights. Gemma 4 in vLLM takes more people, but it gets
         lost in long documents.
       evidence:
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: languages/leaks_es}
@@ -287,14 +276,13 @@ services:
       date: '2026-12-29'
     tesla-v100s:
       first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
-      public: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority
       others:
       - {recipe: qwen3.8-27b/1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu, when: 'the answers matter more than the wait: it answered a little better, for one person at a time'}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-official, when: there is only one GPU}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. It answers right up to 256K and it takes more people than the others with documents of 32K,
-        measured with the public weights and version 1.6.0 of the engine. Qwen3.6 in one GPU is too slow with long documents.
+        measured with the original weights and version 1.6.0 of the engine. Qwen3.6 in one GPU is too slow with long documents.
         The image is public.
       evidence:
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
@@ -312,11 +300,10 @@ services:
   vision:
     h100-nvl:
       first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
-      public: qwen4-35b-a3b/vllm-fp8
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
         the same size. Twice the people of Mistral 5 Nano with an image, in the same server as chat. That was measured
-        with the public weights.
+        with the original weights.
       evidence:
       - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
       - {recipe: qwen4-35b-a3b/vllm-fp8, measure: vision/users_vision}
@@ -1144,8 +1131,8 @@ lessons:
       formats where its own weights were measured. A public LoRA made for it,
       LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA (Apache-2.0; measured at revision
       b34eb577a3a488f593a992c8f7a2f82cbf940a67), brings them down a lot, not to zero. llama.cpp loads it as it is;
-      vLLM and 1Cat do not with this model, so it has to be merged in the weights, and only those merged weights are
-      not published. A presence penalty makes it worse. Qwen3.6 and Muse Glimmer hardly do it.
+      vLLM and 1Cat do not with this model, so it has to be merged in the weights: those are
+      published, in FP8, NVFP4 and GGUF (queve-ai/Qwen4-35B-A3B-*-multilingual). A presence penalty makes it worse. Qwen3.6 and Muse Glimmer hardly do it.
     evidence:
     - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: presence_penalty 0}
     - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: presence_penalty 1.5}

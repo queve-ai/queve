@@ -64,7 +64,8 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: conclusion(c).update(evidence=[]), "evidence is expected"),
     (lambda c: conclusion(c)["evidence"][0].update(measure="chat/users_slow"), "0 measures, and one is expected"),
     (lambda c: conclusion(c, "agents", "tesla-v100s")["evidence"][0].pop("condition"), "measures, and one is expected"),
-    (lambda c: conclusion(c, "agents", "rtx-pro-4000-blackwell").pop("public"), "public is expected"),
+    (lambda c: c["recipes"]["rtx-pro-4000-blackwell"][conclusion(c, "agents", "rtx-pro-4000-blackwell")["first"]].update(published=False),
+     "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
     (lambda c: c["conclusions"]["lessons"]["pairs"]["evidence"][0].pop("gpu"), "lacks gpu"),
 ])

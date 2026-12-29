@@ -63,37 +63,37 @@ vllm-qwen4-nvfp4-radixark-lora1.0:
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-NVFP4-multilingual
+  revision: 5a604be08f588d217a16206a12c14410fd88d599
   format: nvfp4
   quantization: with a language LoRA merged, scale 1.0
   gpus: 1
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53:
-    only the merged weights are not published'
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53. Measured with these same weights before they were published'
 vllm-qwen4-nvfp4-radixark-lora1.0-kv12:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-NVFP4-multilingual
+  revision: 5a604be08f588d217a16206a12c14410fd88d599
   format: nvfp4
   quantization: with a language LoRA merged, scale 1.0; KV cache of 12 GiB
   gpus: 1
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53:
-    only the merged weights are not published'
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53. Measured with these same weights before they were published'
 vllm-qwen4-nvfp4-radixark-lora1.0-kv30:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-NVFP4-multilingual
+  revision: 5a604be08f588d217a16206a12c14410fd88d599
   format: nvfp4
   quantization: with a language LoRA merged, scale 1.0; KV cache of 30 GiB
   gpus: 1
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53:
-    only the merged weights are not published'
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53. Measured with these same weights before they were published'
 vllm-qwen4-nvfp4-radixark-lora1.5:
   engine: vllm
   version: qwen4
@@ -120,3 +120,19 @@ vllm-qwen4-nvfp4-radixark-service:
     131072 --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
     --gpu-memory-utilization 0.85
   note: "vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The options to serve it. It has no measures of its own: those of the study do not say their exact options"
+vllm-qwen4-nvfp4-multilingual-service:
+  engine: vllm
+  version: qwen4
+  image: vllm/vllm-openai:qwen4
+  digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
+  model: queve-ai/Qwen4-35B-A3B-NVFP4-multilingual
+  revision: 5a604be08f588d217a16206a12c14410fd88d599
+  format: nvfp4
+  quantization: with a language LoRA merged, scale 1.0; KV cache of 30 GiB
+  gpus: 1
+  options: --tokenizer Qwen/Qwen4-35B-A3B-FP8 --tokenizer-revision 4d35041fcd017a5608bd83bb65388757919d029c --max-model-len
+    131072 --kv-cache-memory-bytes 32212254720 --max-num-batched-tokens 4096 --trust-remote-code --enable-prefix-caching
+    --kv-cache-dtype fp8 --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+    --reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser qwen4
+  note: The whole order for the published weights. It was started with them, downloaded again, and it answered in Spanish; it has
+    no measures of its own, and those of -lora1.0-kv30 are of the same weights

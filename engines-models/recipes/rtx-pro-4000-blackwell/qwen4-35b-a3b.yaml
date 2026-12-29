@@ -20,26 +20,28 @@ llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k:
   engine: llama.cpp
   version: b13099
   image_published: false
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-GGUF-multilingual
+  revision: d37fec4179a59d1a0ffc2e5f79d7274d34549eb1
+  file: Qwen4-35B-A3B-multilingual-UD-IQ4_XS.gguf
   format: gguf
   quantization: UD-IQ4_XS, with a language LoRA merged, output.weight in Q6_K
   gpus: 1
   note: 'The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0,
-    merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c: only the merged weights are not
-    published'
+    merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c. Measured with these same weights before they were published'
 llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k-service:
   engine: llama.cpp
   version: b13099
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-GGUF-multilingual
+  revision: d37fec4179a59d1a0ffc2e5f79d7274d34549eb1
+  file: Qwen4-35B-A3B-multilingual-UD-IQ4_XS.gguf
   image_published: false
   format: gguf
   quantization: UD-IQ4_XS, with a language LoRA merged, output.weight in Q6_K
   gpus: 1
   options: -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
   note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. Its image
-    is compiled for sm_120, and it is not published; its weights have a language LoRA merged, not published. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c:
-    only the merged weights are not published'
+    is compiled for sm_120, and it is not published. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c'
 llama.cpp-b13099-gguf-ud-iq4_xs-mmproj:
   engine: llama.cpp
   version: b13099
@@ -186,3 +188,18 @@ llama.cpp-b13099-gguf-ud-iq4_xs-all-layers:
   gpus: 1
   options: -ngl 999 -fa on -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --jinja
   note: 'Compiled for this GPU, not published. The same options as v1.1.1-…-official, to compare the images'
+llama.cpp-b13642-gguf-ud-iq4_xs-multilingual:
+  engine: llama.cpp
+  version: b13642
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13642
+  digest: sha256:e9f4ea45636bff0fee09f1f922ad8fdf8a23ed89ceb473ef3621a133cde1912c
+  model: queve-ai/Qwen4-35B-A3B-GGUF-multilingual
+  revision: d37fec4179a59d1a0ffc2e5f79d7274d34549eb1
+  file: Qwen4-35B-A3B-multilingual-UD-IQ4_XS.gguf
+  format: gguf
+  quantization: UD-IQ4_XS
+  gpus: 1
+  options: --jinja -ngl 999 -fa on -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
+  note: The whole order for the published weights, with a language LoRA merged and the official image. It was started with them,
+    downloaded again, and it answered in Spanish, with a call to a tool; it has no measures of its own, and those of
+    b13099-…-merged-q6_k are of another image

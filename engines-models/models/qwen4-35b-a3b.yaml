@@ -5,7 +5,7 @@ active_b: 3
 license: apache-2.0
 note: >-
   35 B nominal; its files declare 56.8 B because they include the tables of embeddings per layer. Mixture of experts.
-  vLLM 0.35.0 does not have it: use its image qwen4. 1Cat-vLLM does not load a LoRA with it, so ours is merged into the weights (fault 27).
+  vLLM 0.35.0 does not have it: use its image qwen4. 1Cat-vLLM does not load a LoRA with it, so it is merged into the weights of queve-ai (fault 27).
   Its compatible tokenizer marks <think> and <tool_call> as special, and an engine that leaves the special ones out gives an empty
   answer, all of it in the reasoning (fault 8)
 weights:
@@ -26,6 +26,16 @@ weights:
   revision: 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
   format: gguf
   variant: UD-IQ4_XS / UD-Q4_K_M / Q8_0 (+ MTP)
+- repository: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
+  format: fp8
+- repository: queve-ai/Qwen4-35B-A3B-NVFP4-multilingual
+  revision: 5a604be08f588d217a16206a12c14410fd88d599
+  format: nvfp4
+- repository: queve-ai/Qwen4-35B-A3B-GGUF-multilingual
+  revision: d37fec4179a59d1a0ffc2e5f79d7274d34549eb1
+  format: gguf
+  variant: UD-IQ4_XS
 - repository: ggml-org/Qwen4-35B-A3B-GGUF
   revision: 06c1bf24df22f0045948928730f4ac8169a81f30
   format: gguf
