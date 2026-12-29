@@ -23,13 +23,29 @@ command of each recipe that is whole, what does not work and why, and the conclu
 a server, and the folder can be copied anywhere, alone. It is not kept here: only its sources, in `site/`. The page says the digest of
 the data that it was made of, and `python3 engines-models/site/build.py --digest` says that of these.
 
-Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, so that another program can offer it and start it: `format`
-(`queve-recipe/1`: another number, if what it has changes in a way that breaks who reads it), the edition of the `report`, the `model`, the
-`gpu` that it was made for, the `engine` with its image and its digest, the `weights` with their revision, and the `options` and the
-`environment` of the engine. It has no port, no key and no name to serve it with, and nothing of
-any platform: whoever starts it gives them, and translates it to its own way. `recipes.json` is the list of all of them, with the GPU of each
-one and the services in which it is chosen (`chosen`): a program reads it, offers those of its GPU, and with a later edition says what has
-changed. **It is an order to run an image:** a program that reads one from an address should show it, and ask, before it starts anything.
+### For a program
+
+Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, and `recipes.json` is the list of all of them, so that any
+platform can offer them and start them: with the GPU of each one, and the services in which it is chosen (`chosen`).
+
+| Field | What it is |
+|---|---|
+| `format` | `queve-recipe/1`; that of the list, `queve-recipes/1` |
+| `id` | Its name, the same one in every edition |
+| `report` | The edition, or nothing if it is a draft, and the digest of the data |
+| `model` | Its name, `kind` (one of those of `vocabulary.yaml`), license and parameters, and what it `can` do with these options (`reasoning`, `tools`) |
+| `gpu` | The GPU that it is for, with its memory, and how many |
+| `engine` | Its name, version, image, digest and platform |
+| `weights` | A list: each repository with its `role` (`model`, `draft`), revision, file, format, quantization and size, if they are known |
+| `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
+| `runs_code_of_the_model` | Whether it runs code of the repository of the model |
+| `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
+| `measured` | How many figures of it there are, of which date, and the most memory of the GPU |
+| `note` | What to know before |
+
+It has no port, no key and no name to serve it with, and nothing of any platform: whoever starts it gives them. **What is not known is
+not there.** Whoever reads it leaves out the fields that it does not know: more of them can come within `/1`, and a change that breaks
+who reads it is `/2`. **It is an order to run an image:** show it, and ask, before starting anything.
 
 The texts of its interface are in `site/texts.en.yaml`. **A new service, kind, state, method or metric of `vocabulary.yaml` needs its
 name there,** and a metric in which less is better goes in `less_is_better`. A model with a name of more than 20 letters needs a

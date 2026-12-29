@@ -31,6 +31,7 @@ EDITIONS = ENGINES / "editions.yaml"
 CATALOG = runpy.run_path(str(ENGINES / "catalog.py"))
 # The order of the GPUs in every view, with their short names; the color of each one is that of its place. Another one goes after them.
 SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s": "V100S", "h100-nvl": "H100"}
+ARM = {"gb10"}
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
@@ -90,21 +91,69 @@ def command(recipe: dict) -> str:
     return " \\\n  ".join(lines)
 
 
+# The short options that the recipes use, with their long names: whoever reads the file knows each option by one name.
+LONG = {
+    "llama.cpp": {"-c": "--ctx-size", "-np": "--parallel", "-no-kvu": "--no-kv-unified", "-fa": "--flash-attn", "-ngl": "--gpu-layers",
+                  "-ctk": "--cache-type-k", "-ctv": "--cache-type-v", "-ub": "--ubatch-size", "-b": "--batch-size"},
+    "1cat-vllm": {"-tp": "--tensor-parallel-size"}, "vllm": {"-tp": "--tensor-parallel-size"},
+}
+
+
+def _value(options: list[str], *names: str) -> str | None:
+    """The value of the first of those options that is given, as `--name value` or `--name=value`."""
+    for word, following in zip(options, [*options[1:], ""], strict=True):
+        name, equals, value = word.partition("=")
+        if name in names:
+            return value if equals else following
+    return None
+
+
+def _limits(engine: str, options: list[str]) -> dict:
+    """What the options say of it: the tokens of each request, and the requests at once."""
+    context, requests = (_value(options, *names) for names in (("--max-model-len", "--context-length", "--ctx-size"),
+                                                               ("--max-num-seqs", "--max-running-requests", "--parallel")))
+    found = {name: int(value) for name, value in (("context", context), ("requests", requests)) if value and value.isdigit()}
+    # llama.cpp shares its context out among its requests, unless its cache is one for all of them.
+    if engine == "llama.cpp" and len(found) == 2 and "--no-kv-unified" in options:
+        found["context"] //= found["requests"]
+    return found
+
+
+def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
+    """Each repository that the engine loads, with its role. The first one is the model."""
+    main = {"role": "model", "repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "format", "quantization") if key in recipe}}
+    size = next((its["size_gb"] for its in model.get("weights", []) if its["repository"] == recipe["model"] and "size_gb" in its), None)
+    found = [main if size is None or "file" in recipe else {**main, "size_gb": size}]
+    speculative = _value(options, "--speculative-config")
+    draft = json.loads(speculative).get("model") if speculative else _value(options, "--spec-draft-model", "--speculative-draft-model-path")
+    return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
+
+
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
-    """A whole recipe with what a program needs to offer it and to start it, without reading anything else. The same data, the same file:
-    its version is that of its format, and `report` says of which edition it is."""
+    """A whole recipe with what a program needs to offer it and to start it, without reading anything else. What is not known is not in it."""
     recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
-    said = version(catalog)
+    said, engine = version(catalog), recipe["engine"]
+    options = [LONG.get(engine, {}).get(word, word) for word in shlex.split(recipe["options"])]
+    rows = [row for row in catalog["measures"].get(gpu, []) if row["recipe"] == name]
+    memory = [row["value"] for row in rows if row["metric"] == "memory_gb"]
+    can = [what for what, option in (("reasoning", "--reasoning-parser"), ("tools", "--tool-call-parser")) if _value(options, option)]
+    if engine == "llama.cpp" and "--jinja" in options:
+        can.append("tools")
     return {
         "format": "queve-recipe/1",
-        "name": f"{gpu}/{name}",
+        "id": f"{gpu}/{name}",
         "report": {"edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
-        "model": {key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model},
-        "gpu": {"name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
-        "engine": {"name": recipe["engine"], **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe}},
-        "weights": {"repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "format", "quantization") if key in recipe}},
-        "options": shlex.split(recipe["options"]),
+        "model": {**{key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model}, **({"can": can} if can else {})},
+        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
+        "engine": {"name": engine, **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe},
+                   "platform": "linux/arm64" if gpu in ARM else "linux/amd64"},
+        "weights": _weights(recipe, model, options),
+        "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        "runs_code_of_the_model": "--trust-remote-code" in options,
+        **({"limits": limits} if (limits := _limits(engine, options)) else {}),
+        "measured": {"figures": len(rows), **({"date": max(row["date"] for row in rows)} if rows else {}),
+                     **({"memory_gb": max(memory)} if memory else {})},
         **({"note": recipe["note"]} if "note" in recipe else {}),
     }
 
@@ -124,8 +173,8 @@ def index(whole: dict) -> dict:
         "report": {"edition": None if said["draft"] else said["editions"][0]["version"],
                    "date": None if said["draft"] else said["editions"][0]["date"], "digest": said["digest"]},
         "gpus": {gpu: {key: card[key] for key in ("name", "memory_gb", "sm")} for gpu, card in whole["catalog"]["gpus"].items()},
-        "recipes": [{"file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],
-                     "kind": one["model"]["kind"], "engine": one["engine"]["name"], "weights": one["weights"]["repository"],
+        "recipes": [{"id": one["id"], "file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],
+                     "kind": one["model"]["kind"], "engine": one["engine"]["name"], "weights": one["weights"][0]["repository"],
                      **({"chosen": chosen[gpu, name]} if (gpu, name) in chosen else {})}
                     for gpu, its in whole["recipe_files"].items() for name, one in its.items()],
     }

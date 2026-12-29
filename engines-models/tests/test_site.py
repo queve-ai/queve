@@ -138,12 +138,26 @@ def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     for its in listed["recipes"]:
         one, name = json.loads(made[its["file"]]), its["file"].removeprefix(f"recipes/{its['gpu']}/").removesuffix(".json")
         recipe = CATALOG["recipes"][its["gpu"]][name]
-        assert one["format"] == "queve-recipe/1" and one["options"] == shlex.split(recipe["options"]) and its["gpu"] in listed["gpus"]
-        assert one["weights"]["repository"] == recipe["model"] and one["weights"]["revision"] == recipe["revision"]
+        assert one["format"] == "queve-recipe/1" and its["gpu"] in listed["gpus"]
+        names = {word: name for name, word in site["LONG"].get(recipe["engine"], {}).items()}
+        given = shlex.split(recipe["options"])
+        assert len(one["options"]) == len(given) and all(word in (had, names.get(word)) or names.get(word) == had for word, had in zip(one["options"], given, strict=True))
+        assert not [word for word in one["options"] if re.match(r"-[a-z]", word)], name
+        assert (one["weights"][0]["role"], one["weights"][0]["repository"], one["weights"][0]["revision"]) == ("model", recipe["model"], recipe["revision"])
         assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
     first = {(gpu, its["first"]) for gpus in CATALOG["conclusions"]["services"].values() for gpu, its in gpus.items() if "first" in its}
     marked = {(its["gpu"], its["file"].split("/", 2)[2].removesuffix(".json")) for its in listed["recipes"] if "first" in its.get("chosen", {})}
     assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["commands"][gpu]}
+
+
+def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
+    file = lambda gpu, name: REPORT["recipe_files"][gpu][name]  # noqa: E731
+    one = file("rtx-pro-4000-blackwell", "qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual")
+    assert one["limits"] == {"context": 40960, "requests": 4} and one["model"]["can"] == ["tools"] and not one["runs_code_of_the_model"]
+    one = file("gb10", "qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service")
+    assert one["limits"] == {"context": 131072} and one["engine"]["platform"] == "linux/arm64" and one["runs_code_of_the_model"]
+    drafts = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
+    assert drafts and all(its["role"] == "draft" and "/" in its["repository"] for its in drafts)
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():
