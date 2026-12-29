@@ -391,21 +391,21 @@ services:
       date: '2026-12-29'
   diarization:
     h100-nvl:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
@@ -945,14 +945,14 @@ services:
       - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/memory_gb}
       date: '2026-12-28'
     tesla-v100s:
-      first: nuextract3/1cat-vllm-1.6.1
+      first: nuextract3/1cat-vllm-1.6.1-public
       why: >-
-        Many times as fast as the GGUF in llama.cpp.
+        Many times as fast as the GGUF in llama.cpp, with an image that anyone can download.
       evidence:
-      - {recipe: nuextract3/1cat-vllm-1.6.1, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/1cat-vllm-1.6.1-public, measure: extraction/documents_per_min}
       - {recipe: nuextract3/llama.cpp-gguf, measure: extraction/documents_per_min}
       not_measured: Its right answers on this GPU with 1Cat
-      date: '2026-12-28'
+      date: '2026-12-29'
   image:
     h100-nvl:
       first: z-image-turbo/vllm-omni-0.34.0-bf16
@@ -992,31 +992,41 @@ services:
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
       date: '2026-12-29'
     tesla-v100s:
-      first: z-image-turbo/sd.cpp-gguf-q8_0
+      first: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official
       others:
       - {recipe: flux2-klein-4b/diffusers-fp16, when: speed matters and the image has no text}
       why: >-
-        The best text in the image, and stable for hours. In Diffusers its images come out black on this GPU.
+        The best text in the image, with an image that anyone can download. The same engine compiled apart was stable for hours.
+        In Diffusers its images come out black on this GPU.
       evidence:
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/text_similarity}
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/text_similarity}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/s_per_image}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/stability_failed_requests}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/text_similarity}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/s_per_image}
-      date: '2026-12-28'
+      date: '2026-12-29'
   video:
     h100-nvl:
-      first: wan2.2-ti2v-5b/queve-video-bf16
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: 'the time matters: the same model, in half of it, in an image that is not published'}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official-tiles, when: 'the GPU is shared: half of the memory, for a little more time'}
       - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'a larger model is wanted, at 480p, with an image that anyone can download'}
       - {recipe: wan2.2-i2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'the same, from an image'}
       why: >-
-        The fastest, and at 720p. Its engine is the video service of queve, whose image is not published.
+        At 720p, with an image that anyone can download. The video service of queve has the same model and makes twice as much,
+        but its image is not published, and videos can wait. On another GPU, one viewer who did not know which was which
+        found the videos of both about equal, and rather bad.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/video_s_per_hour}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official-tiles, measure: video/memory_gb}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/video_s_per_hour, condition: '81 frames at 1280×704, without offload'}
       - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, measure: video/video_s_per_hour_480p}
       not_measured: Which one makes better videos
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: wan2.2-ti2v-5b/diffusers
       why: >-
@@ -1054,18 +1064,21 @@ services:
       date: '2026-12-28'
   music:
     h100-nvl:
-      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'a little less time matters: the same model, proven for hours, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
-        Seconds for each song, and stable for hours. HeartMuLa is much slower. Its engine is the music service of queve,
-        whose image is not published.
+        Seconds for each song, with an image that anyone can download, and almost as fast as the music service of queve, that
+        has the same model in an image that is not published. HeartMuLa is much slower.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/stability_failed_requests}
       - {recipe: heartmula-oss-3b/queve-music-bf16, measure: music/s_per_audio_minute}
-      not_measured: 'The lyrics with these recipes on this GPU: the reason comes from the others'
-      date: '2026-12-28'
+      not_measured: By ear, ACE-Step in audio.cpp. Hours of use of it
+      date: '2026-12-29'
     gb10:
       first: ace-step-1.5-xl-turbo/queve-music-bf16
       others:
