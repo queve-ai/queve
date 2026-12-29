@@ -394,11 +394,10 @@ services:
   diarization:
     h100-nvl:
       first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
-      others:
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
-        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
-        errors than it, but only with one kind of synthetic meeting, and it is slower.
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen makes a few
+        fewer errors: 11.5 % against 13.7 on the Tesla V100S, in three meetings of a corpus that it was trained with. It
+        takes more than twice the time, and its licence is not clear.
       evidence:
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
@@ -410,11 +409,10 @@ services:
       date: '2026-12-29'
     gb10:
       first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
-      others:
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
-        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
-        errors than it, but only with one kind of synthetic meeting, and it is slower.
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen makes a few
+        fewer errors: 11.5 % against 13.7 on the Tesla V100S, in three meetings of a corpus that it was trained with. It
+        takes more than twice the time, and its licence is not clear.
       evidence:
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
@@ -426,11 +424,10 @@ services:
       date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
-      others:
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
-        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
-        errors than it, but only with one kind of synthetic meeting, and it is slower.
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen makes a few
+        fewer errors: 11.5 % against 13.7 on the Tesla V100S, in three meetings of a corpus that it was trained with. It
+        takes more than twice the time, and its licence is not clear.
       evidence:
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
@@ -442,18 +439,17 @@ services:
       date: '2026-12-29'
     tesla-v100s:
       first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
-      others:
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
-        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
-        errors than it, but only with one kind of synthetic meeting, and it is slower.
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen makes a few
+        fewer errors: 11.5 % against 13.7 in three meetings of a corpus that it was trained with. It takes more than
+        twice the time, and its licence is not clear.
       evidence:
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
-      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
+      - {recipe: diarizen-meeting-base/diarizen-844f5555-fp32, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-844f5555-fp32, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
       date: '2026-12-29'
   tts:
