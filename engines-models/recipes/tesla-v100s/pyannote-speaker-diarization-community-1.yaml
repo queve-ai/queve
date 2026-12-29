@@ -1,3 +1,14 @@
+pyannote-4.2.0-public:
+  engine: pyannote
+  version: 4.2.0
+  image: queveai/diarization:4.2.0-volta
+  digest: sha256:2a2df7995d281dfc0f7149ef5dfa8bf213e46751b8a85fc3d6b84444d0b6861f
+  model: pyannote/speaker-diarization-community-1
+  revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
+  gpus: 1
+  options: ''
+  note: Its weights are given on Hugging Face to who accepts their conditions, with a token, that the image takes from HF_TOKEN
+    the first time. POST /v1/diarize with the recording
 pyannote:
   engine: pyannote
   model: pyannote/speaker-diarization-community-1

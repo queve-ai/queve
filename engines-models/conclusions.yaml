@@ -323,14 +323,14 @@ services:
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/accuracy}
       date: '2026-12-28'
     tesla-v100s:
-      first: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision
       others:
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, when: 'more people with images on one GPU matter more than right answers, and there is no chat on it'}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, when: there is already a pair with it}
-      why: It is as right as Qwen4 and it needs half of the GPUs. The public image has not been tried with images.
+      why: It is as right as Qwen4 and it needs half of the GPUs. Its image can be downloaded.
       evidence:
-      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/users_vision}
-      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/accuracy}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/users_vision}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/accuracy}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/users_vision}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/accuracy, condition: repetition with vision}
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/users_vision}
@@ -439,21 +439,21 @@ services:
       not_measured: DiariZen with real meetings
       date: '2026-12-29'
     tesla-v100s:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
   tts:
     h100-nvl:
       first: voxcpm2/vllm-omni-bf16
@@ -1031,11 +1031,13 @@ services:
       first: wan2.2-ti2v-5b/diffusers
       why: >-
         The only one with a time that can be accepted, and only for videos that can wait. The model of 14 B takes an
-        hour for each one.
+        hour for each one. There is no image to download for it: that of sd.cpp, used on the other GPUs, has no version for Arm
+        with CUDA. By eye, on another GPU, the videos of this model are rather bad: this machine is better used for something
+        else.
       evidence:
       - {recipe: wan2.2-ti2v-5b/diffusers, measure: video/video_s_per_hour}
       - {recipe: wan2.2-i2v-a14b/wan2.2-bf16-offload, measure: video/video_s_per_hour_480p}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
@@ -1080,20 +1082,23 @@ services:
       not_measured: By ear, ACE-Step in audio.cpp. Hours of use of it
       date: '2026-12-29'
     gb10:
-      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'the time matters: the same model, in about half of it, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       - {recipe: ace-step-1.5-turbo/queve-music-bf16, when: 'it is background music, and speed matters'}
       why: >-
         Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in the
-        transcriber, and it is fast. HeartMuLa is much slower. Its engine is the music service of queve, whose image is not
-        published.
+        transcriber, and it takes seconds for each song, with an image that anyone can download. HeartMuLa is much slower.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
       - {recipe: ace-step-1.5-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
       - {recipe: ace-step-1.5-xl-turbo/queve-music, measure: music/music_s_per_hour}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/music_s_per_hour}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
