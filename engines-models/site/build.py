@@ -136,6 +136,13 @@ def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
 
 
+def _container(engine: str) -> dict:
+    """The limits that the container of an engine needs, those of its command: without them it is slower, or it stops."""
+    before = " ".join(LAUNCH.get(engine, ([],))[0])
+    memlock, shared = re.search(r"--ulimit memlock=(-?\d+)", before), re.search(r"--shm-size (\d+)g", before)
+    return {**({"memlock": int(memlock[1])} if memlock else {}), **({"shared_memory_gb": int(shared[1])} if shared else {})}
+
+
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
     """A whole recipe with what a program needs to offer it and to start it, without reading anything else. What is not known is not in it."""
     recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
@@ -157,6 +164,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "weights": _weights(recipe, model, options),
         "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        **({"container": container} if (container := _container(engine)) else {}),
         **({"request": recipe["request"]} if "request" in recipe else {}),
         "runs_code_of_the_model": "--trust-remote-code" in options,
         **({"limits": limits} if (limits := _limits(engine, options)) else {}),

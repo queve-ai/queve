@@ -38,6 +38,7 @@ platform can offer them and start them: with the GPU of each one, and the servic
 | `engine` | Its name, version, image, digest and platform |
 | `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
+| `container` | The limits that the container needs, if any: `memlock`, in bytes (`-1`, without a limit), and `shared_memory_gb`. Without them, an engine can be several times slower, or stop |
 | `request` | What each request has to carry, if anything: fields to add to its JSON body, with the values that were measured |
 | `runs_code_of_the_model` | Whether it runs code of the repository of the model |
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
