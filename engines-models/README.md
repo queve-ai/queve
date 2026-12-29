@@ -136,11 +136,15 @@ problems of others that the study keeps.
 |---|---|
 | `first` | The recipe to start with. Without it, none of those measured is good enough |
 | `public` | If nobody else can download the weights of `first`, the best ones that anyone can |
+| `none` | `true` if none is recommended there: `why` says the reason, and no recipe is named |
 | `others` | Other recipes, each with `when` it is the better one |
 | `why` | The reason, without figures |
 | `evidence` | The measures that say so: a recipe, `measure` (its service and its metric) and, if it has several, some words of the `condition` of the one meant. Each piece names one measure |
 | `not_measured` | What is not known and could change it |
 | `date` | When it was decided |
+
+**What nobody else can start is not recommended:** each recipe of `first`, `public` and `others` has an `image` with its `digest`. If
+one without it was better, `why` says so.
 
 `lessons` are what holds for several GPUs or engines; each piece of its evidence says its `gpu`. A figure that changes does not
 change the conclusion by itself: read again those that name it. What is deployed anywhere is not said here.

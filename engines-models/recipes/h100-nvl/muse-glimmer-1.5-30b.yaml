@@ -12,6 +12,7 @@ vllm-muse-glimmer-15-fp8-dflash5:
   engine: vllm
   version: muse-glimmer-15
   image: vllm/vllm-openai:muse-glimmer-15
+  digest: sha256:7c2f42c2f79cecbca77046bd57f0c61c43295b1d7d48cf63148d7b190f49940f
   model: meta-models/Muse-Glimmer-1.5-30B
   format: fp8
   quantization: quantized when loading

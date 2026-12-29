@@ -132,6 +132,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[len(words) - len(options):] == options
     assert any(word.removeprefix("MODEL=").split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+    assert ("memlock=-1" in words[:words.index(f"{recipe['image']}@{recipe['digest']}")]) == (recipe["engine"] == "1cat-vllm")
 
 
 def test_a_program_reads_what_each_request_has_to_carry():
@@ -142,6 +143,11 @@ def test_a_program_reads_what_each_request_has_to_carry():
                 assert json.loads(made[f"recipes/{gpu}/{name}.json"]).get("request") == recipe.get("request")
     assert json.loads(made["recipes/rtx-pro-4000-blackwell/ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16.json"])["request"] == {
         "options": {"shift": "3.0", "use_cot_caption": "false"}}
+
+
+def test_a_draft_in_its_own_file_is_said_once():
+    weights = json.loads(site["files"]()["recipes/tesla-v100s/qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official.json"])["weights"]
+    assert [its["role"] for its in weights] == ["model", "draft"] and weights[1]["file"] == "mtp-Qwen4-35B-A3B-Q8_0.gguf"
 
 
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():

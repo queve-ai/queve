@@ -5,3 +5,5 @@ parameters_b: 0.095
 license: mit
 weights:
 - repository: BUT-FIT/diarizen-meeting-base
+note: 'License not clear: its card on Hugging Face (https://huggingface.co/BUT-FIT/diarizen-meeting-base) says MIT, and the README of the
+  project (https://github.com/BUTSpeechFIT/DiariZen) says that the weights are CC BY-NC 4.0, without commercial use'
