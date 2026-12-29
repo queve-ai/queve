@@ -258,21 +258,21 @@ services:
     rtx-pro-4000-blackwell:
       first: qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual
       others:
-      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf, when: several people ask about documents of up to 32K}
+      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf-mxfp4-official, when: several people ask about documents of up to 32K}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
-        the same size. The one that answers right about documents of 128K, for one person at a time and with a long
-        wait for the first answer: measured with the original weights. Gemma 4 in vLLM takes more people, but it gets
-        lost in long documents.
+        the same size. The one that answers right about documents of 128K, for one person at a time and with a long wait
+        for the first answer: measured with the original weights. Gemma 4 in vLLM takes more people, but it gets lost in
+        long documents.
       evidence:
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: languages/leaks_es}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/solved_window_128k}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: documents/solved_window_128k}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/users_follow_up_128k}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/ttft_128k_1}
-      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf, measure: documents/users_follow_up_32k}
-      not_measured: >-
-        Long documents with the merged weights
+      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf-mxfp4-official, measure: documents/users_follow_up_32k}
+      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf-mxfp4-official, measure: documents/solved_window_32k}
+      not_measured: Long documents with the merged weights
       date: '2026-12-29'
     tesla-v100s:
       first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
@@ -313,14 +313,15 @@ services:
     rtx-pro-4000-blackwell:
       first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision
       others:
-      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, when: 'few people, or the same GPU has agents: it reads charts and tables a little better'}
-      why: Several times the people of Qwen4 with an image, and almost as many right answers.
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-vision, when: 'few people, or the same GPU has agents: it reads charts and tables a little better'}
+      why: >-
+        Several times the people of Qwen4 with an image, and almost as many right answers.
       evidence:
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision, measure: vision/users_vision}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-vision, measure: vision/accuracy}
-      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/users_vision}
-      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/accuracy}
-      date: '2026-12-28'
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-vision, measure: vision/users_vision}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-vision, measure: vision/accuracy}
+      date: '2026-12-29'
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision
       others:
@@ -523,16 +524,16 @@ services:
     h100-nvl:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions
       others:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, when: 'more people speak at once, and errors are accepted'}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, when: 'more people speak at once, and errors are accepted'}
       why: >-
         It gets far fewer words wrong in Spanish than Nemotron, but it holds very few people who speak at once.
       evidence:
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/wer_es}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/wer_es, condition: 8 sessions}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions
       others:
@@ -628,27 +629,27 @@ services:
     h100-nvl:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
       others:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, when: more people speak at once}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, when: more people speak at once}
       why: >-
         Fewer words wrong and a better translation than with the captions of Nemotron, for fewer people.
       evidence:
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/sessions_slo}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/bleu}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/bleu}
-      date: '2026-12-28'
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, measure: translated_captions/bleu, condition: 8 sessions}
+      date: '2026-12-29'
     gb10:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
       others:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, when: more people speak at once}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, when: more people speak at once}
       why: >-
         Fewer words wrong and a better translation than with the captions of Nemotron, but for one person.
       evidence:
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/sessions_slo}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/bleu}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/bleu}
-      date: '2026-12-28'
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms-translated-captions, measure: translated_captions/bleu, condition: 4 sessions}
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
       why: >-
@@ -886,15 +887,15 @@ services:
     gb10:
       first: clef-flash/sglang
       others:
-      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, when: speed matters more than the last right answers}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, when: speed matters more than the last right answers}
       why: >-
         The most right answers. D3 Flash is close to it, and faster.
       evidence:
       - {recipe: clef-flash/sglang, measure: classification/accuracy}
       - {recipe: clef-flash/sglang, measure: classification/decisions_per_s}
-      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, measure: classification/accuracy}
-      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, measure: classification/decisions_per_s}
-      date: '2026-12-28'
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/accuracy}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/decisions_per_s}
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official
       why: >-

@@ -1,3 +1,28 @@
+sherpa-onnx-2.0.4-fp32-80ms-translated-captions:
+  engine: sherpa-onnx
+  version: 2.0.4
+  image: queveai/sherpa-onnx:2.0.4
+  digest: sha256:8a291dad8700f611a5193c8f6abedfa6953b42a44fb0001e2ce9cc3cf439b7d5
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  revision: 88535ae65d52ba59d5234be261df60176ab848a3
+  format: onnx
+  quantization: ONNX in FP32
+  gpus: 1
+  options: ''
+  note: With Hy-MT3 1.8B for the translation, in queveai/vllm-audio:0.35.0, with --enable-prefix-caching --max-model-len 8192
+    --gpu-memory-utilization 0.25
+sherpa-onnx-2.0.4-fp32-80ms:
+  engine: sherpa-onnx
+  version: 2.0.4
+  image: queveai/sherpa-onnx:2.0.4
+  digest: sha256:8a291dad8700f611a5193c8f6abedfa6953b42a44fb0001e2ce9cc3cf439b7d5
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  revision: 88535ae65d52ba59d5234be261df60176ab848a3
+  format: onnx
+  quantization: ONNX in FP32
+  gpus: 1
+  options: ''
+  note: A WebSocket for each person who speaks
 sherpa-onnx-fp32-voice-translated-captions:
   engine: sherpa-onnx
   image_published: false
