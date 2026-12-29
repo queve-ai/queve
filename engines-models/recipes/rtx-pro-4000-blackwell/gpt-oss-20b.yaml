@@ -28,7 +28,8 @@ vllm-0.34.0-mxfp4-nano:
 vllm-0.35.0-mxfp4-voice-minutes:
   engine: vllm
   version: 0.35.0
-  image_published: false
+  image: queveai/vllm-audio:0.35.0
+  digest: sha256:9ae5c0e40dd0f816bb13e7b2db075b1d2beb8026a597ddd0fe892ee85176c325
   model: openai/gpt-oss-20b
   revision: 6cee5e81ee83917806bbde320786a8fb61efebee
   format: mxfp4
@@ -38,7 +39,7 @@ vllm-0.35.0-mxfp4-voice-minutes:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
+  note: Measured in December 2026 with an image made apart, with the same packages and versions as this one
 sglang-0.5.23-mxfp4:
   engine: sglang
   version: 0.5.23

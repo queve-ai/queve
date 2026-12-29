@@ -407,37 +407,37 @@ services:
       not_measured: DiariZen with real meetings
       date: '2026-12-28'
     gb10:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo-bf16, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: pyannote-speaker-diarization-community-1/pyannote
       others:
@@ -545,16 +545,16 @@ services:
       not_measured: 'More than a few minutes of clean, read speech'
       date: '2026-12-28'
     gb10:
-      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms
       why: >-
         The only one that holds several people here. It gets more words wrong than Voxtral, that does not keep up on
         this GPU.
       evidence:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/wer_es, condition: 8 sessions}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms
       why: >-

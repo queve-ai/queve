@@ -127,7 +127,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[:2] == ["docker", "run"] and f"{recipe['image']}@{recipe['digest']}" in words
     options = shlex.split(recipe["options"])
     assert words[len(words) - len(options):] == options
-    assert any(word.split(":")[0] == recipe["model"] for word in words)
+    assert any(word.removeprefix("MODEL=").split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
 
 

@@ -52,6 +52,8 @@ LAUNCH = {
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
                   ["--hf-repo {model}:{quantization}", "--host 0.0.0.0", "--port 8080"]),
     "infinity": (["-p 127.0.0.1:8000:7997", "-v models:/app/.cache"], ["v2", "--model-id {model}", "--revision {revision}"]),
+    "pyannote": (["-p 127.0.0.1:8000:8000", "-v models:/models", "-e HF_TOKEN", "-e MODEL={model}", "-e REVISION={revision}"], []),
+    "sherpa-onnx": (["-p 127.0.0.1:8000:8000", "-v models:/models", "-e MODEL={model}", "-e REVISION={revision}"], []),
 }
 
 
@@ -89,7 +91,7 @@ def command(recipe: dict) -> str:
     machine, and the volume of the weights."""
     before, after = LAUNCH[recipe["engine"]]
     image = f"{recipe['image']}@{recipe['digest']}"
-    lines = [f"docker run --gpus {recipe['gpus']}", *before,
+    lines = [f"docker run --gpus {recipe['gpus']}", *(line.format(**recipe) for line in before),
              *(f"-e {name}={shlex.quote(str(value))}" for name, value in recipe.get("environment", {}).items()),
              image, *(line.format(**{"quantization": "", **recipe}) for line in after), *_options(recipe["options"])]
     return " \\\n  ".join(lines)
