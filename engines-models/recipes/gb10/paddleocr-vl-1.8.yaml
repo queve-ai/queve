@@ -20,3 +20,24 @@ llama.cpp-v1.1.1-gguf-service:
   partial: true
   note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. It also
     needs its --mmproj'
+llama.cpp-v1.1.1-gguf-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  sha256: 01583c92c074f87c87b6b79f40097848fdc79c752eb312dd77dfed4af61414ac
+  parts:
+  - role: projector
+    repository: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+    revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+    file: PaddleOCR-VL-1.8-GGUF-mmproj.gguf
+    sha256: 7562bdda11508e21e988791409a01b2e65a7e7dd97d8ecd5baec475ec76ab567
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddleOCR-VL-1.8-GGUF-mmproj.gguf --alias ocr-model --temp 0 --n-gpu-layers 999 --parallel 8 --ctx-size
+    65536 --no-webui
+  note: The official image, that is also for arm64. It reads the page in blocks, with the layout found by a service before it

@@ -701,20 +701,22 @@ services:
       - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
       date: '2026-12-29'
     gb10:
-      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-minutes
       others:
       - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, when: the minutes can wait}
       why: >-
         Faithful and complete minutes, several times as fast as Gemma 4 31B, that kept more of the points of the
         reference. The model that scored the minutes is Qwen3.6 itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-minutes, measure: minutes/tok_s_total}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_coverage}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/reference_recall}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: gemma-4-e4b/vllm-0.35.0-bf16-official-minutes
       others:
@@ -768,16 +770,18 @@ services:
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_coverage}
       date: '2026-12-29'
     gb10:
-      first: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes
+      first: granite-4.2-8b/vllm-0.35.0-bf16-official-live-minutes
       why: >-
         The most faithful, and it holds as many meetings as the bench has. The model that scored the minutes is Qwen3.6
         itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-official-live-minutes, measure: live_minutes/tok_s_total}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: granite-4.2-8b/vllm-0.35.0-bf16-official-live-minutes
       others:
@@ -819,16 +823,17 @@ services:
       - {recipe: paddleocr-vl-1.8/vllm-0.35.0-bf16, measure: ocr/pages_per_min, condition: documents of 8 pages}
       date: '2026-12-28'
     gb10:
-      first: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf
+      first: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-official
       why: >-
-        As right as the best and the fastest through the same adapter, in very little memory.
+        As right as the best and the fastest through the same adapter, in very little memory, with an
+        image that anyone can download.
       evidence:
-      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/f1_words}
-      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/pages_per_min, condition: concurrency 4}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-official, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-official, measure: ocr/pages_per_min, condition: concurrency 4}
       - {recipe: minicpm-ocr-1.0/vllm-bf16, measure: ocr/f1_words}
       - {recipe: minicpm-ocr-1.0/vllm-bf16, measure: ocr/pages_per_min}
       not_measured: 'The others with the pages straight to the engine, many at once'
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official
       others:
