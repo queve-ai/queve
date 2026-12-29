@@ -34,7 +34,7 @@ def test_it_is_built_whole_and_always_the_same(tmp_path, capsys):
     assert done.returncode == 0, done.stderr
     one = {path.relative_to(tmp_path / "made").as_posix(): path.read_bytes() for path in (tmp_path / "made").rglob("*") if path.is_file()}
     its_recipes = {f"recipes/{gpu}/{name}.json" for gpu, names in REPORT["commands"].items() for name in names}
-    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE", *its_recipes}
+    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE", "recipes.json", *its_recipes}
     script = one["data.js"].decode()
     made = json.loads(script.removeprefix("window.DATA = ").removesuffix(";\n"))
     # Every measure, state, recipe, rule and conclusion, as they are written.
@@ -131,20 +131,19 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
 
 
-@pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["nano"].items() for name in names])
-def test_the_order_of_queve_nano_and_the_file_are_those_of_the_recipe(gpu, name):
-    recipe, words = CATALOG["recipes"][gpu][name], shlex.split(REPORT["nano"][gpu][name].replace("\\\n", ""))
-    assert words[:4] == ["./queve-nano", "node", "engine", "NODE"] and f"{recipe['image']}@{recipe['digest']}" in words
-    its = shlex.split(words[-1].removeprefix("--args=")) if words[-1].startswith("--args=") else []
-    its = its[2:] if its[:1] == ["--revision"] else its
-    options = shlex.split(recipe["options"])
-    left = [word for word in options if word not in its]
-    assert [word for word in options if word in its] == its and set(left) <= {*site["NANO_GIVES"], "priority"}
-    assert not set(its) & site["NANO_GIVES"]
-
-    one = json.loads(site["files"]()[f"recipes/{gpu}/{name}.json"]) if name == next(iter(REPORT["nano"][gpu])) else REPORT["recipe_files"][gpu][name]
-    assert one["format"] == "queve-recipe/1" and one["options"] == options and one["weights"]["repository"] == recipe["model"]
-    assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
+def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
+    made = site["files"]()
+    listed = json.loads(made["recipes.json"])
+    assert listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["commands"].values()))
+    for its in listed["recipes"]:
+        one, name = json.loads(made[its["file"]]), its["file"].removeprefix(f"recipes/{its['gpu']}/").removesuffix(".json")
+        recipe = CATALOG["recipes"][its["gpu"]][name]
+        assert one["format"] == "queve-recipe/1" and one["options"] == shlex.split(recipe["options"]) and its["gpu"] in listed["gpus"]
+        assert one["weights"]["repository"] == recipe["model"] and one["weights"]["revision"] == recipe["revision"]
+        assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
+    first = {(gpu, its["first"]) for gpus in CATALOG["conclusions"]["services"].values() for gpu, its in gpus.items() if "first" in its}
+    marked = {(its["gpu"], its["file"].split("/", 2)[2].removesuffix(".json")) for its in listed["recipes"] if "first" in its.get("chosen", {})}
+    assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["commands"][gpu]}
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():

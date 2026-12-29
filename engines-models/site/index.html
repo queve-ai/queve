@@ -489,7 +489,6 @@ function viewRecipe(g, model, name) {
     <h3>${T("how_start")}</h3>${cmd ? `<div class="card small"><p>${T("command_sub")}${r.note ? ` <b>${T("command_note")}</b>` : ""}</p>
         <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn">${T("copy")}</button></div>
         ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}
-        <details><summary>${T("nano_title")}</summary><p>${T("nano_sub")}</p><div class="command"><pre tabindex="0">${esc(D.nano[g][key])}</pre><button class="btn">${T("copy")}</button></div></details>
         <details><summary>${T("json_title")}</summary><p>${T("json_sub", { file: esc(`recipes/${g}/${key}.json`) })}</p><div class="command"><pre tabindex="0">${esc(JSON.stringify(D.recipe_files[g][key], null, 2))}</pre><button class="btn">${T("copy")}</button></div></details></div>`
       : `<div class="card small"><p>${T("no_command")}</p><ul class="compact">${lacking.map(k => `<li>${esc(word("lacks", k))}</li>`).join("")}</ul>
         ${whole.length ? `<p>${T("whole_others")}</p><ul class="compact">${whole.map(n => `<li>${recipeLink(g, n)}</li>`).join("")}</ul>` : `<p>${T("whole_none")}</p>`}</div>`}
