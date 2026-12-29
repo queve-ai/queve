@@ -22,6 +22,11 @@ methods:
       Recordings and minutes of a whole meeting have no SLO, only their speed. The sentences are of FLEURS, read, not
       spoken. The meetings in Spanish are made of read sentences, and those in English are real. The quality with one session comes from few minutes
       of audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
+  public-images-2026-12:
+    name: Short tests of published images, December 2026
+    how: 'Each model on its own server, started with an image and weights that anyone can download, and asked through its
+      HTTP API: from some 20 s to 5 min of load, one test of each. It says that it works and about how fast; it says
+      nothing of hours of use. The quality, where there is one, is that of the bench of the study, with its same inputs.'
 states:
   works: It runs, within the SLO
   slow: It runs, but it does not reach the SLO with real use, or only for one or two users
@@ -110,6 +115,7 @@ units:
 - points (1-5)
 - questions/min
 - requests
+- requests/min
 - right answers of ~38
 - s
 - s of music/h
@@ -188,6 +194,7 @@ metrics:
   s_per_video_720p_121: Seconds per video of 121 frames at 1280x704
   says_missing: Answers that say that the passage they need is not there, with reasoning
   says_missing_no_reasoning: The same, without reasoning
+  reranks_per_min: Requests to a reranker per minute; how many passages each one has, its condition says
   searches_per_min: Searches of passages per minute; what each one does, its condition says
   searches_per_min_shared: Searches per minute with other services on the GPU
   sentence_p90: Time to say a whole sentence, p90

@@ -156,8 +156,8 @@ def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     assert one["limits"] == {"context": 40960, "requests": 4} and one["model"]["can"] == ["tools"] and not one["runs_code_of_the_model"]
     one = file("gb10", "qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service")
     assert one["limits"] == {"context": 131072} and one["engine"]["platform"] == "linux/arm64" and one["runs_code_of_the_model"]
-    drafts = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
-    assert drafts and all(its["role"] == "draft" and "/" in its["repository"] for its in drafts)
+    others = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
+    assert {its["role"] for its in others} >= {"draft", "text_encoder", "vae"} and all("/" in its["repository"] for its in others)
 
 
 def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
@@ -170,6 +170,13 @@ def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
     assert weights[0]["sha256"] == "c" * 64 and part in weights
     part["role"] = "other"
     assert any("parts 1: role" in problem for problem in site["CATALOG"]["problems"](wrong))
+
+
+def test_a_recipe_without_options_has_no_limits():
+    catalog = copy.deepcopy(CATALOG)
+    gpu, name = next((gpu, name) for gpu, its in catalog["recipes"].items() for name, recipe in its.items() if not site["lacks"](recipe))
+    catalog["recipes"][gpu][name]["options"] = ""
+    assert "limits" not in site["recipe_file"](gpu, name, catalog)
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():

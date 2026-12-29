@@ -286,6 +286,7 @@ methods:
   study-2026-12: Study of models and engines
   nano-2026-12: Tests of queve-nano
   voice-2026-12: Voice, meetings and translation
+  public-images-2026-12: Short tests of published images
 metrics:
   accuracy: Right answers
   agent_questions_per_min: 'Questions per minute to an agent that searches'
@@ -350,6 +351,7 @@ metrics:
   s_per_video_720p_121: Seconds per video, 720p, 121 frames
   says_missing: Answers that say that the passage is missing
   says_missing_no_reasoning: Answers that say it is missing, without reasoning
+  reranks_per_min: Requests to the reranker per minute
   searches_per_min: Searches per minute
   searches_per_min_shared: Searches per minute, sharing the GPU
   sentence_p90: Time of a whole sentence, p90

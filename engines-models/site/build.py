@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import itertools
 import json
 import re
 import runpy
@@ -103,7 +104,7 @@ LONG = {
 
 def _value(options: list[str], *names: str) -> str | None:
     """The value of the first of those options that is given, as `--name value` or `--name=value`."""
-    for word, following in zip(options, [*options[1:], ""], strict=True):
+    for word, following in itertools.zip_longest(options, options[1:], fillvalue=""):
         name, equals, value = word.partition("=")
         if name in names:
             return value if equals else following

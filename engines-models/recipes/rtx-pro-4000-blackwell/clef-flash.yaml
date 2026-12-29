@@ -11,3 +11,20 @@ llama.cpp-v1.1.1-gguf-q8_0:
   note: 'It is asked through POST /v1/systemone, not through chat/completions: model, state (the text) and questions; it answers
     with the probabilities of each question. A question of yes or no comes in the form of llama.cpp, {"type": "noul", "noul":
     the probability of yes}'
+llama.cpp-v1.1.1-gguf-q8_0-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: ggml-org/Clef-Flash-GGUF
+  revision: c3d925454595d792d5333da8b35f3c09911f7568
+  file: Clef-Flash-Q8_0.gguf
+  sha256: 25f801e2a27610b0ccc0cb1558d7eda3d7a304e34e2c4a04e3079357ff7d906e
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja -np 16 -b 4096 -ub 4096
+  environment:
+    CUDA_CACHE_PATH: /root/.cache/cuda
+    CUDA_CACHE_MAXSIZE: '4294967296'
+  note: The official image. It is asked through POST /v1/systemone.
