@@ -1,3 +1,15 @@
+sherpa-onnx-2.0.4-fp32-80ms:
+  engine: sherpa-onnx
+  version: 2.0.4
+  image: queveai/sherpa-onnx:2.0.4-volta
+  digest: sha256:0f4d5029a90f30b690b33e1d9228e4a72cd7fa17cca663635fcef33c1dfa2d7e
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  revision: 88535ae65d52ba59d5234be261df60176ab848a3
+  format: onnx
+  quantization: ONNX in FP32
+  gpus: 1
+  options: ''
+  note: A WebSocket for each person who speaks
 nemo-fp32-voice-captions:
   engine: nemo
   image_published: false

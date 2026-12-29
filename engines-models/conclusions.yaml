@@ -557,14 +557,17 @@ services:
       not_measured: 'More than a few minutes of clean, read speech'
       date: '2026-12-29'
     tesla-v100s:
-      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms
       why: >-
         The only one that keeps up with several people, with many words wrong.
       evidence:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/caption_stable_p95, condition: 4 sessions}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/wer_es}
       - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/sessions_slo, condition: streams of 18 min}
       - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/wer_es, condition: streams of 18 min}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
   translation:
     h100-nvl:
       first: index-translate-9b/vllm-0.35.0-bf16-official-translation
