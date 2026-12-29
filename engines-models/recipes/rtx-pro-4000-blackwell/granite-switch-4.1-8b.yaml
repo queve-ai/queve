@@ -1,0 +1,7 @@
+vllm-0.30-bf16:
+  engine: vllm
+  version: '0.30'
+  format: bf16
+  quantization: with the aLoRA decision
+  gpus: 1
+  note: granite-switch 0.1.1; 0.85 of the memory, window of 8K

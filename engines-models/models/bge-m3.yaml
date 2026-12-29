@@ -1,0 +1,9 @@
+name: bge-m3
+kind: embeddings
+parameters_b: 0.568
+active_b: 0.568
+license: mit
+note: Vectors of 1,024
+weights:
+- repository: BAAI/bge-m3
+  official: true

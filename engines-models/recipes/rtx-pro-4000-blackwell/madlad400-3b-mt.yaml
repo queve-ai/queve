@@ -1,0 +1,6 @@
+ctranslate2-int8-float16-voice-translation:
+  engine: ctranslate2
+  model: google/madlad400-3b-mt
+  format: ct2
+  quantization: int8 with fp16 activations, CTranslate2
+  gpus: 1

@@ -1,0 +1,5 @@
+transformers:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0-nano
+  revision: bb5db01cc62986c11ea68c7e141ca95a262cc35b
+  gpus: 1

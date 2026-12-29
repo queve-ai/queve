@@ -1,0 +1,25 @@
+name: Cohere Transcribe 2.0
+short: Cohere Tr. 2.0
+kind: stt
+parameters_b: 2.15
+active_b: 2.15
+license: apache-2.0
+weights:
+- repository: CohereLabs/cohere-transcribe-2.0
+  revision: e317dfd3fbb332e2478a9d8f6672a5a73731ce6b
+  official: true
+  size_gb: 4.32
+- repository: CohereLabs/cohere-transcribe-2.0-vllm
+  revision: faabecdb2427a8a7d2ea1715927cb8cf8caf4f25
+  format: bf16
+  variant: in the format of vLLM
+  official: true
+  size_gb: 4.31
+- repository: cstr/cohere-transcribe-2.0-GGUF
+  revision: 22225efed010d41d55c7b6e188111088fab07be4
+  format: gguf
+  variant: q8_0 / q6_k / q5_k / q4_k
+- repository: handy-computer/cohere-transcribe-2.0-gguf
+  revision: c5ee570b152bafdede71a08da15a10526d889209
+  format: gguf
+  variant: Q8_0 / Q6_K / Q4_K_M

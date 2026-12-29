@@ -1,0 +1,10 @@
+nemo-bf16-voice-captions:
+  engine: nemo
+  model: nvidia/nemotron-labs-unified-asr-0.6b
+  format: bf16
+  gpus: 1
+nemo-bf16-voice-stt:
+  engine: nemo
+  model: nvidia/nemotron-labs-unified-asr-0.6b
+  format: bf16
+  gpus: 1

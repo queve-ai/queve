@@ -1,0 +1,33 @@
+name: HiDream-O1-Image
+kind: image
+parameters_b: 8
+active_b: 8
+license: mit
+note: The architecture of Qwen3-VL-8B, at the level of the pixel, without a VAE nor a text encoder. There is a distilled
+  variant, Dev-2604
+weights:
+- repository: HiDream-ai/HiDream-O1-Image
+  revision: 0b0901d99f200389e138c61946af1185f5f49a13
+  official: true
+  size_gb: 35.25
+- repository: drbaph/HiDream-O1-Image-FP8
+  revision: f554d59dba6bc536309f95ae152ca92321e14702
+  format: fp8
+  size_gb: 8.83
+- repository: drbaph/HiDream-O1-Image-Dev-2604-FP8
+  revision: 031578e10c7c3980a11b84b4872f87082f7fdb7f
+  format: fp8
+  variant: Dev-2604
+  size_gb: 8.82
+- repository: Solictous/HiDream-O1-Image-GGUF
+  revision: 290675e174cfc383d0f8527463d57cec9323c893
+  format: gguf
+  variant: Q5_0, for sd.cpp
+- repository: moonbox-dev/HiDream-O1-Image-GGUF
+  revision: 4e73bb62624f36ea8893e514b8982f02bcc82c6f
+  format: gguf
+- repository: Comfy-Org/HiDream-O1-Image
+  revision: 7b75f4cd7e757d55d9bd1d30fb40375fb446f38c
+  format: bf16
+  variant: ComfyUI
+  size_gb: 66.71

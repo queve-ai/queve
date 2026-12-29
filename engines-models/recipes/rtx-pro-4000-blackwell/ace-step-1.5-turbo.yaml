@@ -1,0 +1,8 @@
+queve-music-bf16:
+  engine: queve-music
+  image_published: false
+  model: ACE-Music/Ace-Step1.5
+  revision: 19671f406d603126926c1b7e2adc169acbcade22
+  format: bf16
+  quantization: DiT of 2B converted to diffusers
+  gpus: 1

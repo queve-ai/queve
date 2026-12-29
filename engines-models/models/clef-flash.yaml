@@ -1,0 +1,16 @@
+name: Cloudflare Clef-Flash
+short: Clef-Flash
+kind: classifier
+parameters_b: 9.41
+active_b: 9.41
+license: apache-2.0
+note: Post-trained from Qwen3.5-9B, with vision
+weights:
+- repository: Cloudflare/clef-flash
+  revision: 22b75507981345858dd152fbd9a6f8c0c4068b0a
+  official: true
+  size_gb: 19.08
+- repository: ggml-org/Clef-Flash-GGUF
+  revision: c3d925454595d792d5333da8b35f3c09911f7568
+  format: gguf
+  variant: Q8_0 / Q4_K_M / BF16 (+ mmproj)

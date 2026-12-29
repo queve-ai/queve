@@ -1,0 +1,8 @@
+name: Kokoro-82M
+kind: tts
+parameters_b: 0.082
+active_b: 0.082
+license: apache-2.0
+weights:
+- repository: hexgrad/Kokoro-82M
+  official: true

@@ -1,0 +1,31 @@
+1cat-vllm-1.6.1-fp16-voice-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: google/gemma-4-E4B-it
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --limit-mm-per-prompt '{"image":0,"audio":0}' --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-fp16-voice-live-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: google/gemma-4-E4B-it
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --limit-mm-per-prompt '{"image":0,"audio":0}' --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-bf16-voice-translation:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: google/gemma-4-E4B-it
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192 --gpu-memory-utilization 0.5 --limit-mm-per-prompt '{"image":0,"audio":0}'
+    --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

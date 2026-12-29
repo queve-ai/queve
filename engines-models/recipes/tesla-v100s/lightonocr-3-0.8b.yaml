@@ -1,0 +1,17 @@
+1cat-vllm-1.6.1:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: lightonai/LightOnOCR-3-0.8B
+  revision: 36d8636925327c671bd8e479c517a004f7566bd9
+  gpus: 1
+  options: '--trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768 --default-chat-template-kwargs
+    ''{"enable_thinking": false}'''
+1cat-vllm-1.6.1-direct:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: lightonai/LightOnOCR-3-0.8B
+  revision: 36d8636925327c671bd8e479c517a004f7566bd9
+  gpus: 1
+  options: '--trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768 --default-chat-template-kwargs
+    ''{"enable_thinking": false}'''
+  note: straight to the engine, without the adapter ocr@1 of queve

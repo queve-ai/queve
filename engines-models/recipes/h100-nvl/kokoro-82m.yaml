@@ -1,0 +1,4 @@
+speaches-0.8.3-onnx:
+  engine: speaches
+  version: 0.8.3
+  gpus: 1

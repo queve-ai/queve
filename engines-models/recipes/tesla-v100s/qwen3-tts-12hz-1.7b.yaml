@@ -1,0 +1,11 @@
+pytorch-fp16:
+  engine: pytorch
+  format: fp16
+  gpus: 1
+  note: PyTorch SDPA
+pytorch-fp16-voice-tts:
+  engine: pytorch
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  revision: 0c0e3051f131929182e2c023b9537f8b1c68adfe
+  format: fp16
+  gpus: 1

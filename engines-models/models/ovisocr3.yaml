@@ -1,0 +1,17 @@
+name: OvisOCR3
+kind: ocr
+parameters_b: 0.8
+active_b: 0.8
+license: apache-2.0
+note: From Qwen3.5-0.8B
+weights:
+- repository: ATH-MaaS/OvisOCR3
+  revision: 5836ee09721235682afe7229595b688e7ba750bb
+  official: true
+  size_gb: 1.73
+- repository: mradermacher/OvisOCR3-GGUF
+  revision: 041e883c46e3fe2bbe0a8d7d9bdc73571f6f769a
+  format: gguf
+- repository: prithivMLmods/ATH-MaaS-OvisOCR3-GGUF
+  revision: c29551652e828085ca1e892092f1319dbee22d2f
+  format: gguf

@@ -1,0 +1,9 @@
+name: FLUX.1 [schnell]
+kind: image
+parameters_b: 12
+active_b: 12
+license: apache-2.0
+note: The DiT. Nothing measured nor tried in this study
+weights:
+- repository: black-forest-labs/FLUX.1-schnell
+  official: true

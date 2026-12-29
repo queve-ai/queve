@@ -1,0 +1,11 @@
+name: gpt-oss-20b
+kind: llm
+parameters_b: 21
+active_b: 3.6
+license: apache-2.0
+note: Mixture of experts
+weights:
+- repository: openai/gpt-oss-20b
+  revision: 6cee5e81
+  format: mxfp4
+  official: true

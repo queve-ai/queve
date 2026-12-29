@@ -1,0 +1,34 @@
+transformers-bf16:
+  engine: transformers
+  format: bf16
+  gpus: 1
+vllm-cohere-asr-bf16-service:
+  engine: vllm
+  version: cohere-asr
+  digest: sha256:e9017cae
+  format: bf16
+  gpus: 1
+  options: --trust-remote-code --gpu-memory-utilization 0.5
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'
+vllm-cohere-asr-v2-bf16:
+  engine: vllm
+  version: cohere-asr-v2
+  image: vllm/vllm-openai:cohere-asr-v2
+  digest: sha256:e9017cae8e0c7ef40f68fe4dd811b355a327fb88bf5d0449b9e6d5f4b3480901
+  model: CohereLabs/cohere-transcribe-2.0-vllm
+  revision: faabecdb2427a8a7d2ea1715927cb8cf8caf4f25
+  format: bf16
+  gpus: 1
+  options: --trust-remote-code --max-num-seqs 1024 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.5
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '700'
+    VLLM_MAX_AUDIO_DECODE_BYTES: '536870912'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '4000'
+    VLLM_MAX_AUDIO_PREPROCESS_WORKERS: '3'
+    VLLM_USE_V2_MODEL_RUNNER: '1'
+  note: 0.5 of the memory
+transformers-bf16-voice-stt:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0
+  format: bf16
+  gpus: 1

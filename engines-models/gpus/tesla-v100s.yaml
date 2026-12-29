@@ -1,0 +1,15 @@
+name: Tesla V100S-PCIE-32GB
+sm: sm_70
+memory_gb: 32
+bandwidth_gb_s: 1130
+unified: false
+note: Without BF16, FP8 nor FP4
+to_know:
+- 'Those measured have no NVLink nor direct access from one GPU to another: a pair adds up through the memory of the machine'
+- '1Cat-vLLM sets options by the model that it thinks it sees: 8 requests at once with Qwen4 (fault 12), and a draft with a cache in
+  INT8 with Qwen3.5 9B, that hangs it (fault 23; VLLM_1CAT_DISABLE_SM70_MTP_DEFAULTS=1). Say --max-num-seqs yourself'
+- 1Cat-vLLM turns the reasoning off unless it is asked for (fault 13)
+- 'Just started, two documents of 64K at once bring 1Cat-vLLM down: --max-num-batched-tokens 4096 avoids it (fault 14)'
+- 'A pair can fail to start with «CUDA error: invalid argument» just after another engine stops on it: start it again (fault 15)'
+- 'Start 1Cat-vLLM with --ulimit memlock=-1: without it, it is slower'
+- What is published in BF16 goes in FP16 and, if it gives NaN (ACE-Step, Qwen3-TTS 0.6B), in FP32

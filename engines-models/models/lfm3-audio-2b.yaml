@@ -1,0 +1,8 @@
+name: LFM3-Audio 2B
+kind: speech_to_speech
+parameters_b: 2.0
+license: lfm-1.0
+note: 'License: Commercial use is licensed only for legal entities with annual revenue below USD 10M (section 5); above
+  that a separate commercial licence from Liquid AI is needed.'
+weights:
+- repository: LiquidAI/LFM3-Audio-2B

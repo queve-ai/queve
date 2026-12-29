@@ -1,0 +1,7 @@
+name: ALIA-40b-instruct (2606)
+short: ALIA-40b
+kind: llm
+parameters_b: 40.4
+license: apache-2.0
+weights:
+- repository: BSC-LT/ALIA-40b-instruct-2606

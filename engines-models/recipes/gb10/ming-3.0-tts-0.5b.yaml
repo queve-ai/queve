@@ -1,0 +1,9 @@
+vllm-omni-0.34.0:
+  engine: vllm-omni
+  version: 0.34.0
+  gpus: 1
+vllm-omni-0.34.0-unstated:
+  engine: vllm-omni
+  version: 0.34.0
+  quantization: dialogue
+  gpus: 1

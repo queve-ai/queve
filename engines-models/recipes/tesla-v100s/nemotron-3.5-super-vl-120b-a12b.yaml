@@ -1,0 +1,36 @@
+llama.cpp-b13099-gguf-q4_0-4gpu:
+  engine: llama.cpp
+  version: b13099
+  model: ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+  revision: 03fd362d2386de0887ed9755f9ea61c8e2b41e81
+  file: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_0.gguf
+  format: gguf
+  quantization: Q4_0
+  gpus: 4
+  options: -ngl 999 -fa on --jinja --metrics -c 262144 -np 2 --mmproj ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF/mmproj-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q8_0.gguf
+  note: 'Of the options: ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF at 03fd362d2386'
+llama.cpp-b13099-gguf-q4_0-4gpu-nano:
+  engine: llama.cpp
+  version: b13099
+  model: ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+  revision: 03fd362d2386de0887ed9755f9ea61c8e2b41e81
+  file: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_0.gguf
+  format: gguf
+  quantization: Q4_0
+  gpus: 4
+  options: -c 262144 -np 2 --mmproj ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF/mmproj-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q8_0.gguf
+  note: 'Images: yes. Compiled for Volta'
+llama.cpp-b13642-gguf-q4_0-4gpu-nano:
+  engine: llama.cpp
+  version: b13642
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13642
+  digest: sha256:e9f4ea45636bff0fee09f1f922ad8fdf8a23ed89ceb473ef3621a133cde1912c
+  model: ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+  revision: 03fd362d2386de0887ed9755f9ea61c8e2b41e81
+  file: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_0.gguf
+  format: gguf
+  quantization: Q4_0
+  gpus: 4
+  options: -c 262144 -np 2
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are of b13099, compiled for this
+    GPU. The engine downloads by itself the mmproj'

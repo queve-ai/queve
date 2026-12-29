@@ -1,0 +1,23 @@
+diffusers-bf16:
+  engine: diffusers
+  model: black-forest-labs/FLUX.2-klein-4B
+  revision: e7b7dc27f91deacad38e78976d1f2b499d76a294
+  format: bf16
+  gpus: 1
+sd.cpp-gguf:
+  engine: sd.cpp
+  model: leejet/FLUX.2-klein-4B-GGUF
+  revision: 3b1f5a9dc3abb32238b053aeb3d823c30afdacbd
+  format: gguf
+  quantization: as on the RTX PRO 4000
+  gpus: 1
+vllm-omni-0.34.0-bf16:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: black-forest-labs/FLUX.2-klein-4B
+  revision: e7b7dc27f91deacad38e78976d1f2b499d76a294
+  format: bf16
+  gpus: 1
+  options: --omni

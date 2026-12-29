@@ -1,0 +1,12 @@
+vllm-omni-0.34.0:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: OpenMOSS-Team/MOSS-TTSD-v1.0
+  revision: 0afd55a6da1d3c8207da93ca2769298d5b202ddc
+  quantization: dialogue, with 2 reference voices
+  gpus: 1
+  options: '--omni --trust-remote-code --allowed-local-media-path /voices --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/moss_ttsd.yaml
+    --stage-overrides ''{"0": {"gpu_memory_utilization": 0.25}, "1": {"gpu_memory_utilization": 0.08}}'''
+  note: 'It asks for two reference voices: mount their folder at /voices, and name them as file:///voices/... in ref_audio and ref_audio_2'

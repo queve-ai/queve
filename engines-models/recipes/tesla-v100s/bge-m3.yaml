@@ -1,0 +1,22 @@
+infinity-0.0.80-service:
+  engine: infinity
+  version: 0.0.80
+  image_published: false
+  model: BAAI/bge-m3
+  revision: 5617a9f61b028005a4858fdac845db406aefb181
+  gpus: 1
+  options: --batch-size 32
+  partial: true
+  note: 'What queve deploys: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
+infinity-0.0.80-together:
+  engine: infinity
+  version: 0.0.80
+  image: michaelf34/infinity:0.0.80
+  digest: sha256:65bb78e332654e02b35997d1a044dd11a164965228801e4ec6809693e23e9426
+  model: BAAI/bge-m3
+  revision: 5617a9f61b028005a4858fdac845db406aefb181
+  gpus: 1
+  options: --engine torch --device cuda --dtype float16 --batch-size 32
+  note: 'The two models in one process: its command (v2) has another --model-id, that of BAAI/bge-reranker-v2-m3, revision
+    953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e. The published image of Infinity, unchanged: its reranker gives the sigmoid of
+    the score unless raw_scores is asked for'

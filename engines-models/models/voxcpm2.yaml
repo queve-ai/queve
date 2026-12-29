@@ -1,0 +1,15 @@
+name: openbmb VoxCPM2
+kind: tts
+parameters_b: 2.29
+active_b: 2.29
+license: apache-2.0
+note: Autoregressive diffusion without a tokenizer; audio at 48 kHz
+weights:
+- repository: openbmb/VoxCPM2
+  revision: 7936080b41163874f38610f46f438e2c0757f9fd
+  official: true
+  size_gb: 4.96
+- repository: ggml-org/VoxCPM2-GGUF
+  revision: 7ea3060b0878d56dc14325b24daadd18de7a943c
+  format: gguf
+  variant: BF16 / Q8_0 (+ mmproj)

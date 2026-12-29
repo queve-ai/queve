@@ -1,0 +1,82 @@
+# What is known without measuring it on each GPU. A rule has a type and its fields:
+#   format       `format` asks for a GPU of the generation `min_sm` or later, except for the engines of `except_engines`
+#   never        what meets `when` is not used
+#   limit        with `when`, the option `option` does not go over `max`
+#   discouraged  what meets `when` works, and there is something better
+#   coexistence  what meets `when` does not share its GPU with the services of `with`
+# `when` is met if all of its fields are: model, engine, format, sm, memory_max_gb (the GPU has that memory or less),
+# options (those of the start, with their value) and option_value (some option has that value).
+# `fault` is the number of the problem in the register of who measured (README.md).
+format-bf16:
+  type: format
+  format: bf16
+  min_sm: 80
+  reason: BF16 asks for sm_80 or later. Volta (sm_70) does not have it
+format-fp8:
+  type: format
+  format: fp8
+  min_sm: 89
+  except_engines: [1cat-vllm]
+  reason: FP8 asks for sm_89 or later. On sm_70 only 1Cat-vLLM emulates it
+format-nvfp4:
+  type: format
+  format: nvfp4
+  min_sm: 90
+  except_engines: [1cat-vllm]
+  reason: NVFP4 asks for sm_90 or later. On sm_70 only 1Cat-vLLM emulates it
+nvfp4-on-hopper:
+  type: discouraged
+  when: {format: nvfp4, sm: sm_90}
+  reason: NVFP4 works on sm_90, but in another way (Marlin). Only Blackwell (sm_100 or later) does it in hardware. FP8 goes better there
+format-mxfp4:
+  type: format
+  format: mxfp4
+  min_sm: 80
+  reason: The weights in MXFP4 do not load on Volta (sm_70)
+vllm-on-volta:
+  type: never
+  when: {engine: vllm, sm: sm_70}
+  reason: The official vLLM, since 0.35, does not run on sm_70. Use 1Cat-vLLM or llama.cpp
+gemma-4-long-context:
+  type: limit
+  fault: 11
+  when: {model: gemma-4-26b-a4b-it, engine: vllm}
+  option: max-model-len
+  max: 32768
+  reason: Gemma 4 26B with vLLM degenerates with a long context. A window of 32,768 at most, or llama.cpp
+qwen4-llama-cpp-mtp:
+  type: limit
+  fault: 6
+  when: {model: qwen4-35b-a3b, engine: llama.cpp, memory_max_gb: 24, options: {spec-type: draft-mtp}}
+  option: ctx-size
+  max: 163840
+  reason: Qwen4 in llama.cpp with MTP runs out of memory with 4 x 49,152. 163,840 at most in 24 GB
+flashinfer-b12x:
+  type: never
+  when: {engine: vllm, sm: sm_121, option_value: flashinfer_b12x}
+  reason: flashinfer_b12x is fast on the GB10 but it answers wrong. It fails the smoke test
+paddleocr-remote-code:
+  type: never
+  fault: 19
+  when: {model: paddleocr-vl-1.8, engine: vllm, options: {trust-remote-code: "true"}}
+  reason: PaddleOCR-VL does not start in vLLM with --trust-remote-code. Leave the option out
+paddleocr-1cat:
+  type: never
+  fault: 24
+  when: {model: paddleocr-vl-1.8, engine: 1cat-vllm}
+  reason: 1Cat-vLLM reads the pages wrong with PaddleOCR-VL. Use llama.cpp
+1cat-reranker:
+  type: never
+  fault: 18
+  when: {engine: 1cat-vllm, options: {runner: pooling}}
+  reason: 1Cat-vLLM does not serve models without a KV cache (rerankers and embeddings)
+1cat-gpt-oss:
+  type: never
+  fault: 3
+  when: {model: gpt-oss-20b, engine: 1cat-vllm}
+  reason: 1Cat-vLLM fails with the parser of gpt-oss. Use llama.cpp
+gemma-4-and-speech-or-ocr:
+  type: coexistence
+  when: {model: gemma-4-26b-a4b-it, memory_max_gb: 24}
+  with: [ocr, stt, tts]
+  reason: Gemma 4 26B does not share 24 GB with OCR nor with speech

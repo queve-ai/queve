@@ -1,0 +1,6 @@
+vllm-0.30:
+  engine: vllm
+  version: '0.30'
+  model: ibm-granite/granite-switch-4.1-8b
+  revision: fb4aa7877e13e5fe09ca328713dc1db72a3f93ce
+  gpus: 1

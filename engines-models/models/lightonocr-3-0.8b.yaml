@@ -1,0 +1,17 @@
+name: LightOnOCR-3-0.8B
+kind: ocr
+parameters_b: 0.8
+active_b: 0.8
+license: apache-2.0
+note: The architecture of Qwen3.5-VL
+weights:
+- repository: lightonai/LightOnOCR-3-0.8B
+  revision: 36d8636925327c671bd8e479c517a004f7566bd9
+  official: true
+  size_gb: 1.74
+- repository: prithivMLmods/LightOnOCR-3-0.8B-GGUF
+  revision: f611481b26ba00d786491c9681c33d14a21c4835
+  format: gguf
+- repository: mradermacher/LightOnOCR-3-0.8B-GGUF
+  revision: d76992384e501892b4e37bd55020d762d30b5b37
+  format: gguf

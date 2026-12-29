@@ -1,0 +1,25 @@
+name: ACE-Step 1.5 XL turbo
+short: ACE-Step 1.5 XL
+kind: music
+parameters_b: 4
+active_b: 4
+license: mit
+note: The DiT, about; also a language model of 0.6, 1.7 or 4 B, the embeddings and the VAE of ACE-Step 1.5
+weights:
+- repository: ACE-Music/acestep-v15-xl-turbo
+  revision: d4a0b288b83ebb7e25a8c0b32c573c22e134e8ee
+  official: true
+  size_gb: 19.95
+- repository: Serveurperso/ACE-Step-1.5-GGUF
+  revision: 666ac70204440867d8c01ba4b119cc79c95b370a
+  format: gguf
+  variant: Q8_0 and others, for acestep.cpp
+- repository: scragnog/Ace-Step-1.5-MXFP4-Quants
+  revision: 05a04ec24513e44f21947a2d1ee8d1cae91d1095
+  format: mxfp4
+  size_gb: 27.6
+- repository: Comfy-Org/ACE-Step-1.5
+  revision: 371bb1680f8c88d8c1083f6ffb6330d3d55bff76
+  format: bf16
+  variant: (ComfyUI)
+  size_gb: 63.14

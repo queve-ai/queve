@@ -1,0 +1,6 @@
+name: Hy-MT3 7B
+kind: translation
+parameters_b: 7.5
+license: apache-2.0
+weights:
+- repository: tencent/Hy-MT3-7B

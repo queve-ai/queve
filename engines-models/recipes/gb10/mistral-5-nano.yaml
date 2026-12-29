@@ -1,0 +1,5 @@
+vllm-nightly-fc695559-mxfp4:
+  engine: vllm
+  version: nightly-fc695559
+  format: mxfp4
+  gpus: 1

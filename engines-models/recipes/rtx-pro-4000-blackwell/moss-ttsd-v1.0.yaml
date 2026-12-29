@@ -1,0 +1,5 @@
+pytorch-bf16:
+  engine: pytorch
+  format: bf16
+  gpus: 1
+  note: the TTS server of the bench

@@ -1,0 +1,21 @@
+llama.cpp-gguf-q8_0:
+  engine: llama.cpp
+  model: ggml-org/Clef-Flash-GGUF
+  revision: c3d925454595d792d5333da8b35f3c09911f7568
+  file: Clef-Flash-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -np 16 -b 4096 -ub 4096
+  note: 'It is asked through POST /v1/systemone, not through chat/completions: model, state (the text) and questions; it answers
+    with the probabilities of each question. A question of yes or no comes in the form of llama.cpp, {"type": "noul", "noul":
+    the probability of yes}'
+llama.cpp-v1.1.1-gguf-q8_0-service:
+  engine: llama.cpp
+  version: v1.1.1
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -np 16 -b 4096 -ub 4096
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. Compiled
+    for Volta'

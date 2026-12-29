@@ -1,0 +1,6 @@
+name: Hy-MT3 1.8B
+kind: translation
+parameters_b: 1.8
+license: apache-2.0
+weights:
+- repository: tencent/Hy-MT3-1.8B

@@ -1,0 +1,17 @@
+speaches:
+  engine: speaches
+  image: ghcr.io/speaches-ai/speaches
+  digest: sha256:f4eb14d1c53b19c5bd1f76d10ea9fc10288ceaf82dca09506d3f0ef92ee943de
+  model: istupakov/parakeet-tdt-0.6b-v3-onnx
+  revision: 37d4d29d83df16abf009c99a940e649ee9116828
+  gpus: 1
+transformers:
+  engine: transformers
+  model: nvidia/parakeet-tdt-0.6b-v3
+  revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+  gpus: 1
+nemo-bf16-voice-stt:
+  engine: nemo
+  model: nvidia/parakeet-tdt-0.6b-v3
+  format: bf16
+  gpus: 1

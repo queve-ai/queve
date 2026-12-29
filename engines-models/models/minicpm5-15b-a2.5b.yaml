@@ -1,0 +1,29 @@
+name: MiniCPM5-15B-A2.5B
+kind: llm
+parameters_b: 15
+active_b: 2.5
+license: apache-2.0
+note: Mixture of experts, text only
+weights:
+- repository: openbmb/MiniCPM5-15B-A2.5B
+  revision: 7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6
+  official: true
+  size_gb: 30.02
+- repository: openbmb/MiniCPM5-15B-A2.5B-GGUF
+  revision: 9f0e57b2c67d789c4d746ea10090653fa37886c9
+  format: gguf
+  variant: Q4_K_M / Q8_0 / BF16
+  official: true
+- repository: openbmb/MiniCPM5-15B-A2.5B-Q4_K_M-LCO-GGUF
+  format: gguf
+  variant: Q3_gud / Q4_K_M (LCO)
+  official: true
+- repository: FlagRelease/MiniCPM5-15B-A2.5B-W4A8-arm-FlagOS
+  format: w4a8
+  variant: W4A8 arm
+- repository: openbmb/MiniCPM5-15B-A2.5B-GPTQ
+  revision: 5b97323497ac
+  format: awq
+  variant: AWQ of 4 bits, in spite of its name
+  official: true
+  size_gb: 8.6

@@ -1,0 +1,22 @@
+name: NVIDIA Parakeet TDT 0.6B v3
+short: Parakeet TDT v3
+kind: stt
+parameters_b: 0.627
+active_b: 0.627
+license: cc-by-4.0
+note: FastConformer and TDT
+weights:
+- repository: nvidia/parakeet-tdt-0.6b-v3
+  revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+  official: true
+  size_gb: 5.73
+- repository: nvidia/parakeet-tdt-0.6b-v3
+  revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+  format: gguf
+  variant: Q8_0, in its own repository
+  official: true
+- repository: istupakov/parakeet-tdt-0.6b-v3-onnx
+  revision: 37d4d29d83df16abf009c99a940e649ee9116828
+  format: onnx
+  variant: FP32 / INT8
+  size_gb: 0.65

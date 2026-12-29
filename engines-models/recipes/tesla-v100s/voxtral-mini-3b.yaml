@@ -1,0 +1,23 @@
+1cat-vllm-1.6.1-bf16-voice-stt:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-3B-2507
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
+    32768 --gpu-memory-utilization 0.6 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: With DiariZen meeting-base for who speaks
+1cat-vllm-1.6.1-bf16-voice-stt-2:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-3B-2507
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
+    32768 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

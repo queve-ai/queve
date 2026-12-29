@@ -1,0 +1,18 @@
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM-OCR-1.0
+  revision: 883ca368d17335b9ce5aa6fef4d000ef0684fcaa
+  format: bf16
+  gpus: 1
+  note: 0.6 of the memory, window of 32K; with its SDK
+vllm-0.35.0-bf16-ocr1:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: bf16
+  gpus: 1
+  note: through the adapter ocr@1 of queve

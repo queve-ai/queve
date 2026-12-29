@@ -1,0 +1,23 @@
+1cat-vllm-1.6.1:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: numind/NuExtract3
+  revision: c99dc8f5641b866aa0192b6ea78f84bf9f3535f1
+  gpus: 1
+  options: '--max-model-len 32768 --gpu-memory-utilization 0.85 --dtype half --trust-remote-code --limit-mm-per-prompt ''{"image":
+    99, "video": 0}'' --chat-template-content-format openai --generation-config vllm'
+1cat-vllm-1.6.1-service:
+  engine: 1cat-vllm
+  version: 1.6.1
+  gpus: 1
+  options: --dtype half --trust-remote-code
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'
+llama.cpp-gguf:
+  engine: llama.cpp
+  model: numind/NuExtract3-GGUF
+  revision: 28a1aae6288c5d50bdf999ca2e572240966d669b
+  file: NuExtract3-Q8_0.gguf
+  format: gguf
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 32768 -np 8 --mmproj numind/NuExtract3-GGUF/mmproj-NuExtract3-BF16.gguf
+  note: 'Of the options: numind/NuExtract3-GGUF at 28a1aae6288c'

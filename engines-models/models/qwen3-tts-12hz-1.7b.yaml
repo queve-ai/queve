@@ -1,0 +1,26 @@
+name: Qwen3-TTS-12Hz-1.7B
+short: Qwen3-TTS 1.7B
+kind: tts
+parameters_b: 1.92
+active_b: 1.92
+license: apache-2.0
+note: With the voice tokenizer. The repository is CustomVoice; there are also Base and VoiceDesign
+weights:
+- repository: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  revision: 0c0e3051f131929182e2c023b9537f8b1c68adfe
+  official: true
+  size_gb: 4.52
+- repository: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  revision: fd4b254389122332181a7c3db7f27e918eec64e3
+  variant: Base (cloning of a voice)
+  official: true
+  size_gb: 4.54
+- repository: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+  revision: 5ecdb67327fd37bb2e042aab12ff7391903235d3
+  variant: VoiceDesign (a voice described with text)
+  official: true
+  size_gb: 4.52
+- repository: ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF
+  revision: ca27d74bc954b73dadab5b71ca265d87fc861a7c
+  format: gguf
+  variant: Q8_0 / Q4_K_M (Base)

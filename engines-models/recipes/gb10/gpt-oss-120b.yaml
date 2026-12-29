@@ -1,0 +1,20 @@
+vllm-0.34.0-mxfp4:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: openai/gpt-oss-120b
+  format: mxfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser openai_gptoss --enable-auto-tool-choice
+    --tool-call-parser openai
+vllm-0.35.0-mxfp4-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: openai/gpt-oss-120b
+  format: mxfp4
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --reasoning-parser openai_gptoss --gpu-memory-utilization 0.8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

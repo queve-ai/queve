@@ -1,0 +1,25 @@
+[project]
+name = "queve"
+version = "0.0.0"
+description = "Open AI models on your own GPUs"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["pyyaml==6.0.3"]
+
+[dependency-groups]
+dev = ["pytest==9.0.2", "playwright==1.63.0", "pytest-playwright==0.7.2", "ruff==0.14.10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["engines-models/tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E4", "E7", "E9", "B", "PLE", "RUF100"]
+ignore = ["E741", "B905"]
+external = ["BLE", "S"]

@@ -1,0 +1,18 @@
+1cat-vllm-1.6.1:
+  engine: 1cat-vllm
+  version: 1.6.1
+  gpus: 1
+1cat-vllm-1.6.1-direct:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: ATH-MaaS/OvisOCR3
+  revision: 5836ee09721235682afe7229595b688e7ba750bb
+  gpus: 1
+  options: --trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768
+  note: straight to the engine, without the adapter ocr@1 of queve
+1cat-vllm-1.6.1-service:
+  engine: 1cat-vllm
+  version: 1.6.1
+  gpus: 1
+  options: --dtype half --trust-remote-code --gpu-memory-utilization 0.85 --max-model-len 32768
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'

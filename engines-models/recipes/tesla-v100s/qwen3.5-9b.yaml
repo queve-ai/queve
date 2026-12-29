@@ -1,0 +1,68 @@
+1cat-vllm-1.6.1-fp16:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: Qwen/Qwen3.5-9B
+  revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+  format: fp16
+  gpus: 1
+1cat-vllm-1.6.1-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: Qwen/Qwen3.5-9B
+  revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+  gpus: 1
+  options: --dtype half --trust-remote-code --max-model-len 65536 --gpu-memory-utilization 0.90 --max-num-seqs 64 --reasoning-parser
+    qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder
+  environment:
+    VLLM_1CAT_DISABLE_SM70_MTP_DEFAULTS: '1'
+  note: 'Images: yes. Compiled for Volta'
+1cat-vllm-1.6.1-public-image-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: Qwen/Qwen3.5-9B
+  revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+  gpus: 1
+  options: --dtype half --trust-remote-code --max-model-len 65536 --gpu-memory-utilization 0.90 --max-num-seqs 64 --reasoning-parser
+    qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder
+  environment:
+    VLLM_1CAT_DISABLE_SM70_MTP_DEFAULTS: '1'
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are of an image built before the
+    public one'
+llama.cpp-v1.1.1-gguf-q8_0:
+  engine: llama.cpp
+  version: v1.1.1
+  model: unsloth/Qwen3.5-9B-GGUF
+  revision: 3885219b6810b007914f3a7950a8d1b469d598a5
+  file: Qwen3.5-9B-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 262144 -np 4 --mmproj unsloth/Qwen3.5-9B-GGUF/mmproj-F16.gguf
+  note: 'Of the options: unsloth/Qwen3.5-9B-GGUF at 3885219b6810'
+llama.cpp-v1.1.1-gguf-q8_0-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: unsloth/Qwen3.5-9B-GGUF
+  revision: 3885219b6810b007914f3a7950a8d1b469d598a5
+  file: Qwen3.5-9B-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -np 8 -c 163840 -no-kvu -fa on -b 2048 -ub 512
+  note: 'The official image. It has no kernels for Volta and compiles them when it starts, so it needs its cache of CUDA in a volume, with CUDA_CACHE_PATH in it and CUDA_CACHE_MAXSIZE=4294967296: 5 to 7 s to start with it, 98 s without it'
+llama.cpp-b13099-gguf-q8_0-volta:
+  engine: llama.cpp
+  version: b13099
+  image_published: false
+  model: unsloth/Qwen3.5-9B-GGUF
+  revision: 3885219b6810b007914f3a7950a8d1b469d598a5
+  file: Qwen3.5-9B-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -np 8 -c 163840 -no-kvu -fa on -b 2048 -ub 512
+  note: 'Compiled for Volta, not published. Measured with the same load as the official image'

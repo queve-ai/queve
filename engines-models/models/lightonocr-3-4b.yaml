@@ -1,0 +1,18 @@
+name: LightOnOCR-3-4B
+kind: ocr
+parameters_b: 4
+active_b: 4
+license: apache-2.0
+note: The architecture of Qwen3.5-VL
+weights:
+- repository: lightonai/LightOnOCR-3-4B
+  revision: b71010f095dc3735de7ee6b9969bff8f8f50b39a
+  official: true
+  size_gb: 9.11
+- repository: prithivMLmods/LightOnOCR-3-4B-GGUF
+  revision: 8a5f9c3f8687860e052bf30efa043e33ea1ebcb7
+  format: gguf
+- repository: mradermacher/LightOnOCR-3-4B-i1-GGUF
+  revision: 6859830baa951fc32bd09f865713e080b9f18a9e
+  format: gguf
+  variant: imatrix

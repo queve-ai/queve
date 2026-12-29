@@ -1,0 +1,11 @@
+name: NVIDIA RTX PRO 4000 Blackwell
+sm: sm_120
+memory_gb: 24
+bandwidth_gb_s: 670
+unified: false
+to_know:
+- A mixture of experts of 30 to 35 thousand million parameters only fits in 4 bits, without a large draft model
+- 'With llama.cpp, Qwen4 leaves its table of embeddings in the memory of the machine: up to 11 GB'
+- 'llama.cpp does not count the memory of the draft when it starts: it can start and fall later (fault 6)'
+- 'vLLM has no INT8 for sm_120: the weights in W8A8 of NuExtract3 do not start'
+- The video of Wan 2.2 5B only fits with part of it on the processor and PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True

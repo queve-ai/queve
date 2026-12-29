@@ -1,0 +1,11 @@
+vllm-omni-bf16:
+  engine: vllm-omni
+  format: bf16
+  quantization: CustomVoice
+  gpus: 1
+vllm-omni-bf16-adapter:
+  engine: vllm-omni
+  format: bf16
+  quantization: CustomVoice
+  gpus: 1
+  note: through the adapter of queve

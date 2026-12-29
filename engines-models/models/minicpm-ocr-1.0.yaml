@@ -1,0 +1,21 @@
+name: MiniCPM-OCR 1.0
+kind: ocr
+parameters_b: 1.3
+active_b: 1.3
+license: apache-2.0
+note: SigLIP and Qwen3.5, from MiniCPM-V 4.6; its SDK also has PP-DocLayoutV3
+weights:
+- repository: openbmb/MiniCPM-OCR-1.0
+  revision: 883ca368d17335b9ce5aa6fef4d000ef0684fcaa
+  official: true
+  size_gb: 2.62
+- repository: openbmb/MiniCPM-OCR-1.0-gguf
+  revision: 0133ad8db635210441a55dcf421e25bfb9915142
+  format: gguf
+  variant: F16, Q8_0toQ4_0 + mmproj f16
+  official: true
+- repository: openbmb/MiniCPM-OCR-1.0-AWQ
+  revision: b7e9594897a3677f0ccff15a10cfe80b4305f70c
+  format: awq
+  official: true
+  size_gb: 1.89

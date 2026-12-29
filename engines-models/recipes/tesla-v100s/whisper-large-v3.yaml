@@ -1,0 +1,19 @@
+speaches:
+  engine: speaches
+  image: ghcr.io/speaches-ai/speaches
+  digest: sha256:9abc6968a883e77ead9286c38a6ccf3139dcad518b783deeebb7be2ced50e972
+  model: Systran/faster-whisper-large-v3
+  revision: edaa852ec7e145841d8ffdb056a99866b5f0a478
+  gpus: 1
+  note: faster-whisper
+1cat-vllm-1.6.1-fp16-voice-stt:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: openai/whisper-large-v3
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --gpu-memory-utilization 0.6 --attention-backend TRITON_ATTN --no-enable-prefix-caching
+    --kv-cache-dtype auto --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

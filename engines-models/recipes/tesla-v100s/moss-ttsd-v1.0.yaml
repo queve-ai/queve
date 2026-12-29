@@ -1,0 +1,13 @@
+pytorch-fp16:
+  engine: pytorch
+  format: fp16
+  gpus: 1
+  note: PyTorch SDPA
+pytorch-fp16-codec-fp32:
+  engine: pytorch
+  model: OpenMOSS-Team/MOSS-TTSD-v1.0
+  revision: 0afd55a6da1d3c8207da93ca2769298d5b202ddc
+  format: fp16
+  quantization: codec in FP32
+  gpus: 1
+  note: PyTorch SDPA

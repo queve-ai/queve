@@ -1,0 +1,16 @@
+name: NVIDIA GB10
+sm: sm_121
+memory_gb: 121.6
+bandwidth_gb_s: 255
+unified: true
+note: The memory is that of the machine (arm64), shared with the processor
+to_know:
+- --gpu-memory-utilization counts over the memory of the whole machine, which the system and the other engines share. With several engines,
+  start the largest one last
+- 'Leave 10 GB or more free once all has started: with use, the memory grows, and the kernel kills processes without a word in the log
+  of the engine'
+- With vLLM, Qwen4 keeps a table of 33.5 GB pinned in the memory of the machine. It counts in --gpu-memory-utilization, and docker stats
+  does not show it (fault 28)
+- 'nvidia-smi does not say how much memory of the GPU is in use: look at that of the machine'
+- The images must be for arm64. CTranslate2 has no packages for it with CUDA, so Speaches runs Whisper on the processor; vLLM runs it
+  on the GPU

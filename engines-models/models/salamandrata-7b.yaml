@@ -1,0 +1,10 @@
+name: SalamandraTA 7B Instruct (v3)
+short: SalamandraTA 7B
+kind: translation
+parameters_b: 7.8
+license: gpl-3.0
+note: 'License: v3.0 (main) weights are distributed under GPL-3.0 because GPL-3 licensed training data was used: commercial
+  use allowed, but redistribution of the weights or derivatives must stay GPL-3.0 (copyleft). Internal network serving does
+  not trigger distribution. Revision tag v2.0 (May 2026) and the base LangTech-MT/salamandraTA-7b-base remain Apache-2.0.'
+weights:
+- repository: BSC-LT/salamandraTA-7b-instruct

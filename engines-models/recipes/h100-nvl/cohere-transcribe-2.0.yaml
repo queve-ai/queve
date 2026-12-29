@@ -1,0 +1,51 @@
+transformers-bf16:
+  engine: transformers
+  format: bf16
+  gpus: 1
+vllm-bf16:
+  engine: vllm
+  format: bf16
+  gpus: 1
+vllm-cohere-asr-bf16:
+  engine: vllm
+  version: cohere-asr
+  digest: sha256:e9017cae
+  format: bf16
+  gpus: 1
+transformers-bf16-voice-stt:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0
+  format: bf16
+  gpus: 1
+vllm-bf16-0.12:
+  engine: vllm
+  image: vllm/vllm-openai
+  digest: sha256:e9017cae8e0c7ef40f68fe4dd811b355a327fb88bf5d0449b9e6d5f4b3480901
+  model: CohereLabs/cohere-transcribe-2.0-vllm
+  revision: faabecdb2427a8a7d2ea1715927cb8cf8caf4f25
+  format: bf16
+  gpus: 1
+  options: --trust-remote-code --max-num-seqs 64 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.12
+  environment:
+    VLLM_USE_V2_MODEL_RUNNER: '1'
+    VLLM_MAX_AUDIO_PREPROCESS_WORKERS: '3'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '4000'
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '700'
+    VLLM_MAX_AUDIO_DECODE_BYTES: '536870912'
+vllm-bf16-0.12-expandable:
+  engine: vllm
+  image: vllm/vllm-openai
+  digest: sha256:e9017cae8e0c7ef40f68fe4dd811b355a327fb88bf5d0449b9e6d5f4b3480901
+  model: CohereLabs/cohere-transcribe-2.0-vllm
+  revision: faabecdb2427a8a7d2ea1715927cb8cf8caf4f25
+  format: bf16
+  gpus: 1
+  options: --trust-remote-code --max-num-seqs 64 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.12
+  environment:
+    VLLM_USE_V2_MODEL_RUNNER: '1'
+    VLLM_MAX_AUDIO_PREPROCESS_WORKERS: '3'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '4000'
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '700'
+    VLLM_MAX_AUDIO_DECODE_BYTES: '536870912'
+    PYTORCH_ALLOC_CONF: expandable_segments:True
+    PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True

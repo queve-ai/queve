@@ -1,0 +1,29 @@
+name: NVIDIA Nemotron 3.5 Transcribe 30B-A4B
+short: Nemotron Transcribe
+kind: stt
+parameters_b: 33.7
+license: openmdw-1.1
+note: Nemotron 3.5 Lightning 30B-A3B with an ASR encoder of 600M and a speaker encoder of 99M
+weights:
+- repository: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B
+  revision: c889ab03f31f12d73b74227bc56f3d3b22ac1fa6
+  official: true
+  size_gb: 67.52
+- repository: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8
+  revision: 2b6209f89bec0da576d69183bfdabb3b6c05ade2
+  format: fp8
+  official: true
+  size_gb: 34.69
+- repository: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4
+  revision: 66c6adc4020179567074d0399cda2a4eeb2bb347
+  format: nvfp4
+  official: true
+  size_gb: 21.58
+- repository: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF
+  revision: cbd72f20b96fab06e8106dba70408210fd789794
+  format: gguf
+  variant: NVFP4 / IQ4_NL (+ encoder in F16)
+  official: true
+- repository: nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-DFlash2
+  variant: DFlash2 draft
+  official: true

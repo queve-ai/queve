@@ -1,0 +1,17 @@
+nemo-bf16:
+  engine: nemo
+  model: nvidia/parakeet-tdt-0.6b-v3
+  revision: 541d1f99c6b0c3cd0b11a95167540bb8edefd82b
+  format: bf16
+  gpus: 1
+speaches-0.9-onnx:
+  engine: speaches
+  version: '0.9'
+  format: onnx
+  gpus: 1
+  note: JSON answers
+nemo-bf16-voice-stt:
+  engine: nemo
+  model: nvidia/parakeet-tdt-0.6b-v3
+  format: bf16
+  gpus: 1

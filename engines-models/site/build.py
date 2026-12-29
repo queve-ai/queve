@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""The report of models, engines and GPUs, made from the data of engines-models/: a page without a server, that opens as a file.
+
+    python3 engines-models/site/build.py [<folder>]   writes it there; by default, ~/.cache/queve/engines-site
+    python3 engines-models/site/build.py --digest     the digest of the data, that the page says
+
+The folder is all that it needs: it can be copied to any place, alone. index.html is the page as it is here; data.js has the catalog
+as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml).
+
+It needs Python 3 with PyYAML."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import runpy
+import shlex
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+
+import yaml
+
+SITE = Path(__file__).resolve().parent
+ENGINES = SITE.parent
+CATALOG = runpy.run_path(str(ENGINES / "catalog.py"))
+# The order of the GPUs in every view, with their short names; the color of each one is that of its place. Another one goes after them.
+SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s": "V100S", "h100-nvl": "H100"}
+DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
+        "vocabulary.yaml")
+FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
+
+
+# -- The command of a recipe ----------------------------------------------------------------------------------------------------
+
+# How each image is started, up to the options of the recipe: what goes before the image, and what goes after it.
+VLLM = (["--shm-size 8g", "-p 127.0.0.1:8000:8000", "-v models:/root/.cache/huggingface", "--entrypoint vllm"],
+        ["serve", "--model {model}", "--revision {revision}"])
+LAUNCH = {
+    "vllm": VLLM, "1cat-vllm": VLLM, "vllm-omni": VLLM,
+    "sglang": ([*VLLM[0][:-1], "--entrypoint python3"],
+               ["-m sglang.launch_server", "--model-path {model}", "--revision {revision}", "--host 0.0.0.0", "--port 8000"]),
+    "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
+                  ["--hf-repo {model}:{quantization}", "--host 0.0.0.0", "--port 8080"]),
+}
+
+
+def lacks(recipe: dict) -> list[str]:
+    """What a recipe does not say, and nobody can start it the same without it: nothing if it is whole."""
+    gguf = recipe.get("format") == "gguf"
+    missing = {
+        "image_published": recipe.get("image_published") is False,
+        "image": "image" not in recipe and recipe.get("image_published") is not False,
+        "digest": "image" in recipe and len(recipe.get("digest", "")) != 71,
+        "weights_published": recipe.get("published") is False,
+        "model": "model" not in recipe,
+        "revision": "model" in recipe and len(recipe.get("revision", "")) != 40,
+        "file": gguf and not {"file", "quantization"} <= set(recipe),
+        "options": "options" not in recipe,
+        "more_options": recipe.get("partial") is True,
+        "launch": recipe["engine"] not in LAUNCH,
+    }
+    return [name for name, yes in missing.items() if yes]
+
+
+def _options(text: str) -> list[str]:
+    """The options, each one with its values."""
+    lines: list[str] = []
+    for word in shlex.split(text):
+        if re.match(r"--?[A-Za-z]", word) or not lines:
+            lines.append(shlex.quote(word))
+        else:
+            lines[-1] += f" {shlex.quote(word)}"
+    return lines
+
+
+def command(recipe: dict) -> str:
+    """The `docker run` of a whole recipe. What is not of the recipe is only how its image is started: the port, open only to the same
+    machine, and the volume of the weights."""
+    before, after = LAUNCH[recipe["engine"]]
+    image = f"{recipe['image']}@{recipe['digest']}"
+    lines = [f"docker run --gpus {recipe['gpus']}", *before,
+             *(f"-e {name}={shlex.quote(str(value))}" for name, value in recipe.get("environment", {}).items()),
+             image, *(line.format(**{"quantization": "", **recipe}) for line in after), *_options(recipe["options"])]
+    return " \\\n  ".join(lines)
+
+
+# -- The data -------------------------------------------------------------------------------------------------------------------
+
+def digest(root: Path = ENGINES) -> str:
+    """Of the files of data: the same one, the same data."""
+    total = hashlib.sha256()
+    for path in sorted(path for pattern in DATA for path in root.glob(pattern)):
+        total.update(f"{path.relative_to(root).as_posix()}\0".encode() + path.read_bytes() + b"\0")
+    return total.hexdigest()
+
+
+def _metrics(catalog: dict, texts: dict) -> dict:
+    """The name of each metric, what it is, whether less is better, and what changes in its conditions. One without a name of its own takes what it is."""
+    words, less, vary = (catalog["vocabulary"][name] for name in ("metrics", "less_is_better", "conditions_vary"))
+    found = {}
+    for metric in sorted({row["metric"] for rows in catalog["measures"].values() for row in rows}):
+        key = metric if metric in words else CATALOG["generic"](metric)
+        number = next((n for n in re.findall(r"\d+", metric) if key != metric), "")
+        what = re.sub(r"\bN\b", number, words[key])
+        found[metric] = {"name": texts["metrics"].get(key, what).replace("{n}", number), "what": what, "less": key in less,
+                         "varies": vary.get(key, "")}
+    return found
+
+
+def _said(catalog: dict) -> Iterator[tuple[str, str, str]]:
+    """Each GPU, model and text that the data say of it: the notes, and the conditions of the measures. A GPU or a model alone, the other empty."""
+    for gpu, card in catalog["gpus"].items():
+        yield from ((gpu, "", text) for text in card.get("to_know", []))
+    for name, model in catalog["models"].items():
+        yield "", name, model.get("note", "")
+    for gpu in catalog["gpus"]:
+        for name, recipe in catalog["recipes"].get(gpu, {}).items():
+            yield gpu, name.split("/")[0], recipe.get("note", "")
+        for row in catalog["measures"].get(gpu, []):
+            yield gpu, row["recipe"].split("/")[0], row["condition"]
+            yield gpu, row["recipe"].split("/")[0], row.get("note", "")
+        for row in catalog["states"].get(gpu, []):
+            yield gpu, row["model"], row.get("note", "")
+
+
+def _faults(catalog: dict) -> dict:
+    """{number: what is said of it here}. The numbers are of a register that is not published, so each one leads to this."""
+    found: dict[int, dict] = {}
+    for name, rule in catalog["rules"].items():
+        if "fault" in rule:
+            found.setdefault(rule["fault"], {"rules": [], "said": []})["rules"].append(name)
+    for gpu, model, text in _said(catalog):
+        one = {"gpu": gpu, "model": model, "text": text}
+        for number in (int(number) for match in FAULT.finditer(text) for number in match.groups() if number):
+            said = found.setdefault(number, {"rules": [], "said": []})["said"]
+            if one not in said:
+                said.append(one)
+    return dict(sorted(found.items()))
+
+
+def _applies(rule: dict, gpu: str, catalog: dict) -> bool:
+    """Whether a rule says something of a GPU: it meets its conditions, and its model was tried there with its engine."""
+    card, when = catalog["gpus"][gpu], rule.get("when", {})
+    if rule["type"] == "format":
+        return int(card["sm"][3:]) < rule["min_sm"]
+    if when.get("sm", card["sm"]) != card["sm"] or card["memory_gb"] > when.get("memory_max_gb", card["memory_gb"]):
+        return False
+    if when == {"engine": when.get("engine"), "sm": card["sm"]}:
+        return True             # an engine that does not run there has no recipes
+    tried = [(name.split("/")[0], recipe["engine"]) for name, recipe in catalog["recipes"].get(gpu, {}).items()]
+    tried += [(state["model"], state.get("engine")) for state in catalog["states"].get(gpu, [])]
+    return any(when.get("model", model) == model and when.get("engine", engine) == engine for model, engine in tried)
+
+
+def _evidence(catalog: dict) -> dict:
+    """{service/gpu, or lesson: [[gpu, the place of its measure in measures/<gpu>.jsonl]]}."""
+    def places(pieces: list, gpu: str | None = None) -> list:
+        found = []
+        for piece in pieces:
+            its = gpu or piece["gpu"]
+            row = CATALOG["cited"](piece, its, catalog)[0]
+            found.append([its, next(i for i, one in enumerate(catalog["measures"][its]) if one is row)])
+        return found
+
+    conclusions = catalog["conclusions"]
+    return {**{f"{service}/{gpu}": places(its["evidence"], gpu) for service, gpus in conclusions["services"].items() for gpu, its in gpus.items()},
+            **{name: places(lesson["evidence"]) for name, lesson in conclusions["lessons"].items()}}
+
+
+def read_texts() -> dict:
+    return yaml.safe_load((SITE / "texts.en.yaml").read_text(encoding="utf-8"))
+
+
+def report(catalog: dict, texts: dict) -> dict:
+    """All that the page loads: the catalog as it is written, and what is made of it."""
+    recipes = {gpu: {name: lacks(recipe) for name, recipe in its.items()} for gpu, its in catalog["recipes"].items()}
+    return {
+        "catalog": catalog,
+        "order": [*(gpu for gpu in SHORT if gpu in catalog["gpus"]), *(gpu for gpu in catalog["gpus"] if gpu not in SHORT)],
+        "short": {gpu: SHORT.get(gpu, card["name"]) for gpu, card in catalog["gpus"].items()},
+        "lacks": {gpu: {name: missing for name, missing in its.items() if missing} for gpu, its in recipes.items()},
+        "commands": {gpu: {name: command(catalog["recipes"][gpu][name]) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
+        "evidence": _evidence(catalog),
+        "metrics": _metrics(catalog, texts),
+        "faults": _faults(catalog),
+        "rules": {gpu: [name for name, rule in catalog["rules"].items() if _applies(rule, gpu, catalog)] for gpu in catalog["gpus"]},
+        "version": {"digest": digest(), "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows)},
+        "texts": texts,
+    }
+
+
+def files() -> dict[str, bytes]:
+    """The files of the site, by their names. The same data, the same bytes."""
+    catalog = CATALOG["load"](ENGINES)
+    if wrong := CATALOG["problems"](catalog):
+        raise SystemExit("\n".join([*wrong, "The data are wrong (engines-models/catalog.py): the report is not made"]))
+    data = json.dumps(report(catalog, read_texts()), ensure_ascii=False, separators=(",", ":"))
+    made = {"index.html": (SITE / "index.html").read_bytes(), "data.js": f"window.DATA = {data};\n".encode()}
+    its_license = ENGINES.parent / "LICENSE"
+    return {**made, "LICENSE": its_license.read_bytes()} if its_license.is_file() else made
+
+
+def main(arguments: list[str]) -> None:
+    if arguments == ["--digest"]:
+        print(digest())
+        return
+    folder = Path(arguments[0]) if arguments else Path.home() / ".cache" / "queve" / "engines-site"
+    if folder.resolve().is_relative_to(ENGINES):
+        raise SystemExit(f"{folder}: the report is not kept beside its sources, choose a folder out of {ENGINES.name}/")
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, content in files().items():
+        (folder / name).write_bytes(content)
+    print(folder / "index.html")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

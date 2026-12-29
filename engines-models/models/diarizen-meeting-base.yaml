@@ -1,0 +1,7 @@
+name: DiariZen meeting-base
+short: DiariZen base
+kind: diarization
+parameters_b: 0.095
+license: mit
+weights:
+- repository: BUT-FIT/diarizen-meeting-base

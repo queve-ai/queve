@@ -1,0 +1,7 @@
+queve-music-bf16:
+  engine: queve-music
+  image_published: false
+  model: ACE-Music/acestep-v15-xl-turbo-diffusers
+  revision: 200ba991ae448051e14b0183157e35c2d27c9fb0
+  format: bf16
+  gpus: 1

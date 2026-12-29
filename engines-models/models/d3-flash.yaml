@@ -1,0 +1,16 @@
+name: vLLM Semantic Router d3-flash
+short: d3-flash
+kind: classifier
+parameters_b: 8.39
+active_b: 8.39
+license: apache-2.0
+note: From Qwen3.5-9B; text, images and video
+weights:
+- repository: vllm-sr/d3-flash
+  revision: 67e03e1bc157961c582ee7c6a35d9b15fada3dec
+  official: true
+  size_gb: 16.82
+- repository: ggml-org/vllm-d3-flash-GGUF
+  revision: 1307737011b75c2d1f389243484296d9d6c54a4f
+  format: gguf
+  variant: Q8_0 / Q4_K_M / BF16 (+ mmproj)

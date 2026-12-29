@@ -1,0 +1,45 @@
+llama.cpp-gguf:
+  engine: llama.cpp
+  format: gguf
+  quantization: as on the RTX PRO 4000
+  gpus: 1
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: numind/NuExtract3
+  revision: c99dc8f5641b866aa0192b6ea78f84bf9f3535f1
+  format: bf16
+  gpus: 1
+  options: '--max-model-len 32768 --gpu-memory-utilization 0.9 --trust-remote-code --limit-mm-per-prompt ''{"image": 99, "video":
+    0}'' --chat-template-content-format openai --generation-config vllm --speculative-config ''{"method": "qwen3_next_mtp",
+    "num_speculative_tokens": 2}'''
+  note: MTP of 2 tokens
+vllm-0.35.0-fp8:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: numind/NuExtract3-FP8
+  revision: d88964bad5ba47333cb721b351e19045ee6a6fc0
+  format: fp8
+  gpus: 1
+  options: '--max-model-len 32768 --gpu-memory-utilization 0.9 --trust-remote-code --limit-mm-per-prompt ''{"image": 99, "video":
+    0}'' --chat-template-content-format openai --generation-config vllm --speculative-config ''{"method": "qwen3_next_mtp",
+    "num_speculative_tokens": 2}'''
+  note: MTP of 2 tokens
+vllm-0.35.0-int8:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: numind/NuExtract3-W8A8
+  revision: e9ffaea6c5cbf2bed066dcc6b193fb608b8bdcf7
+  format: int8
+  quantization: W8A8
+  gpus: 1
+  options: '--max-model-len 32768 --gpu-memory-utilization 0.9 --trust-remote-code --limit-mm-per-prompt ''{"image": 99, "video":
+    0}'' --chat-template-content-format openai --generation-config vllm --speculative-config ''{"method": "qwen3_next_mtp",
+    "num_speculative_tokens": 2}'''
+  note: MTP of 2 tokens

@@ -1,0 +1,57 @@
+1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  format: fp16
+  gpus: 2
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
+    ''{"cudagraph_mode": "PIECEWISE"}'' --max-model-len 16384 --gpu-memory-utilization 0.85 --dtype half'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: With Hy-MT3 1.8B for the translation
+1cat-vllm-1.6.1-fp16-2gpu-voice-to-voice:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  format: fp16
+  gpus: 2
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
+    ''{"cudagraph_mode": "PIECEWISE"}'' --max-model-len 16384 --gpu-memory-utilization 0.85 --dtype half'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: With Hy-MT3 1.8B for the translation and Qwen3-TTS 1.7B for the voice
+1cat-vllm-1.6.1-fp16-voice-captions:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  format: fp16
+  gpus: 1
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
+    ''{"cudagraph_mode": "PIECEWISE"}'' --max-model-len 45000 --dtype half'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-fp16-voice-captions-2:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  format: fp16
+  gpus: 1
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
+    ''{"cudagraph_mode": "PIECEWISE"}'' --max-model-len 16384 --dtype half'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-fp16-voice-stt:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  format: fp16
+  gpus: 1
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
+    45000 --compilation-config ''{"cudagraph_mode": "PIECEWISE"}'' --dtype half'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

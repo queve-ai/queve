@@ -1,0 +1,31 @@
+vllm-0.35.0-fp8-dspark7:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: Qwen/Qwen3.8-27B-FP8
+  revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81
+  format: fp8
+  quantization: official; DSpark draft of 7 tokens
+  gpus: 1
+vllm-0.35.0-fp8-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: Qwen/Qwen3.8-27B-FP8
+  revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81
+  format: fp8
+  gpus: 1
+  options: --max-model-len 131072 --max-num-seqs 512 --kv-cache-dtype fp8_e4m3 --reasoning-parser qwen3 --enable-auto-tool-choice
+    --tool-call-parser qwen3_coder --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
+  note: 'Images: no'
+vllm-0.35.0-service:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  gpus: 1
+  options: --max-num-seqs 512
+  partial: true
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'

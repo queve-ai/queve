@@ -1,0 +1,22 @@
+1cat-vllm-1.6.1-fp16-2gpu-voice-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Ministral-3-14B-Instruct-2512
+  format: fp16
+  gpus: 2
+  options: --enable-prefix-caching --max-model-len 65536 --tokenizer-mode mistral --config-format mistral --load-format
+    mistral --limit-mm-per-prompt '{"image":0}' -tp 2 --max-num-seqs 16 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-fp16-2gpu-voice-live-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Ministral-3-14B-Instruct-2512
+  format: fp16
+  gpus: 2
+  options: --enable-prefix-caching --max-model-len 32768 --tokenizer-mode mistral --config-format mistral --load-format
+    mistral --limit-mm-per-prompt '{"image":0}' -tp 2 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

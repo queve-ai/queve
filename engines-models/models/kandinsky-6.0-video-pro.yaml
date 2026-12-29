@@ -1,0 +1,37 @@
+name: Kandinsky 6.0 Video Pro
+short: Kandinsky 6.0 Pro
+kind: video
+parameters_b: 29
+active_b: 29
+license: mit
+note: The DiT; also the components of the Lite, some with licenses of others. Video of 5 s with audio
+weights:
+- repository: kandinskylab/Kandinsky-6.0-Pro-distill-5s-Diffusers
+  revision: 80d5e6c7f646c5f512b684e2da0765618d805894
+  official: true
+  size_gb: 80.65
+- repository: kandinskylab/FastKandinsky-6.0-Pro-NVPF4-QAD
+  revision: 4b242f55cf823b25c5812d70fd9a36c6d445e318
+  format: nvfp4
+  variant: QAD, 8 steps; the files are BF16 and FastVideo exports NVFP4
+  official: true
+  size_gb: 80.65
+- repository: kandinskylab/Kandinsky-6.0-Pro-distill-5s-INT8-ConvRot
+  revision: 0717e28cd528381a2349c58ae831c6da7680d38e
+  format: int8
+  variant: ConvRot
+  official: true
+  size_gb: 55.27
+- repository: kandinskylab/Kandinsky-6.0-Pro-5s-INT8-ConvRot
+  revision: 14c721e6cce4bcd1edbfeacb3e5023b70478f488
+  format: int8
+  variant: ConvRot, not distilled
+  official: true
+  size_gb: 64.66
+- repository: coolthor/Kandinsky-6.0-Pro-distill-5s-NVFP4
+  revision: 71fc775eba491ca8bd244c908177108e3b547a44
+  format: nvfp4
+  size_gb: 20.1
+- repository: realrebelai/Kandinsky-6.0-Pro-5s_GGUFs
+  revision: c4c7c9d246928ddf3aceb23837b9a441a01b4278
+  format: gguf

@@ -1,0 +1,9 @@
+name: Nemotron-Labs Unified ASR 0.6B
+short: Nemotron Unified ASR
+kind: stt
+parameters_b: 0.6
+license: openmdw-1.1
+note: 'License: OpenMDW-1.1: commercial use allowed, no field-of-use or territorial limits (card states ''Deployment Geography:
+  Global''); keep licence/notice files; rights terminate if you start patent/IP litigation over the model.'
+weights:
+- repository: nvidia/nemotron-labs-unified-asr-0.6b

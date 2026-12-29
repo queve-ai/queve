@@ -1,0 +1,55 @@
+1cat-vllm-1.6.1-w4a16-qat:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: google/gemma-4-12B-it-qat-w4a16-ct
+  revision: 1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee
+  format: w4a16
+  quantization: QAT
+  gpus: 1
+llama.cpp-b13099-gguf-q8_0-nano:
+  engine: llama.cpp
+  version: b13099
+  model: unsloth/gemma-4-12b-it-GGUF
+  revision: fc034cfff751157913579611efad8462ac1be606
+  file: gemma-4-12b-it-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -c 262144 -np 4 --mmproj unsloth/gemma-4-12b-it-GGUF/mmproj-F16.gguf
+  note: 'Images: yes. Compiled for Volta'
+llama.cpp-b13642-gguf-q8_0-nano:
+  engine: llama.cpp
+  version: b13642
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13642
+  digest: sha256:e9f4ea45636bff0fee09f1f922ad8fdf8a23ed89ceb473ef3621a133cde1912c
+  model: unsloth/gemma-4-12b-it-GGUF
+  revision: fc034cfff751157913579611efad8462ac1be606
+  file: gemma-4-12b-it-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -c 262144 -np 4
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are of b13099, compiled for this
+    GPU. The engine downloads by itself the mmproj'
+llama.cpp-v1.1.1-gguf-q8_0:
+  engine: llama.cpp
+  version: v1.1.1
+  model: unsloth/gemma-4-12b-it-GGUF
+  revision: fc034cfff751157913579611efad8462ac1be606
+  file: gemma-4-12b-it-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 262144 -np 4 --mmproj unsloth/gemma-4-12b-it-GGUF/mmproj-F16.gguf
+  note: 'Of the options: unsloth/gemma-4-12b-it-GGUF at fc034cfff751'
+1cat-vllm-1.6.1-nvfp4-unsloth:
+  engine: 1cat-vllm
+  version: 1.6.1
+  format: nvfp4
+  quantization: of unsloth
+  gpus: 1
+1cat-vllm-1.6.1-fp16:
+  engine: 1cat-vllm
+  version: 1.6.1
+  format: fp16
+  gpus: 1

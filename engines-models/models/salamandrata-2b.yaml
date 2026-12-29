@@ -1,0 +1,7 @@
+name: SalamandraTA 2B Instruct
+short: SalamandraTA 2B
+kind: translation
+parameters_b: 2.3
+license: apache-2.0
+weights:
+- repository: BSC-LT/salamandraTA-2b-instruct

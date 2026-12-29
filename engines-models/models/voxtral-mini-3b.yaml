@@ -1,0 +1,7 @@
+name: Voxtral Mini 3B (2507)
+short: Voxtral Mini 3B
+kind: stt
+parameters_b: 4.7
+license: apache-2.0
+weights:
+- repository: mistralai/Voxtral-Mini-3B-2507

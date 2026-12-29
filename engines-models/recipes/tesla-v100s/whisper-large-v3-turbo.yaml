@@ -1,0 +1,20 @@
+speaches:
+  engine: speaches
+  image: ghcr.io/speaches-ai/speaches
+  digest: sha256:9abc6968a883e77ead9286c38a6ccf3139dcad518b783deeebb7be2ced50e972
+  model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
+  gpus: 1
+  note: faster-whisper
+transformers-fp16-voice-captions:
+  engine: transformers
+  model: openai/whisper-large-v3-turbo
+  format: fp16
+  gpus: 1
+whisperlive-fp16-voice-captions:
+  engine: whisperlive
+  image: ghcr.io/collabora/whisperlive-gpu:latest
+  digest: sha256:c60dd2b50e1a12b223f45f2e826988b7074ff9e74b7d7f6d212bdf14a31fefea
+  model: deepdml/faster-whisper-large-v3-turbo-ct2
+  format: fp16
+  gpus: 1

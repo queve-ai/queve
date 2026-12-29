@@ -1,0 +1,9 @@
+name: TranslateGemma 4B IT
+short: TranslateGemma 4B
+kind: translation
+parameters_b: 4.0
+license: gemma
+note: 'License: Gemma Terms of Use (Gemma 3 base): commercial use allowed, subject to the Gemma Prohibited Use Policy, passing
+  the terms on to downstream users, and notice requirements. Gated repo (manual acceptance on Hugging Face).'
+weights:
+- repository: google/translategemma-4b-it

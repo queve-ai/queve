@@ -1,0 +1,26 @@
+nemo-fp32-voice-captions:
+  engine: nemo
+  model: nvidia/nemotron-3.5-asr-streaming-0.6b
+  format: fp32
+  gpus: 1
+sherpa-onnx-int8-voice-captions-160ms:
+  engine: sherpa-onnx
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-160ms-int8-2026-06-11
+  format: onnx
+  quantization: ONNX in INT8
+  gpus: 1
+  note: The engine was started apart, and its options are not known
+sherpa-onnx-int8-voice-captions-560ms:
+  engine: sherpa-onnx
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11
+  format: onnx
+  quantization: ONNX in INT8
+  gpus: 1
+  note: The engine was started apart, and its options are not known
+sherpa-onnx-fp32-voice-captions-80ms:
+  engine: sherpa-onnx
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-80ms-2026-06-11
+  format: onnx
+  quantization: ONNX in FP32
+  gpus: 1
+  note: The engine was started apart, and its options are not known

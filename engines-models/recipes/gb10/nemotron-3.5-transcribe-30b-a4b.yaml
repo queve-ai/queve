@@ -1,0 +1,6 @@
+vllm-0.33-nvfp4:
+  engine: vllm
+  version: '0.33'
+  format: nvfp4
+  gpus: 1
+  note: with NeMo

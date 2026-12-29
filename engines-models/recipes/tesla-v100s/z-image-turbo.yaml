@@ -1,0 +1,14 @@
+sd.cpp-gguf-q8_0:
+  engine: sd.cpp
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+sd.cpp-localai-4.12.0-gguf-q8_0-clip-cpu:
+  engine: sd.cpp
+  model: leejet/Z-Image-Turbo-GGUF
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: keep_clip_on_cpu:true
+  partial: true
+  note: In LocalAI 4.12.0 with CUDA 12, with the text encoder on the CPU

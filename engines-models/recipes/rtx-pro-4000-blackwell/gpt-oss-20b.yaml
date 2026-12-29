@@ -1,0 +1,50 @@
+vllm-0.34.0-mxfp4:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: openai/gpt-oss-20b
+  revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+  format: mxfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.9 --reasoning-parser openai_gptoss --enable-auto-tool-choice
+    --tool-call-parser openai
+vllm-0.34.0-mxfp4-eagle3:
+  engine: vllm
+  version: 0.34.0
+  format: mxfp4
+  quantization: EAGLE-3 draft
+  gpus: 1
+vllm-0.34.0-mxfp4-nano:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  digest: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+  model: openai/gpt-oss-20b
+  revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+  format: mxfp4
+  gpus: 1
+  options: --max-model-len 131072 --reasoning-parser openai_gptoss --enable-auto-tool-choice --tool-call-parser openai
+  note: 'Images: no'
+vllm-0.35.0-mxfp4-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: openai/gpt-oss-20b
+  format: mxfp4
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --reasoning-parser openai_gptoss
+  environment:
+    PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+sglang-0.5.23-mxfp4:
+  engine: sglang
+  version: 0.5.23
+  format: mxfp4
+  gpus: 1
+llama.cpp-v1.1.0-gguf-mxfp4:
+  engine: llama.cpp
+  version: v1.1.0
+  format: gguf
+  quantization: MXFP4
+  gpus: 1

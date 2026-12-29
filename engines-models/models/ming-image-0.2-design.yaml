@@ -1,0 +1,24 @@
+name: Ming-Image-0.2-Design
+short: Ming-Image 0.2
+kind: image
+parameters_b: 26
+license: mit
+note: 'About: a DiT of 6 B, a language model with experts of 16 B and a connector'
+weights:
+- repository: inclusionAI/Ming-Image-0.2-Design
+  revision: 0d203f806e99f4979d26ea3d19f60a7bd4f2292b
+  official: true
+  size_gb: 52.9
+- repository: Xylolabs/Ming-Image-0.2-Design-GGUF
+  revision: 7960036ed63856374c6df2256058b20836dabf01
+  format: gguf
+  variant: the DiT and the MLLM
+- repository: jmcgomes/Ming-Image-0.2-Design-Layer-fp8
+  revision: f63f59c6a1a668cb131ac0202824ac28f54c2a5b
+  format: fp8
+  variant: the variant Layer
+  size_gb: 44.31
+- repository: Comfy-Org/Ming-Image
+  revision: 6d403d8d73dcad7de33d60c856ceeb1e6a90e591
+  format: bf16
+  variant: BF16 / INT8 ConvRot by components (ComfyUI, sd.cpp)

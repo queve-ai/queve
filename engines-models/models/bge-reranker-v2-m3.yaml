@@ -1,0 +1,8 @@
+name: bge-reranker-v2-m3
+kind: reranker
+parameters_b: 0.568
+active_b: 0.568
+license: apache-2.0
+weights:
+- repository: BAAI/bge-reranker-v2-m3
+  official: true

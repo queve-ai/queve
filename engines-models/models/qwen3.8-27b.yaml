@@ -1,0 +1,15 @@
+name: Qwen3.8-27B
+kind: llm
+parameters_b: 27
+active_b: 27
+note: Hybrid with Mamba, says who measured it on the H100; dense, says who measured it on the GB10
+weights:
+- repository: Qwen/Qwen3.8-27B
+  official: true
+- repository: Qwen/Qwen3.8-27B-FP8
+  revision: c3a462cc
+  format: fp8
+  official: true
+- repository: nvidia/Qwen3.8-27B-NVFP4
+  revision: 482ca0f3
+  format: nvfp4

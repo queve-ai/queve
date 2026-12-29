@@ -1,0 +1,7 @@
+name: Mistral Small 4 119B-A6B (2603)
+short: Mistral Small 4 119B
+kind: llm
+parameters_b: 119.0
+license: apache-2.0
+weights:
+- repository: mistralai/Mistral-Small-4-119B-2603

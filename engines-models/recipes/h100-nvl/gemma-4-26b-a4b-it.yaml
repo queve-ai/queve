@@ -1,0 +1,51 @@
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: google/gemma-4-26B-A4B-it
+  revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  format: bf16
+  gpus: 1
+vllm-0.35.0-fp8:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  revision: 24225d6fc3613bb4367d1b48953d2c35722c9135
+  format: fp8
+  quantization: dynamic
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.9 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
+    gemma4 --enable-prefix-caching --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
+vllm-0.35.0-fp8-32k-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  revision: 24225d6fc3613bb4367d1b48953d2c35722c9135
+  format: fp8
+  gpus: 1
+  options: --max-model-len 32768 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser gemma4
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are with a window of 131072'
+vllm-0.35.0-fp8-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  revision: 24225d6fc3613bb4367d1b48953d2c35722c9135
+  format: fp8
+  gpus: 1
+  options: --max-model-len 131072 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser gemma4
+  note: 'Images: yes'
+vllm-0.35.0-nvfp4-marlin:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: nvfp4
+  quantization: with Marlin
+  gpus: 1

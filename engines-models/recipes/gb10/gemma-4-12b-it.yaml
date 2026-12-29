@@ -1,0 +1,22 @@
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: google/gemma-4-12B-it
+  revision: 43c9d014b231474fa7212dbb48a762566c2b255d
+  format: bf16
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
+    gemma4 --enable-prefix-caching
+vllm-0.35.0-nvfp4-redhat:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: RedHatAI/gemma-4-12B-it-NVFP4
+  revision: 604bb740f0d94a5eb8e92331c1ed7cdf643c919c
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
+    gemma4 --enable-prefix-caching

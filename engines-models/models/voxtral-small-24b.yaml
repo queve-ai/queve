@@ -1,0 +1,7 @@
+name: Voxtral Small 24B (2507)
+short: Voxtral Small 24B
+kind: stt
+parameters_b: 24.0
+license: apache-2.0
+weights:
+- repository: mistralai/Voxtral-Small-24B-2507

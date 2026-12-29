@@ -1,0 +1,12 @@
+vllm-0.35.0-fp8-voice-stt:
+  engine: vllm
+  version: 0.35.0
+  model: mistralai/Voxtral-Small-24B-2507
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
+    32768 --quantization fp8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

@@ -1,0 +1,1335 @@
+# Which model for what, on each GPU, and what holds for several of them. README.md says what each field is. The figures are not
+# here: each piece of evidence names its measure in measures/, and catalog.py checks that it is there.
+services:
+  chat:
+    h100-nvl:
+      first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
+      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8
+      others:
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: 'Spanish without words of other languages matters more than people at once, and its reasoning can stay on: how to turn it off is not known'}
+      - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-bf16, when: many short requests at once and no hard questions}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. It holds the most people with pauses, and the same server does agents, images and documents.
+        Qwen3.6 takes more requests without pauses, but it is a much worse agent. The people were measured with the
+        public weights.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0, measure: chat/stability_failed_requests}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: chat/people_paused}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: chat/users_slo}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-mtp3, measure: chat/users_slo}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: chat/people_paused}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: languages/leaks_es_reasoning}
+      - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-bf16, measure: chat/users_slo}
+      not_measured: >-
+        How many people the merged weights hold on their own: the most tested is 200 with agents and speech on the
+        same GPU
+      date: '2026-12-29'
+    gb10:
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
+      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      others:
+      - {recipe: qwen3.5-9b/vllm-0.35.0-nvfp4, when: only chat is needed and the people at once matter more than agents or long documents}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. One model does chat, agents and long documents, and there is memory for its cache. The
+        bandwidth of the memory is the limit, so each person gets few tokens per second. The people with pauses were
+        measured with these weights; the requests without pauses, with the public ones.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: 'presence_penalty 0'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: chat/users_slo}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: chat/tok_s_1}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30, measure: chat/people_paused}
+      - {recipe: qwen3.5-9b/vllm-0.35.0-nvfp4, measure: chat/users_slo}
+      not_measured: Qwen3.5 9B with people who make pauses
+      date: '2026-12-29'
+    rtx-pro-4000-blackwell:
+      first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat
+      others:
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, when: the same GPU also has to serve agents}
+      - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-awq, when: the GPU is shared with other models and a small one is enough}
+      why: >-
+        It holds several times the people of Qwen4, that only fits in 24 GB with llama.cpp and part of it out of the GPU. The
+        weights are those of RedHatAI, that anyone can download: they hold the same people as a quantization of our own, with
+        the same quality.
+      evidence:
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: chat/people_paused}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: chat/people_paused}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: chat/stability_failed_requests}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: chat/people_paused, condition: without agents}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: quality/reasoning}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: quality/reasoning}
+      - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-awq, measure: text/tok_s_1}
+      not_measured: The hours of stability with the weights of RedHatAI; those of the evidence are of our own
+      date: '2026-12-29'
+    tesla-v100s:
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
+      others:
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-nvidia-seqs16-2gpu-public-image, when: there are two GPUs; it is the better of the two if there is RAG}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image, when: the same pair also serves agents or long documents}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-official, when: there is one GPU and Qwen4 is needed}
+      why: >-
+        It fits whole in one GPU and holds more people than Qwen4 does for each GPU. vLLM as it is published does not support this
+        generation: 1Cat is the version of vLLM that does. The image is public. The figures of people are of version 1.6.0 of
+        the engine, whose image is not published.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: chat/people_paused}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority, measure: text/tok_s_1}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-seqs16-2gpu, measure: chat/people_paused}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-mtp4-2gpu, measure: chat/people_paused, condition: 'two seeds, max-num-seqs 16'}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m, measure: chat/users_slo}
+      not_measured: People connected with the public image and Qwen3.6
+      date: '2026-12-29'
+  rag:
+    h100-nvl:
+      first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
+      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8
+      others:
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: the GPU is only for RAG with people who make pauses}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. As many requests without pauses as any other model of its quality, and the same server as chat
+        and agents. Muse Glimmer held more people with pauses, but fewer requests without them. The people were
+        measured with the public weights.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: rag/people_paused}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: rag/users_slo}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: rag/people_paused}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: rag/users_slo}
+      not_measured: >-
+        RAG on its own with the merged weights
+      date: '2026-12-29'
+    gb10:
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
+      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. The same model as chat. The people with pauses were measured with these weights; the requests
+        without pauses, twice those of Mistral 5 Nano, with the public ones.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: rag/users_slo}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30, measure: rag/people_paused}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4, measure: rag/users_slo}
+      date: '2026-12-29'
+    rtx-pro-4000-blackwell:
+      first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat
+      why: >-
+        The best of those that fit with the passages in the prompt: Qwen4 in llama.cpp only holds one request without pauses. The
+        weights of RedHatAI are the ones that anyone can download. With one of the two seeds they held fewer people than those of
+        our own, by the speed of answers of a few words; the median speed is about the same.
+      evidence:
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: rag/people_paused}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: rag/people_paused}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: rag/users_slo}
+      date: '2026-12-29'
+    tesla-v100s:
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-nvidia-seqs16-2gpu-public-image
+      others:
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image, when: the same pair also serves agents}
+      why: >-
+        Reading the passages is slow on this GPU, and a pair holds much more than two GPUs on their own. One GPU is only enough for a
+        few people. The image is public. The figures are of version 1.6.0 of the engine, whose image is not published.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-seqs16-2gpu, measure: rag/people_paused, condition: five seeds}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: rag/people_paused}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-mtp4-2gpu, measure: rag/people_paused}
+      not_measured: RAG with the public image
+      date: '2026-12-29'
+  agents:
+    h100-nvl:
+      first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
+      public: qwen4-35b-a3b/vllm-qwen4-fp8-service
+      others:
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, when: 'agents are the main use: it solves more and goes faster with many at once. Its license asks for an agreement to offer it as a service'}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, when: Mistral 5 Nano cannot be used because of its license and the GPU is mostly for agents}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. It solves most of the tasks, with a license without limits, and it is also the first for chat,
+        images and documents: one server for all. Mistral 5 Nano is the best agent measured, and Muse Glimmer also
+        solves more.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone, measure: agents/solved_16_sessions}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone, measure: agents/tasks_per_hour, condition: '32 sessions'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-service, measure: agents/solved_16_sessions}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-service, measure: agents/tasks_per_hour, condition: 16 sessions}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, measure: agents/solved_16_sessions}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, measure: agents/tasks_per_hour}
+      - {recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: agents/solved_16_sessions}
+      date: '2026-12-29'
+    gb10:
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
+      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      others:
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4, when: 'the machine is only for agents: it is too slow for chat. Its license asks for an agreement to offer it as a service'}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. It solves about the same as Mistral 5 Nano and it leaves room for people in the chat. The
+        others solve far fewer tasks. The sessions at once were measured with the public weights; the merged ones did
+        24 hours of chat and agents.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv12, measure: chat/stability_failed_requests}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: agents/solved_4_sessions, condition: usual limit}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: agents/tasks_per_hour}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4, measure: agents/solved_4_sessions}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4, measure: chat/users_slo}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.34.0-nvfp4-mtp3, measure: agents/solved_4_sessions}
+      not_measured: >-
+        The batch of agents on its own with the merged weights
+      date: '2026-12-29'
+    rtx-pro-4000-blackwell:
+      first: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k
+      public: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. The only one with a license without limits that solves most of the tasks in 24 GB. It is slow:
+        give the tasks no time limit, or a long one, and do not put people in the chat of the same GPU. Gemma 4, the
+        best chat here, is no good as an agent.
+      evidence:
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: agents/solved_round, condition: 'three rounds'}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs, measure: agents/solved_4_sessions_no_limit, condition: 'no limit (cap 240 min)'}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs, measure: agents/solved_1_sessions}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-no-mtp, measure: agents/solved_4_sessions}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: agents/solved_4_sessions}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: chat/ttft_p90_with_agents}
+      not_measured: >-
+        The tasks without a time limit with the merged weights
+      date: '2026-12-29'
+    tesla-v100s:
+      first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
+      public: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority
+      others:
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, when: there is only one GPU and one or two agents}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. Two GPUs solve almost every task, up to eight agents at once. In one GPU its window is too
+        small with 1Cat, and with llama.cpp it does far fewer tasks per hour. The eight sessions on their own were
+        measured with the public weights; six batches, with both, and they solve the same. The public image was measured
+        for six hours with four agents and 16 people, with the public weights and without failures; the rest is of version
+        1.6.0 of the engine.
+      evidence:
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: languages/leaks_es, condition: 'without reasoning'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-mtp4-2gpu, measure: agents/solved_6_seeds}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_6_seeds}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: cap 120 min per task}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/tasks_per_hour, condition: 'pair full, steady state'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority-seed1, measure: agents/solved_round}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority-seed1, measure: chat/stability_failed_requests}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, measure: agents/solved_1_sessions}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, measure: agents/tasks_per_hour}
+      not_measured: >-
+        Eight sessions on their own, and the tasks per hour with the pair full, with the merged weights; and the merged
+        weights in the public image
+      date: '2026-12-29'
+  documents:
+    h100-nvl:
+      first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
+      public: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k
+      others:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, when: 'the documents have more than 128K'}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. Its window is of 128K. With the public weights and a window of 256K it had the fastest first
+        token with a new document, and the most people with a new one at once.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone, measure: documents/questions_per_min_reasoning, condition: '48 users'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, measure: documents/users_follow_up_128k}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, measure: documents/users_new_document_128k}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, measure: documents/ttft_128k_1}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, measure: documents/users_new_document_128k}
+      not_measured: >-
+        The right answers about long documents on this GPU. The merged weights with a window of 256K, and the people
+        with a document of 128K
+      date: '2026-12-29'
+    gb10:
+      first: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0-kv30
+      public: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. Twice the people of Qwen3.6 with long documents and the same right answers, measured with the
+        public weights. The first question about a new document takes long: the next ones reuse it.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: '240 answers'}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/users_follow_up_128k}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.34.0-nvfp4-mtp3, measure: documents/users_follow_up_128k}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/solved_window_128k}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.34.0-nvfp4-mtp3, measure: documents/solved_window_128k}
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/ttft_128k_1}
+      not_measured: >-
+        Long documents with the merged weights
+      date: '2026-12-29'
+    rtx-pro-4000-blackwell:
+      first: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k
+      public: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs
+      others:
+      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf, when: several people ask about documents of up to 32K}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. The one that answers right about documents of 128K, for one person at a time and with a long
+        wait for the first answer: measured with the public weights. Gemma 4 in vLLM takes more people, but it gets
+        lost in long documents.
+      evidence:
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/solved_window_128k}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: documents/solved_window_128k}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/users_follow_up_128k}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/ttft_128k_1}
+      - {recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf, measure: documents/users_follow_up_32k}
+      not_measured: >-
+        Long documents with the merged weights
+      date: '2026-12-29'
+    tesla-v100s:
+      first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
+      public: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority
+      others:
+      - {recipe: qwen3.8-27b/1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu, when: 'the answers matter more than the wait: it answered a little better, for one person at a time'}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-official, when: there is only one GPU}
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. It answers right up to 256K and it takes more people than the others with documents of 32K,
+        measured with the public weights and version 1.6.0 of the engine. Qwen3.6 in one GPU is too slow with long documents.
+        The image is public.
+      evidence:
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority, measure: documents/prefill_tok_s, condition: 'about 72,000'}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority, measure: documents/prefill_tok_s, condition: 'about 72,000'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: documents/users_follow_up_32k}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: documents/document_right_256k}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: documents/document_right_128k}
+      - {recipe: qwen3.8-27b/1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu, measure: documents/document_right_128k}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m, measure: documents/users_follow_up_128k}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: documents/users_follow_up_32k}
+      not_measured: >-
+        Long documents with the merged weights
+      date: '2026-12-29'
+  vision:
+    h100-nvl:
+      first: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone
+      public: qwen4-35b-a3b/vllm-fp8
+      why: >-
+        The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
+        the same size. Twice the people of Mistral 5 Nano with an image, in the same server as chat. That was measured
+        with the public weights.
+      evidence:
+      - {recipe: qwen4-35b-a3b/vllm-qwen4-fp8-lora1.0, measure: languages/leaks_es}
+      - {recipe: qwen4-35b-a3b/vllm-fp8, measure: vision/users_vision}
+      - {recipe: mistral-5-nano/vllm-nightly-fc695559-mxfp4-mtp3, measure: vision/users_vision}
+      not_measured: >-
+        Images with the merged weights
+      date: '2026-12-29'
+    rtx-pro-4000-blackwell:
+      first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat
+      others:
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, when: 'few people, or the same GPU has agents: it reads charts and tables a little better'}
+      why: Several times the people of Qwen4 with an image, and almost as many right answers.
+      evidence:
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: vision/users_vision}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: vision/accuracy}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/users_vision}
+      - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/accuracy}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia
+      others:
+      - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, when: 'more people with images on one GPU matter more than right answers, and there is no chat on it'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, when: there is already a pair with it}
+      why: It is as right as Qwen4 and it needs half of the GPUs. The public image has not been tried with images.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/users_vision}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/accuracy}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/users_vision}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/accuracy, condition: repetition with vision}
+      - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/users_vision}
+      - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/accuracy}
+      date: '2026-12-29'
+  stt:
+    h100-nvl:
+      first: cohere-transcribe-2.0/vllm-cohere-asr-bf16
+      others:
+      - {recipe: cohere-transcribe-2.0-nano/vllm-cohere-asr-bf16, when: speed or memory matter more than the last errors}
+      why: The fewest errors in Spanish, half of those of Whisper, and faster than it.
+      evidence:
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-bf16, measure: stt/wer_es}
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-bf16, measure: stt/x_real_time}
+      - {recipe: cohere-transcribe-2.0-nano/vllm-cohere-asr-bf16, measure: stt/x_real_time}
+      - {recipe: whisper-large-v3-turbo/vllm-0.35.0-bf16, measure: stt/wer_es}
+      - {recipe: whisper-large-v3-turbo/vllm-0.35.0-bf16, measure: stt/x_real_time}
+      date: '2026-12-28'
+    gb10:
+      first: cohere-transcribe-2.0/vllm-cohere-asr-bf16
+      others:
+      - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, when: speed or memory matter more than the last errors}
+      why: The fewest errors in Spanish, and faster than Whisper. It can lose text when the audio repeats the same sentences.
+      evidence:
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-bf16, measure: stt/wer_es}
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-bf16, measure: stt/x_real_time}
+      - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, measure: stt/x_real_time}
+      - {recipe: whisper-large-v3-turbo/vllm-0.35.0-bf16, measure: stt/wer_es}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16
+      others:
+      - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, when: speed or memory matter more than the last errors}
+      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-ct2, when: a language that Cohere does not have is needed}
+      why: The fewest errors in Spanish and several times the speed of Whisper.
+      evidence:
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/wer_es}
+      - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/x_real_time}
+      - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, measure: stt/x_real_time}
+      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-ct2, measure: stt/wer_es}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: cohere-transcribe-2.0/transformers
+      others:
+      - {recipe: whisper-large-v3-turbo/speaches, when: the speed of one request matters more than the errors}
+      why: The fewest errors. Transformers gains nothing with several requests at once, so it is slower than Whisper unless the audio goes in batches.
+      evidence:
+      - {recipe: cohere-transcribe-2.0/transformers, measure: stt/wer_es}
+      - {recipe: cohere-transcribe-2.0/transformers, measure: stt/x_real_time}
+      - {recipe: whisper-large-v3-turbo/speaches, measure: stt/wer_es}
+      - {recipe: whisper-large-v3-turbo/speaches, measure: stt/x_real_time, condition: with 8 at once}
+      date: '2026-12-28'
+  diarization:
+    h100-nvl:
+      first: pyannote-speaker-diarization-community-1/pyannote
+      others:
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
+      why: >-
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
+        errors than it, but only with one kind of synthetic meeting, and it is slower.
+      evidence:
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
+      not_measured: DiariZen with real meetings
+      date: '2026-12-28'
+    gb10:
+      first: pyannote-speaker-diarization-community-1/pyannote
+      others:
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
+      why: >-
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
+        errors than it, but only with one kind of synthetic meeting, and it is slower.
+      evidence:
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
+      not_measured: DiariZen with real meetings
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16
+      others:
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
+      why: >-
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
+        errors than it, but only with one kind of synthetic meeting, and it is slower.
+      evidence:
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/x_real_time}
+      - {recipe: nemotron-3-diarization/nemo-bf16, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
+      not_measured: DiariZen with real meetings
+      date: '2026-12-28'
+    tesla-v100s:
+      first: pyannote-speaker-diarization-community-1/pyannote
+      others:
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
+      why: >-
+        The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
+        errors than it, but only with one kind of synthetic meeting, and it is slower.
+      evidence:
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
+      - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
+      not_measured: DiariZen with real meetings
+      date: '2026-12-28'
+  tts:
+    h100-nvl:
+      first: voxcpm2/vllm-omni-bf16
+      others:
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, when: 'speech has to start at once, as in a conversation'}
+      why: >-
+        Far faster than real time and stable for hours. For speech that starts at once, Qwen3-TTS: Voxtral TTS holds the
+        same people, but its license forbids commercial use.
+      evidence:
+      - {recipe: voxcpm2/vllm-omni-bf16, measure: tts/rtf}
+      - {recipe: voxcpm2/vllm-omni-bf16, measure: tts/stability_failed_requests}
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/ttfa_p95, condition: 1 listener}
+      - {recipe: voxtral-4b-tts/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
+      not_measured: The live models with text in Spanish
+      date: '2026-12-28'
+    gb10:
+      first: voxcpm2/vllm-omni-0.34.0
+      others:
+      - {recipe: gepard-1.0/vllm-omni-0.34.0-bf16-voice-tts, when: 'speech has to start at once, as in a conversation, and a less natural voice is enough'}
+      why: >-
+        The fastest, and the one whose words are best understood when they are transcribed again.
+      evidence:
+      - {recipe: voxcpm2/vllm-omni-0.34.0, measure: tts/rtf}
+      - {recipe: voxcpm2/vllm-omni-0.34.0, measure: tts/wer_round_trip}
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0, measure: tts/wer_round_trip}
+      - {recipe: gepard-1.0/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: voxcpm2/vllm-omni-bf16
+      others:
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, when: 'speech has to start at once, as in a conversation'}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, when: 'the GPU is shared and short sentences have to come at once. In Spanish it needs its phonemes corrected, in an image that is not published'}
+      why: >-
+        As well understood as any other, and faster than real time. It also makes dialogues with cloned voices, one turn
+        at a time.
+      evidence:
+      - {recipe: voxcpm2/vllm-omni-bf16, measure: tts/wer_round_trip}
+      - {recipe: voxcpm2/vllm-omni-bf16, measure: tts/rtf}
+      - {recipe: voxcpm2/vllm-omni-bf16-adapter, measure: tts/wer_round_trip_dialogue}
+      - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/sentences_per_min, condition: 1 at once}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/wer_round_trip}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: voxcpm2/pytorch-fp16
+      others:
+      - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, when: 'dialogues of two voices, with the whole GPU for it'}
+      why: >-
+        Clear voices in little memory, but a little slower than real time: it is for speech that can wait. None of those
+        measured speaks live on this GPU.
+      evidence:
+      - {recipe: voxcpm2/pytorch-fp16, measure: tts/wer_round_trip}
+      - {recipe: voxcpm2/pytorch-fp16, measure: tts/rtf}
+      - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, measure: tts/rtf}
+      - {recipe: moss-ttsd-v1.0/pytorch-fp16, measure: tts/wer_round_trip_dialogue}
+      date: '2026-12-28'
+  captions:
+    h100-nvl:
+      first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions
+      others:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, when: 'more people speak at once, and errors are accepted'}
+      why: >-
+        It gets far fewer words wrong in Spanish than Nemotron, but it holds very few people who speak at once.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/wer_es}
+      not_measured: 'More than a few minutes of clean, read speech'
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions
+      others:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, when: 'more people speak at once, and errors are accepted'}
+      why: >-
+        It gets far fewer words wrong in Spanish than Nemotron, but it holds very few people who speak at once.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/wer_es}
+      not_measured: 'More than a few minutes of clean, read speech'
+      date: '2026-12-28'
+    gb10:
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms
+      why: >-
+        The only one that holds several people here. It gets more words wrong than Voxtral, that does not keep up on
+        this GPU.
+      evidence:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/wer_es}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
+      not_measured: 'More than a few minutes of clean, read speech'
+      date: '2026-12-28'
+    tesla-v100s:
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms
+      why: >-
+        The only one that keeps up with several people, with many words wrong.
+      evidence:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/sessions_slo, condition: streams of 18 min}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/wer_es, condition: streams of 18 min}
+      not_measured: 'More than a few minutes of clean, read speech'
+      date: '2026-12-28'
+  translation:
+    h100-nvl:
+      first: index-translate-9b/vllm-0.35.0-bf16-voice-translation
+      others:
+      - {recipe: index-translate-2b/vllm-0.35.0-bf16-voice-translation, when: there is little memory left}
+      why: >-
+        The best translation from Spanish to English of those measured, and it holds as many people as the small ones.
+      evidence:
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: index-translate-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
+      not_measured: Other pairs of languages with it
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: salamandrata-2b/vllm-0.35.0-bf16-voice-translation
+      others:
+      - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, when: it does not have to be live}
+      why: >-
+        It holds as many as the bench has, and it translates about as well as larger ones that do not keep up here.
+      evidence:
+      - {recipe: salamandrata-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: salamandrata-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
+      - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
+      not_measured: Other pairs of languages with it
+      date: '2026-12-28'
+    gb10:
+      others:
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, when: it does not have to be live}
+      - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, when: 'it has to be live, from English to Spanish'}
+      why: >-
+        No good model translates live here: they add more than half a second. Only OPUS-MT does it, from English to
+        Spanish and with worse translations.
+      evidence:
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
+      - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/sessions_slo}
+      - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/comet}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation
+      others:
+      - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, when: it does not have to be live}
+      why: >-
+        The good one that holds the most people live, together with HY-MT3 1.8B, that has about the same quality.
+      evidence:
+      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
+      - {recipe: hy-mt3-1.8b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo, condition: each sentence when it ends}
+      - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
+      - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
+      not_measured: Other pairs of languages with it
+      date: '2026-12-28'
+  translated_captions:
+    h100-nvl:
+      first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
+      others:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, when: more people speak at once}
+      why: >-
+        Fewer words wrong and a better translation than with the captions of Nemotron, for fewer people.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/bleu}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/bleu}
+      date: '2026-12-28'
+    gb10:
+      first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
+      others:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, when: more people speak at once}
+      why: >-
+        Fewer words wrong and a better translation than with the captions of Nemotron, but for one person.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/bleu}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-translated-captions, measure: translated_captions/bleu}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
+      why: >-
+        It is within the time for a few people, with few words wrong.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/bleu}
+      - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/wer_es}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions
+      why: >-
+        It is within the time for one person, and it needs two GPUs.
+      evidence:
+      - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions, measure: translated_captions/sessions_slo}
+      - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions, measure: translated_captions/bleu}
+      date: '2026-12-28'
+  voice_translation:
+    h100-nvl:
+      others:
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, when: the delay does not matter}
+      why: >-
+        None starts to speak in time. Qwen3-Omni gives the best translation, with a delay that breaks a conversation.
+      evidence:
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, measure: voice_translation/sessions_slo}
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, measure: voice_translation/bleu_voice}
+      date: '2026-12-28'
+    gb10:
+      others:
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, when: the delay does not matter}
+      why: >-
+        None starts to speak in time. Qwen3-Omni gives the best translation, with a delay that breaks a conversation.
+      evidence:
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, measure: voice_translation/sessions_slo}
+      - {recipe: qwen3-omni-30b-a3b/vllm-omni-0.34.0-bf16-voice-to-voice, measure: voice_translation/bleu_voice}
+      date: '2026-12-28'
+  minutes:
+    h100-nvl:
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes
+      others:
+      - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, when: 'a judge that is not of its own family is wanted: it scored the same'}
+      why: >-
+        Faithful and complete minutes, and the fastest of the good ones. The model that scored the minutes is Qwen3.6
+        itself, and there were few meetings.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_faithfulness}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_coverage}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
+      date: '2026-12-28'
+    gb10:
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes
+      others:
+      - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, when: the minutes can wait}
+      why: >-
+        Faithful and complete minutes, several times as fast as Gemma 4 31B, that kept more of the points of the
+        reference. The model that scored the minutes is Qwen3.6 itself, and there were few meetings.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_faithfulness}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_coverage}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: gemma-4-31b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes
+      others:
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, when: keeping the points matters more than the time}
+      why: >-
+        The best scored of those that fit, and the fastest. It keeps few of the points of the reference: Ministral keeps
+        more, and it is much slower. The model that scored the minutes is Qwen3.6 itself, and there were few meetings.
+      evidence:
+      - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/judge_faithfulness}
+      - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/judge_coverage}
+      - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time, condition: AMI meetings}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes
+      others:
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, when: there are four GPUs}
+      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, when: 'speed matters: it scored the same, and it is several times as fast'}
+      why: >-
+        Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. The model that
+        scored the minutes is Qwen3.6 itself, and there were few meetings.
+      evidence:
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_coverage}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/judge_faithfulness}
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/reference_recall}
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
+      date: '2026-12-28'
+  live_minutes:
+    h100-nvl:
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes
+      others:
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, when: there are more meetings at once than Qwen3.6 holds}
+      why: >-
+        The most complete ones while the meeting goes on, for many meetings at once. The model that scored the minutes
+        is Qwen3.6 itself, and there were few meetings.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_coverage}
+      date: '2026-12-28'
+    gb10:
+      first: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes
+      why: >-
+        The most faithful, and it holds as many meetings as the bench has. The model that scored the minutes is Qwen3.6
+        itself, and there were few meetings.
+      evidence:
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes
+      others:
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, when: 'covering more matters more than being faithful, with few meetings'}
+      why: >-
+        The most faithful, and it holds as many meetings as the bench has. The model that scored the minutes is Qwen3.6
+        itself, and there were few meetings.
+      evidence:
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes
+      why: >-
+        As good as any of the others here, on one GPU. None of them is very faithful: somebody has to read them. The
+        model that scored the minutes is Qwen3.6 itself, and there were few meetings.
+      evidence:
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_coverage}
+      - {recipe: granite-4.2-8b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
+      date: '2026-12-28'
+  ocr:
+    h100-nvl:
+      first: ovisocr3/vllm-0.35.0-bf16
+      others:
+      - {recipe: paddleocr-vl-1.8/vllm-0.35.0-bf16, when: 'the GPU is shared, or the layout of the page matters'}
+      why: >-
+        About as right as the best, and many times as fast when each page goes straight to the engine, many at once.
+      evidence:
+      - {recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/f1_words}
+      - {recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/pages_per_min_straight}
+      - {recipe: paddleocr-vl-1.8/vllm-0.35.0-bf16, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/vllm-0.35.0-bf16, measure: ocr/pages_per_min, condition: documents of 8 pages}
+      date: '2026-12-28'
+    gb10:
+      first: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf
+      why: >-
+        As right as the best and the fastest through the same adapter, in very little memory.
+      evidence:
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/pages_per_min, condition: concurrency 4}
+      - {recipe: minicpm-ocr-1.0/vllm-bf16, measure: ocr/f1_words}
+      - {recipe: minicpm-ocr-1.0/vllm-bf16, measure: ocr/pages_per_min}
+      not_measured: 'The others with the pages straight to the engine, many at once'
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official
+      others:
+      - {recipe: ovisocr3/vllm-0.35.0-bf16-direct, when: 'speed matters most and the GPU is only for it: each page straight to the engine, many at once'}
+      why: >-
+        As right as the best, in very little memory and stable for hours: it fits beside other models. The image is
+        the official one, that does as much as the one compiled here.
+      evidence:
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official, measure: ocr/pages_per_min_straight}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-b13099-gguf-bf16-all-layers, measure: ocr/pages_per_min_straight}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf, measure: ocr/pages_per_min}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-b13099-gguf, measure: ocr/stability_failed_requests}
+      - {recipe: ovisocr3/vllm-0.35.0-bf16-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/f1_words}
+      not_measured: The hours of stability with the official image; those of the evidence are of the one compiled here
+      date: '2026-12-29'
+    tesla-v100s:
+      first: ovisocr3/1cat-vllm-1.6.1-direct
+      others:
+      - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, when: 'the GPU is shared: it needs very little memory. Not in 1Cat, where its text comes out broken'}
+      why: >-
+        The fastest, and as right as the others, with each page straight to the engine and several at once.
+      evidence:
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/f1_words}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/f1_words}
+      - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/pages_per_min}
+      date: '2026-12-28'
+  classification:
+    h100-nvl:
+      first: clef-flash/sglang-dev-clef-bf16
+      why: >-
+        The most right answers, and the fastest of those that are any good.
+      evidence:
+      - {recipe: clef-flash/sglang-dev-clef-bf16, measure: classification/accuracy}
+      - {recipe: clef-flash/sglang-dev-clef-bf16, measure: classification/decisions_per_s}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/accuracy}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/decisions_per_s}
+      date: '2026-12-28'
+    gb10:
+      first: clef-flash/sglang
+      others:
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, when: speed matters more than the last right answers}
+      why: >-
+        The most right answers. D3 Flash is close to it, and faster.
+      evidence:
+      - {recipe: clef-flash/sglang, measure: classification/accuracy}
+      - {recipe: clef-flash/sglang, measure: classification/decisions_per_s}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, measure: classification/accuracy}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, measure: classification/decisions_per_s}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: clef-flash/llama.cpp-v1.1.1-gguf-q8_0
+      why: >-
+        Right, with probabilities that can be trusted, and it leaves room for another model.
+      evidence:
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/accuracy}
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/decisions_per_s}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
+      others:
+      - {recipe: clef-flash/llama.cpp-gguf-q8_0, when: 'there is no chat model on the GPU, or the probabilities have to be trusted'}
+      - {recipe: d3-flash/llama.cpp-gguf-q8_0, when: the last right answers matter and it has the whole GPU}
+      why: >-
+        As right as Clef Flash and several times as fast, by the probabilities of its first token, in the same server as
+        chat. The image is public; the figures are of version 1.6.0 of the engine.
+      evidence:
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: classification/accuracy}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: classification/decisions_per_s}
+      - {recipe: clef-flash/llama.cpp-gguf-q8_0, measure: classification/accuracy}
+      - {recipe: clef-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
+      - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/accuracy}
+      - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
+      not_measured: Classification with the public image
+      date: '2026-12-29'
+  extraction:
+    h100-nvl:
+      first: nuextract3/vllm-0.35.0-bf16
+      why: >-
+        Almost every field right, and very fast. The FP8 gives the same.
+      evidence:
+      - {recipe: nuextract3/vllm-0.35.0-bf16, measure: extraction/accuracy}
+      - {recipe: nuextract3/vllm-0.35.0-bf16, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/vllm-0.35.0-fp8, measure: extraction/documents_per_min}
+      date: '2026-12-28'
+    gb10:
+      first: nuextract3/vllm-0.35.0-fp8
+      why: >-
+        Almost every field right. The GGUF is clearly worse and slower.
+      evidence:
+      - {recipe: nuextract3/vllm-0.35.0-fp8, measure: extraction/accuracy}
+      - {recipe: nuextract3/vllm-0.35.0-fp8, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/llama.cpp-v1.1.1-gguf, measure: extraction/accuracy}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: nuextract3/vllm-0.35.0-fp8-mtp2
+      others:
+      - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, when: the GPU is shared}
+      why: >-
+        Almost every field right, but it takes the whole GPU. The GGUF fits beside others, and it is clearly worse and
+        slower.
+      evidence:
+      - {recipe: nuextract3/vllm-0.35.0-fp8-mtp2, measure: extraction/accuracy}
+      - {recipe: nuextract3/vllm-0.35.0-fp8-mtp2, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/accuracy}
+      - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/memory_gb}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: nuextract3/1cat-vllm-1.6.1
+      why: >-
+        Many times as fast as the GGUF in llama.cpp.
+      evidence:
+      - {recipe: nuextract3/1cat-vllm-1.6.1, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/llama.cpp-gguf, measure: extraction/documents_per_min}
+      not_measured: Its right answers on this GPU with 1Cat
+      date: '2026-12-28'
+  image:
+    h100-nvl:
+      first: z-image-turbo/vllm-omni-0.34.0-bf16
+      others:
+      - {recipe: flux2-klein-4b/vllm-omni-0.34.0-bf16, when: speed matters and the image has no text}
+      why: >-
+        It writes the text of the image far better than FLUX.2 klein, and it is still fast.
+      evidence:
+      - {recipe: z-image-turbo/vllm-omni-0.34.0-bf16, measure: image/images_per_hour}
+      - {recipe: flux2-klein-4b/vllm-omni-0.34.0-bf16, measure: image/images_per_hour}
+      not_measured: 'The text of the images on this GPU: the reason comes from the others'
+      date: '2026-12-28'
+    gb10:
+      first: z-image-turbo/vllm-omni-0.34.0
+      others:
+      - {recipe: flux2-klein-4b/vllm-omni-0.34.0, when: speed matters and the image has no text}
+      why: >-
+        It writes the whole text of about half of the posters, and FLUX.2 klein of none.
+      evidence:
+      - {recipe: z-image-turbo/vllm-omni-0.34.0, measure: image/images_per_hour}
+      - {recipe: flux2-klein-4b/vllm-omni-0.34.0, measure: image/images_per_hour}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: z-image-turbo/diffusers-bf16
+      others:
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, when: there are many images to make}
+      - {recipe: flux2-klein-4b/diffusers-bf16, when: speed matters and the image has no text}
+      why: >-
+        The best text in the image, and it leaves memory free. In stable-diffusion.cpp it is twice as fast, with a
+        little worse text.
+      evidence:
+      - {recipe: z-image-turbo/diffusers-bf16, measure: image/text_similarity}
+      - {recipe: z-image-turbo/diffusers-bf16, measure: image/s_per_image}
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/text_similarity}
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/s_per_image}
+      - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/text_similarity}
+      - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: z-image-turbo/sd.cpp-gguf-q8_0
+      others:
+      - {recipe: flux2-klein-4b/diffusers-fp16, when: speed matters and the image has no text}
+      why: >-
+        The best text in the image, and stable for hours. In Diffusers its images come out black on this GPU.
+      evidence:
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/text_similarity}
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/s_per_image}
+      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/stability_failed_requests}
+      - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/text_similarity}
+      - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/s_per_image}
+      date: '2026-12-28'
+  video:
+    h100-nvl:
+      first: wan2.2-ti2v-5b/queve-video-bf16
+      others:
+      - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'a larger model is wanted, at 480p, with an image that anyone can download'}
+      - {recipe: wan2.2-i2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'the same, from an image'}
+      why: >-
+        The fastest, and at 720p. Its engine is the video service of queve, whose image is not published.
+      evidence:
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/video_s_per_hour, condition: '81 frames at 1280×704, without offload'}
+      - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, measure: video/video_s_per_hour_480p}
+      not_measured: Which one makes better videos
+      date: '2026-12-28'
+    gb10:
+      first: wan2.2-ti2v-5b/diffusers
+      why: >-
+        The only one with a time that can be accepted, and only for videos that can wait. The model of 14 B takes an
+        hour for each one.
+      evidence:
+      - {recipe: wan2.2-ti2v-5b/diffusers, measure: video/video_s_per_hour}
+      - {recipe: wan2.2-i2v-a14b/wan2.2-bf16-offload, measure: video/video_s_per_hour_480p}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: wan2.2-ti2v-5b/queve-video-bf16-offload
+      others:
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: '480p is enough: it is faster and takes less memory'}
+      why: >-
+        The only one that fits, at the limit of the memory of the GPU and with much of the RAM. It takes minutes for
+        each few seconds: it is for videos that can wait. Its engine is the video service of queve, whose image is not
+        published.
+      evidence:
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/s_per_video_720p_81}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/s_per_video_480p}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/memory_gb}
+      date: '2026-12-28'
+    tesla-v100s:
+      first: wan2.2-ti2v-5b/wan2.2-fp16
+      why: >-
+        The only one that fits, and slow: it is for videos that can wait. This GPU is better used for language.
+      evidence:
+      - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, measure: video/s_per_video_720p_121}
+      date: '2026-12-28'
+  music:
+    h100-nvl:
+      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      others:
+      - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      why: >-
+        Seconds for each song, and stable for hours. HeartMuLa is much slower. Its engine is the music service of queve,
+        whose image is not published.
+      evidence:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/stability_failed_requests}
+      - {recipe: heartmula-oss-3b/queve-music-bf16, measure: music/s_per_audio_minute}
+      not_measured: 'The lyrics with these recipes on this GPU: the reason comes from the others'
+      date: '2026-12-28'
+    gb10:
+      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      others:
+      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      - {recipe: ace-step-1.5-turbo/queve-music-bf16, when: 'it is background music, and speed matters'}
+      why: >-
+        Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in the
+        transcriber, and it is fast. HeartMuLa is much slower. Its engine is the music service of queve, whose image is not
+        published.
+      evidence:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
+      - {recipe: ace-step-1.5-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music, measure: music/music_s_per_hour}
+      - {recipe: heartmula-oss-3b/queve-music, measure: music/music_s_per_hour}
+      date: '2026-12-28'
+    rtx-pro-4000-blackwell:
+      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      others:
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      why: >-
+        For music without lyrics: seconds for each piece, no voice in any of them, and by ear it is liked as much as
+        HeartMuLa, which puts a voice in some. With lyrics, a transcriber understands it as well as HeartMuLa or better,
+        and nobody has compared them by ear yet. HeartMuLa in audio.cpp fits beside others. The engine of ACE-Step is the
+        music service of queve, whose image is not published.
+      evidence:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/pieces_without_voice, condition: by ear}
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 'without knowing the model; two'}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_piece}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
+      - {recipe: heartmula-oss-3b/queve-music-original, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/wer_lyrics_median, condition: 'take 1 of 3, transcribed by Whisper turbo Q8_0'}
+      - {recipe: heartmula-oss-3b/queve-music-original, measure: music/s_per_audio_minute}
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/s_per_audio_minute}
+      date: '2026-12-29'
+    tesla-v100s:
+      first: ace-step-1.5-xl-turbo/queve-music-fp32
+      others:
+      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      why: >-
+        Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is slower
+        than real time. Nobody has compared them by ear yet. Its engine is the music service of queve, whose image
+        is not published.
+      evidence:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
+      - {recipe: heartmula-oss-3b/queve-music, measure: music/s_per_audio_minute}
+      - {recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
+      date: '2026-12-28'
+  search:
+    tesla-v100s:
+      first: bge-m3/infinity-0.0.80-together
+      others:
+      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, when: there are many searches at once}
+      why: >-
+        The vectors and the reranker in one process do more searches with a few at once. With many at once, two servers
+        hold better.
+      evidence:
+      - {recipe: bge-m3/infinity-0.0.80-together, measure: search/searches_per_min, condition: 4 at once}
+      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, measure: search/searches_per_min, condition: 4 at once}
+      - {recipe: bge-m3/infinity-0.0.80-together, measure: search/searches_per_min, condition: 16 at once}
+      - {recipe: bge-reranker-v2-m3/infinity-0.0.80-service, measure: search/searches_per_min, condition: 16 at once}
+      not_measured: 'Other models of vectors, and the other GPUs'
+      date: '2026-12-28'
+lessons:
+  people-and-requests:
+    lesson: >-
+      A request without pauses is not a person. People read and write between questions, so a server holds several times
+      as many people as requests without pauses. Say which of the two a figure is.
+    evidence:
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: chat/users_slo}
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: chat/people_paused}
+    date: '2026-12-28'
+  easy-text-and-drafts:
+    lesson: >-
+      A text that is easy to foresee, like counting, makes a model with a draft (MTP, DSpark, DFlash) look faster than
+      it is with real text. A model without a draft gives about the same with both.
+    evidence:
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-nano, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-fp8-nano, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-fp8, measure: chat/tok_s_1}
+    date: '2026-12-28'
+  speed-is-not-agents:
+    lesson: >-
+      The fastest model is not the best agent. Qwen3.6 writes faster than Qwen4 and it solves far fewer tasks; Gemma 4
+      is a good chat and it hardly solves any in 24 GB.
+    evidence:
+    - {gpu: h100-nvl, recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-mtp3, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-mtp3, measure: agents/solved_4_sessions}
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8, measure: agents/solved_4_sessions}
+    - {gpu: rtx-pro-4000-blackwell, recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: agents/solved_4_sessions}
+    date: '2026-12-28'
+  words-of-other-languages:
+    lesson: >-
+      Qwen4 puts words of other languages in many of its answers in Spanish, on the three GPUs and with all the
+      formats where its own weights were measured. A public LoRA made for it,
+      LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA (Apache-2.0; measured at revision
+      b34eb577a3a488f593a992c8f7a2f82cbf940a67), brings them down a lot, not to zero. llama.cpp loads it as it is;
+      vLLM and 1Cat do not with this model, so it has to be merged in the weights, and only those merged weights are
+      not published. A presence penalty makes it worse. Qwen3.6 and Muse Glimmer hardly do it.
+    evidence:
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: presence_penalty 0}
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: languages/leaks_es, condition: presence_penalty 1.5}
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark-lora1.0, measure: languages/leaks_es, condition: 240 answers}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs, measure: languages/leaks_es}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-lora1.0, measure: languages/leaks_es}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: languages/leaks_es, condition: without reasoning}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: languages/leaks_es, condition: presence_penalty 0}
+    - {gpu: h100-nvl, recipe: muse-glimmer-1.5-30b/vllm-muse-glimmer-15-fp8-dflash5, measure: languages/leaks_es_reasoning}
+    date: '2026-12-29'
+  documents-and-cache:
+    lesson: >-
+      With long documents the first question is what costs. With the prefix cache on, a server holds more people who go
+      on asking about a document than people who bring a new one.
+    evidence:
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, measure: documents/users_new_document_128k}
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-256k, measure: documents/users_follow_up_128k}
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/users_new_document_128k}
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: documents/users_follow_up_128k}
+    date: '2026-12-28'
+  a-window-is-not-understanding:
+    lesson: >-
+      That a document fits in the window does not mean that the model understands it. Ask about long documents before
+      offering them.
+    evidence:
+    - {gpu: rtx-pro-4000-blackwell, recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: documents/solved_window_128k}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: documents/solved_window_128k}
+    date: '2026-12-28'
+  pairs:
+    lesson: >-
+      On a GPU with little memory for the cache, one model on two GPUs holds more people than two copies, one on each.
+      It shows most with long prompts, as in RAG.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: rag/people_paused}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-seqs16-2gpu, measure: rag/people_paused, condition: five seeds}
+    date: '2026-12-28'
+  agents-and-people:
+    lesson: >-
+      Agents and people in the same GPU get in the way of each other. A large GPU takes both; a small one makes people
+      wait.
+    evidence:
+    - {gpu: h100-nvl, recipe: qwen4-35b-a3b/vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.77-priority, measure: chat/ttft_p90_with_agents}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: chat/ttft_p90_with_agents}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-2gpu, measure: chat/people_paused, condition: with 4 agents}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-2gpu, measure: chat/people_paused, condition: with 8 agents}
+    date: '2026-12-28'
+  an-official-image-first:
+    lesson: >-
+      Before compiling an engine for an old GPU, try its official image. That of llama.cpp has no kernels for Volta and
+      compiles them when it starts: one or two minutes each time, and slow first answers, unless its cache of CUDA is in a
+      volume. With it, it starts in some 10 s and does as much as the image compiled here with four models; one person
+      with Qwen4 gets 5 % less. The compiled one had a patch for the reading of the prompt with Qwen, and it is not seen here.
+      On the RTX PRO 4000 it compiles nothing, starts in seconds and does as much as the one compiled here.
+    evidence:
+    - {gpu: tesla-v100s, recipe: gemma-4-26b-a4b-it/llama.cpp-v1.1.1-gguf-ud-q4_k_m-official, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: gemma-4-26b-a4b-it/llama.cpp-b13099-gguf-ud-q4_k_m-volta, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: qwen3.5-9b/llama.cpp-v1.1.1-gguf-q8_0-official, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: qwen3.5-9b/llama.cpp-b13099-gguf-q8_0-volta, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-official, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-q4_k_m-volta, measure: text/tok_s_total}
+    - {gpu: tesla-v100s, recipe: paddleocr-vl-1.8/llama.cpp-v1.1.1-gguf-bf16-official, measure: ocr/pages_per_min_straight}
+    - {gpu: tesla-v100s, recipe: paddleocr-vl-1.8/llama.cpp-b13099-gguf-bf16-volta, measure: ocr/pages_per_min_straight}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official, measure: text/tok_s_total}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-all-layers, measure: text/tok_s_total}
+    date: '2026-12-29'
+  all-layers-when-it-just-fits:
+    lesson: >-
+      When a model only just fits, use the head of MTP of the file of the weights, if it has it, and look at whether llama.cpp
+      puts all the layers in the GPU. With Qwen4 on the RTX PRO 4000, version v1.1.1 without -ngl 999 is slower, and with the
+      head in a file of its own, that takes 2 GB more, slower still: a quarter less text for four people at once. Version
+      b13642 puts them all by itself, and there -ngl 999 changes nothing.
+    evidence:
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official, measure: text/tok_s_total}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-auto-layers, measure: text/tok_s_total}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-draft-file, measure: text/tok_s_total}
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-nano, measure: text/tok_s_total}
+    date: '2026-12-29'
+  singing-is-not-speech:
+    lesson: >-
+      To measure the lyrics of a song, take the voice filter off the transcriber: it takes singing for noise and skips it,
+      and here that turned the order of the models around. Speaches has it on unless each request says vad_filter=false.
+      Without it, the transcriber sometimes repeats itself and one song spoils the total: look at the median, and listen.
+      The speech made from text was also transcribed with the filter on: a filter that skips words can only raise the
+      error, so the recipes at 1 or 2 % hardly change, and those with more may look worse than they are. Speech with music
+      or noise behind has not been measured.
+    evidence:
+    - {gpu: tesla-v100s, recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics}
+    - {gpu: tesla-v100s, recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: Whisper turbo in Speaches}
+    - {gpu: tesla-v100s, recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics}
+    - {gpu: tesla-v100s, recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics_median, condition: Whisper turbo in Speaches}
+    date: '2026-12-29'
+  instrumental-music:
+    lesson: >-
+      A model that sings may put a voice in a piece asked without lyrics. The lyrics of the request and its guidance
+      change it a lot, and more guidance is not always better. Listen to several pieces of each style before offering
+      it.
+    evidence:
+    - {gpu: rtx-pro-4000-blackwell, recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/pieces_without_voice, condition: 20 of 20}
+    - {gpu: rtx-pro-4000-blackwell, recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 21 of 30}
+    - {gpu: rtx-pro-4000-blackwell, recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 6 of 20}
+    - {gpu: rtx-pro-4000-blackwell, recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 'by a program that separates the voice (demucs), pieces of 30 s; the same lyrics and guidance 1.5'}
+    date: '2026-12-29'
+  text-in-images:
+    lesson: >-
+      The fastest image models hardly write text. If the images have words, choose by them and not by the speed.
+    evidence:
+    - {gpu: rtx-pro-4000-blackwell, recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
+    - {gpu: rtx-pro-4000-blackwell, recipe: flux2-klein-4b/diffusers-bf16, measure: image/text_similarity}
+    - {gpu: rtx-pro-4000-blackwell, recipe: z-image-turbo/diffusers-bf16, measure: image/s_per_image}
+    - {gpu: rtx-pro-4000-blackwell, recipe: z-image-turbo/diffusers-bf16, measure: image/text_similarity}
+    date: '2026-12-28'
+  what-is-around-the-model:
+    lesson: >-
+      The slow part can be what is around the model. An adapter that sends the pages one by one hides nearly all the
+      speed of a small OCR model: send many at once.
+    evidence:
+    - {gpu: h100-nvl, recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/pages_per_min}
+    - {gpu: h100-nvl, recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/pages_per_min_straight}
+    - {gpu: rtx-pro-4000-blackwell, recipe: ovisocr3/vllm-0.35.0-bf16, measure: ocr/pages_per_min}
+    - {gpu: rtx-pro-4000-blackwell, recipe: ovisocr3/vllm-0.35.0-bf16-direct, measure: ocr/pages_per_min_straight}
+    date: '2026-12-28'
+  writing-is-not-reading:
+    lesson: >-
+      A good speed of writing with one user says nothing of RAG nor of documents: those wait for the reading of the prompt,
+      which depends on the GPU, on the engine and on the format. Measure the first token with prompts as long as the real ones.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: chat/tok_s_1}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: rag/users_slo, condition: 'without vision'}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: documents/ttft_128k_1}
+    - {gpu: tesla-v100s, recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: chat/tok_s_1}
+    - {gpu: tesla-v100s, recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: rag/users_slo}
+    date: '2026-12-29'
+  the-format-of-the-gpu:
+    lesson: >-
+      Take the format that the GPU does in hardware. On the GB10, NVFP4 holds several times as many users as FP8. The H100
+      has no FP4: there NVFP4 also runs, and with one user it can even be faster, but FP8 holds more people with long prompts.
+    evidence:
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark, measure: text/users_slo}
+    - {gpu: gb10, recipe: qwen4-35b-a3b/vllm-qwen4-fp8, measure: text/users_slo}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-fp8, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-nvfp4-marlin, measure: chat/tok_s_1}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-fp8, measure: rag/users_slo}
+    - {gpu: h100-nvl, recipe: gemma-4-26b-a4b-it/vllm-0.35.0-nvfp4-marlin, measure: rag/users_slo}
+    date: '2026-12-29'
+  the-engine-counts:
+    lesson: >-
+      On the same GPU, the same model holds several times as many users with one engine and format as with another. Before
+      leaving a model out, try it with another engine.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: text/users_slo, condition: 'without vision'}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-awq-quanttrio, measure: text/users_slo}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/lmdeploy-0.18-awq, measure: text/users_slo}
+    date: '2026-12-29'
+  what-the-engine-sets-by-itself:
+    lesson: >-
+      An engine can change the model without saying so. 1Cat-vLLM turns the reasoning off if nobody asks for it, and the same
+      model solves far fewer agent tasks. Read what options it starts with, and ask it something real before measuring its speed.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_1_sessions, condition: 'reasoning on'}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_1_sessions_no_reasoning}
+    date: '2026-12-29'
+  the-window-of-an-agent:
+    lesson: >-
+      Give an agent a window of 64K to 128K tokens. With 32K it solves fewer tasks, and with 256K no more.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: 'window of 32K'}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: 'window of 64K'}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: 'window of 128K'}
+    - {gpu: tesla-v100s, recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: 'window of 256K'}
+    date: '2026-12-29'
+  fewer-requests-at-once:
+    lesson: >-
+      The most requests at once that the engine takes is not only a limit of memory. On a pair of V100S, with fewer at once it
+      holds more people: the others wait a moment, and those being answered go at a good speed. It was only seen on a pair.
+    evidence:
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-2gpu, measure: chat/people_paused, condition: 'service cap'}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-2gpu, measure: chat/people_paused, condition: '--max-num-seqs 32'}
+    - {gpu: tesla-v100s, recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia-seqs16-2gpu, measure: chat/people_paused}
+    date: '2026-12-29'
+  priorities:
+    lesson: >-
+      If people and batch work share an engine, it needs priorities. llama.cpp has none, and a person waits for what is in the
+      queue; with vLLM and 1Cat-vLLM, that person goes before the queue, and only waits for what is already running.
+    evidence:
+    - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-nano, measure: chat/priority_wait}
+    - {gpu: rtx-pro-4000-blackwell, recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-nano, measure: chat/priority_wait}
+    - {gpu: tesla-v100s, recipe: gemma-4-12b-it/llama.cpp-b13099-gguf-q8_0-nano, measure: chat/priority_wait}
+    - {gpu: tesla-v100s, recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-nano, measure: chat/priority_wait}
+    date: '2026-12-29'

@@ -1,0 +1,42 @@
+vllm-0.35.0-mxfp4:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openai/gpt-oss-120b
+  revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+  format: mxfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.9 --reasoning-parser openai_gptoss --enable-auto-tool-choice
+    --tool-call-parser openai --enable-prefix-caching
+vllm-0.35.0-mxfp4-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openai/gpt-oss-120b
+  revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+  format: mxfp4
+  gpus: 1
+  options: --max-model-len 131072 --reasoning-parser openai_gptoss --enable-auto-tool-choice --tool-call-parser openai
+  note: 'Images: no'
+vllm-0.35.0-mxfp4-service:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: mxfp4
+  gpus: 1
+  options: --reasoning-parser openai_gptoss --tool-call-parser openai --enable-auto-tool-choice --enable-prefix-caching
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'
+vllm-0.35.0-mxfp4-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: openai/gpt-oss-120b
+  format: mxfp4
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --reasoning-parser openai_gptoss
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

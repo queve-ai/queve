@@ -1,0 +1,32 @@
+name: Qwen3.6-35B-A3B
+kind: llm
+parameters_b: 35.95
+active_b: 3
+license: apache-2.0
+note: Mixture of experts, with vision
+weights:
+- repository: Qwen/Qwen3.6-35B-A3B
+  revision: 345d467b117d1fd5eda9b879a5988de9ae5f47a7
+  official: true
+  size_gb: 71.93
+- repository: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  size_gb: 23.46
+- repository: Qwen/Qwen3.6-35B-A3B-FP8
+  revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+  format: fp8
+  official: true
+  size_gb: 37.49
+- repository: unsloth/Qwen3.6-35B-A3B-GGUF
+  revision: a483e9e6cbd595906af30beda3187c2663a1118c
+  format: gguf
+  variant: UD-IQ4_XS / UD-Q4_K_M / Q8_0 / MXFP4_MOE
+- repository: RedHatAI/Qwen3.6-35B-A3B-NVFP4
+  revision: 9b478f8aa61ef26aadb72a337403eacbc545649b
+  format: nvfp4
+  size_gb: 25.13
+- repository: cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit
+  revision: f1e8415c4f29508fe281da4e256df26573213bfd
+  format: awq
+  variant: 4 bits

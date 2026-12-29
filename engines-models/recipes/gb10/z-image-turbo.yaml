@@ -1,0 +1,14 @@
+diffusers:
+  engine: diffusers
+  model: Tongyi-MAI/Z-Image-Turbo
+  revision: f332072aa78be7aecdf3ee76d5c247082da564a6
+  gpus: 1
+vllm-omni-0.34.0:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: Tongyi-MAI/Z-Image-Turbo
+  revision: f332072aa78be7aecdf3ee76d5c247082da564a6
+  gpus: 1
+  options: --omni

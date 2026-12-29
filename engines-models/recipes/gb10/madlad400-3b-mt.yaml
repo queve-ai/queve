@@ -1,0 +1,5 @@
+transformers-bf16-voice-translation:
+  engine: transformers
+  model: google/madlad400-3b-mt
+  format: bf16
+  gpus: 1

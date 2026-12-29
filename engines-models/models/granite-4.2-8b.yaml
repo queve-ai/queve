@@ -1,0 +1,6 @@
+name: Granite 4.2 8B
+kind: llm
+parameters_b: 8.8
+license: apache-2.0
+weights:
+- repository: ibm-granite/granite-4.2-8b
