@@ -1,6 +1,7 @@
 1cat-vllm-1.6.1-fp32-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: google/translategemma-4b-it
   format: fp32
   gpus: 1

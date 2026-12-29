@@ -1,7 +1,9 @@
 vllm-0.35.0-bf16-voice-translated-captions:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
   format: bf16
   gpus: 1
   options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
@@ -10,11 +12,14 @@ vllm-0.35.0-bf16-voice-translated-captions:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: With Hy-MT3 1.8B for the translation. The image of vLLM with its audio packages
+  note: With Hy-MT3 1.8B for the translation. Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It
+    is not published
 vllm-0.35.0-bf16-voice-captions:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
   format: bf16
   gpus: 1
   options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
@@ -23,11 +28,13 @@ vllm-0.35.0-bf16-voice-captions:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 vllm-0.35.0-bf16-voice-captions-2:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
   format: bf16
   gpus: 1
   options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
@@ -36,11 +43,13 @@ vllm-0.35.0-bf16-voice-captions-2:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 vllm-0.35.0-bf16-voice-stt:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
@@ -49,4 +58,4 @@ vllm-0.35.0-bf16-voice-stt:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

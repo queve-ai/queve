@@ -9,7 +9,9 @@ speaches:
 1cat-vllm-1.6.1-fp16-voice-stt:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: openai/whisper-large-v3
+  revision: 06f233fe06e710322aca913c1bc4249a0d71fce1
   format: fp16
   gpus: 1
   options: --enable-prefix-caching --gpu-memory-utilization 0.6 --attention-backend TRITON_ATTN --no-enable-prefix-caching

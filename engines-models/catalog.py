@@ -29,8 +29,9 @@ MODEL = ({"name": TEXT, "kind": TEXT},
 SHORT = 20      # The letters of a name that fits beside a bar of a chart
 WEIGHTS = ({}, {"repository": TEXT, "revision": TEXT, "format": TEXT, "variant": TEXT, "official": YES, "size_gb": NUMBER})
 RECIPE = ({"engine": TEXT, "gpus": WHOLE},
-          {"version": TEXT, "image": TEXT, "digest": TEXT, "model": TEXT, "revision": TEXT, "file": TEXT, "published": YES,
+          {"version": TEXT, "image": TEXT, "digest": TEXT, "model": TEXT, "revision": TEXT, "file": TEXT, "sha256": TEXT, "parts": list, "published": YES,
            "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict, "note": TEXT})
+PART = ({"role": TEXT, "repository": TEXT, "revision": TEXT, "file": TEXT}, {"sha256": TEXT, "format": TEXT})
 MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "unit": TEXT, "condition": TEXT,
             "method": TEXT, "date": TEXT, "source": TEXT}, {"bound": TEXT, "best": YES, "note": TEXT})
 STATE = ({"model": TEXT, "state": TEXT, "gpus": WHOLE, "method": TEXT, "source": TEXT},
@@ -47,7 +48,8 @@ WHEN = {"model": TEXT, "engine": TEXT, "format": TEXT, "sm": TEXT, "memory_max_g
 
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
 PATTERNS = {"sm": r"sm_\d{2,3}", "digest": r"sha256:[0-9a-f]{8,64}", "revision": r"[0-9a-f]{7,40}", "engine": NAME.pattern,
-            "date": r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?", "bound": r"[<>]"}
+            "date": r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?", "bound": r"[<>]",
+            "sha256": r"[0-9a-f]{64}", "role": r"text_encoder|vae|projector|draft"}
 WORDS = {"kind": "kinds", "format": "formats", "service": "services", "unit": "units", "metric": "metrics",
          "method": "methods", "state": "states", "choice": "choices"}
 
@@ -137,6 +139,8 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
     for gpu, recipes in catalog["recipes"].items():
         for name, recipe in recipes.items():
             where = f"recipes/{gpu}/{name}"
+            for number, part in enumerate(recipe.get("parts", []) if isinstance(recipe, dict) else [], 1):
+                wrong += _fields(part, PART, f"{where}: parts {number}", words)
             wrong += _fields(recipe, RECIPE, where, words)
             if name.split("/")[0] not in catalog["models"] or not NAME.fullmatch(name.split("/")[1]):
                 wrong.append(f"{where}: <a model of models/>/<lower case, digits, dots and hyphens> is expected")

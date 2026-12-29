@@ -13,7 +13,7 @@ dev = ["pytest==9.0.2", "playwright==1.63.0", "pytest-playwright==0.7.2", "ruff=
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["engines-models/tests"]
+testpaths = ["engines-models/tests", "images/tests"]
 
 [tool.ruff]
 line-length = 140

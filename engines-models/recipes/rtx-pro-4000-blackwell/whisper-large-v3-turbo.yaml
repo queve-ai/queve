@@ -24,7 +24,9 @@ vllm-cohere-asr-bf16:
 vllm-0.35.0-bf16-voice-captions:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: openai/whisper-large-v3-turbo
+  revision: 41f01f3fe87f28c78e2fbf8b568835947dd65ed9
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --gpu-memory-utilization 0.5 --no-enable-prefix-caching
@@ -32,11 +34,45 @@ vllm-0.35.0-bf16-voice-captions:
     PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 whisperlive-fp16-voice-captions:
   engine: whisperlive
   image: ghcr.io/collabora/whisperlive-gpu:latest
   digest: sha256:3bf2abd95822f91fd4b9b3dd299bda70e09f204072a68155e4b4283f71d48196
   model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
   format: fp16
   gpus: 1
+speaches-latest-cuda-6ec12ebf:
+  engine: speaches
+  version: latest-cuda
+  image: ghcr.io/speaches-ai/speaches:latest-cuda
+  digest: sha256:6ec12ebf890a17e0d4b242a8ba9e0eb1fb836e60e8a3c857aea9838d541579ac
+  model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
+  format: ct2
+  gpus: 1
+  options: ''
+  environment:
+    WHISPER__COMPUTE_TYPE: float16
+    STT_MODEL_TTL: '-1'
+  note: CTranslate2 4.5.0. The model has to be downloaded first, with POST /v1/models/deepdml/faster-whisper-large-v3-turbo-ct2,
+    which takes its last version. verbose_json gives the duration of the audio; json does not
+audio.cpp-0.9.9-gguf-q8_0:
+  engine: audio.cpp
+  version: 0.9.9
+  image: ghcr.io/0xshug0/audio.cpp:0.9.9-full-cuda12
+  digest: sha256:46247936bdf79043995beb96eb15fe9de46a24e47b6dc695b52e0c4c801d04e9
+  model: amx-community/whisper-large-v3-turbo-GGUF
+  revision: f9fa6fb36f38952b8d7fcce6e2272ae7429c78ea
+  file: whisper-large-v3-turbo-q8_0.gguf
+  sha256: 434011140e91986a1964ca43bbab8568db40f7d53ffe7928daca94fb651c82b3
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: server --config server.json
+  environment:
+    CUDA_CACHE_PATH: /cuda
+    CUDA_CACHE_MAXSIZE: '4294967296'
+  note: In server.json, threads 4 and a model of family crisperwhisper, task asr and mode offline. It gives the duration
+    of the audio in its field timing, in ms.

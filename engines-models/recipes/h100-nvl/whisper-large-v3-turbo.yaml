@@ -23,18 +23,21 @@ vllm-0.35.0-bf16:
 vllm-0.35.0-bf16-voice-captions:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: openai/whisper-large-v3-turbo
+  revision: 41f01f3fe87f28c78e2fbf8b568835947dd65ed9
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --gpu-memory-utilization 0.5 --no-enable-prefix-caching
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
 whisperlive-fp16-voice-captions:
   engine: whisperlive
   image: ghcr.io/collabora/whisperlive-gpu:latest
   digest: sha256:3bf2abd95822f91fd4b9b3dd299bda70e09f204072a68155e4b4283f71d48196
   model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
   format: fp16
   gpus: 1

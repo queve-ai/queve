@@ -1,5 +1,7 @@
 transformers-bf16-voice-translation:
   engine: transformers
+  image_published: false
   model: google/madlad400-3b-mt
+  revision: fa184c675da0b5c9e1c8694fccd4e12e2d422094
   format: bf16
   gpus: 1

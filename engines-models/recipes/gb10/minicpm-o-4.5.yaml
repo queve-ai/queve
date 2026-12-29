@@ -1,7 +1,9 @@
 vllm-omni-0.34.0-bf16-voice-to-voice:
   engine: vllm-omni
   version: 0.34.0
+  image_published: false
   model: openbmb/MiniCPM-o-4_5
+  revision: fb09628e98b1f55d8d5b863e0eccfcdd11bff499
   format: bf16
   gpus: 1
   options: --omni --trust-remote-code --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/minicpmo_4_5_turn.yaml

@@ -1,6 +1,8 @@
 ctranslate2-int8-float16-voice-translation:
   engine: ctranslate2
+  image_published: false
   model: Helsinki-NLP/opus-mt-en-es
+  revision: 5bc4493d463cf000c1f0b50f8d56886a392ed4ab
   format: ct2
   quantization: int8 with fp16 activations, CTranslate2
   gpus: 1

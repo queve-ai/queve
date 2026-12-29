@@ -3,15 +3,19 @@
 
     python3 engines-models/site/build.py [<folder>]   writes it there; by default, ~/.cache/queve/engines-site
     python3 engines-models/site/build.py --digest     the digest of the data, that the page says
+    python3 engines-models/site/build.py --edition <version> "<what changes>"     a new edition, of today, in editions.yaml
 
 The folder is all that it needs: it can be copied to any place, alone. index.html is the page as it is here; data.js has the catalog
-as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml).
+as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml). recipes/<gpu>/<model>/<recipe>.json is each
+whole recipe, for a program to read it, and recipes.json, the list of them.
 
 It needs Python 3 with PyYAML."""
 
 from __future__ import annotations
 
+import datetime
 import hashlib
+import itertools
 import json
 import re
 import runpy
@@ -24,9 +28,13 @@ import yaml
 
 SITE = Path(__file__).resolve().parent
 ENGINES = SITE.parent
+EDITIONS = ENGINES / "editions.yaml"
 CATALOG = runpy.run_path(str(ENGINES / "catalog.py"))
 # The order of the GPUs in every view, with their short names; the color of each one is that of its place. Another one goes after them.
 SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s": "V100S", "h100-nvl": "H100"}
+ARM = {"gb10"}
+# Who makes this report: a program that reads several lists says of whom each recipe is.
+PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
@@ -43,6 +51,7 @@ LAUNCH = {
                ["-m sglang.launch_server", "--model-path {model}", "--revision {revision}", "--host 0.0.0.0", "--port 8000"]),
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
                   ["--hf-repo {model}:{quantization}", "--host 0.0.0.0", "--port 8080"]),
+    "infinity": (["-p 127.0.0.1:8000:7997", "-v models:/app/.cache"], ["v2", "--model-id {model}", "--revision {revision}"]),
 }
 
 
@@ -86,6 +95,95 @@ def command(recipe: dict) -> str:
     return " \\\n  ".join(lines)
 
 
+# The short options that the recipes use, with their long names: whoever reads the file knows each option by one name.
+LONG = {
+    "llama.cpp": {"-c": "--ctx-size", "-np": "--parallel", "-no-kvu": "--no-kv-unified", "-fa": "--flash-attn", "-ngl": "--gpu-layers",
+                  "-ctk": "--cache-type-k", "-ctv": "--cache-type-v", "-ub": "--ubatch-size", "-b": "--batch-size"},
+    "1cat-vllm": {"-tp": "--tensor-parallel-size"}, "vllm": {"-tp": "--tensor-parallel-size"},
+}
+
+
+def _value(options: list[str], *names: str) -> str | None:
+    """The value of the first of those options that is given, as `--name value` or `--name=value`."""
+    for word, following in itertools.zip_longest(options, options[1:], fillvalue=""):
+        name, equals, value = word.partition("=")
+        if name in names:
+            return value if equals else following
+    return None
+
+
+def _limits(engine: str, options: list[str]) -> dict:
+    """What the options say of it: the tokens of each request, and the requests at once."""
+    context, requests = (_value(options, *names) for names in (("--max-model-len", "--context-length", "--ctx-size"),
+                                                               ("--max-num-seqs", "--max-running-requests", "--parallel")))
+    found = {name: int(value) for name, value in (("context", context), ("requests", requests)) if value and value.isdigit()}
+    # llama.cpp shares its context out among its requests, unless its cache is one for all of them.
+    if engine == "llama.cpp" and len(found) == 2 and "--no-kv-unified" in options:
+        found["context"] //= found["requests"]
+    return found
+
+
+def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
+    """Each repository that the engine loads, with its role. The first one is the model."""
+    main = {"role": "model", "repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "sha256", "format", "quantization") if key in recipe}}
+    size = next((its["size_gb"] for its in model.get("weights", []) if its["repository"] == recipe["model"] and "size_gb" in its), None)
+    found = [main if size is None or "file" in recipe else {**main, "size_gb": size}, *recipe.get("parts", [])]
+    speculative = _value(options, "--speculative-config")
+    draft = json.loads(speculative).get("model") if speculative else _value(options, "--spec-draft-model", "--speculative-draft-model-path")
+    return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
+
+
+def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
+    """A whole recipe with what a program needs to offer it and to start it, without reading anything else. What is not known is not in it."""
+    recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
+    said, engine = version(catalog), recipe["engine"]
+    options = [LONG.get(engine, {}).get(word, word) for word in shlex.split(recipe["options"])]
+    rows = [row for row in catalog["measures"].get(gpu, []) if row["recipe"] == name]
+    memory = [row["value"] for row in rows if row["metric"] == "memory_gb"]
+    can = [what for what, option in (("reasoning", "--reasoning-parser"), ("tools", "--tool-call-parser")) if _value(options, option)]
+    if engine == "llama.cpp" and "--jinja" in options:
+        can.append("tools")
+    return {
+        "format": "queve-recipe/1",
+        "id": f"{gpu}/{name}",
+        "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
+        "model": {**{key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model}, **({"can": can} if can else {})},
+        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
+        "engine": {"name": engine, **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe},
+                   "platform": "linux/arm64" if gpu in ARM else "linux/amd64"},
+        "weights": _weights(recipe, model, options),
+        "options": options,
+        "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        "runs_code_of_the_model": "--trust-remote-code" in options,
+        **({"limits": limits} if (limits := _limits(engine, options)) else {}),
+        "measured": {"figures": len(rows), **({"date": max(row["date"] for row in rows)} if rows else {}),
+                     **({"memory_gb": max(memory)} if memory else {})},
+        **({"note": recipe["note"]} if "note" in recipe else {}),
+    }
+
+
+def index(whole: dict) -> dict:
+    """What a program reads first: which whole recipes there are, for which GPU, and in which services each one is chosen. The rest is in the
+    file of each recipe."""
+    chosen: dict[tuple, dict] = {}
+    for service, gpus in whole["catalog"]["conclusions"]["services"].items():
+        for gpu, its in gpus.items():
+            chosen.setdefault((gpu, its.get("first")), {}).setdefault("first", []).append(service)
+            for other in its.get("others", []):
+                chosen.setdefault((gpu, other["recipe"]), {}).setdefault("others", []).append({"service": service, "when": other["when"]})
+    said = whole["version"]
+    return {
+        "format": "queve-recipes/1",
+        "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"],
+                   "date": None if said["draft"] else said["editions"][0]["date"], "digest": said["digest"]},
+        "gpus": {gpu: {key: card[key] for key in ("name", "memory_gb", "sm")} for gpu, card in whole["catalog"]["gpus"].items()},
+        "recipes": [{"id": one["id"], "file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],
+                     "kind": one["model"]["kind"], "engine": one["engine"]["name"], "weights": one["weights"][0]["repository"],
+                     **({"chosen": chosen[gpu, name]} if (gpu, name) in chosen else {})}
+                    for gpu, its in whole["recipe_files"].items() for name, one in its.items()],
+    }
+
+
 # -- The data -------------------------------------------------------------------------------------------------------------------
 
 def digest(root: Path = ENGINES) -> str:
@@ -94,6 +192,31 @@ def digest(root: Path = ENGINES) -> str:
     for path in sorted(path for pattern in DATA for path in root.glob(pattern)):
         total.update(f"{path.relative_to(root).as_posix()}\0".encode() + path.read_bytes() + b"\0")
     return total.hexdigest()
+
+
+def editions() -> list[dict]:
+    """The published editions of the report, the last one first (editions.yaml)."""
+    return yaml.safe_load(EDITIONS.read_text(encoding="utf-8")) or []
+
+
+def version(catalog: dict) -> dict:
+    """What the page says of itself: its edition, whether the data are still those of that edition, and its digest."""
+    published, now = editions(), digest()
+    return {"digest": now, "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows),
+            "editions": published, "draft": not published or published[0]["digest"] != now}
+
+
+def new_edition(number: str, changes: str, today: str) -> None:
+    published = editions()
+    if not re.fullmatch(r"\d+\.\d+", number) or not changes.strip():
+        raise SystemExit('Say its version, like 1.2, and what changes: --edition 1.2 "The models of January"')
+    if published and tuple(map(int, number.split("."))) <= tuple(map(int, published[0]["version"].split("."))):
+        raise SystemExit(f"The last edition is {published[0]['version']}: the new one needs a higher number")
+    if published and published[0]["digest"] == digest():
+        raise SystemExit(f"The data are the same as those of the edition {published[0]['version']}")
+    head = "".join(line for line in EDITIONS.read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("#"))
+    entry = {"version": number, "date": today, "digest": digest(), "changes": changes.strip()}
+    EDITIONS.write_text(head + yaml.safe_dump([entry, *published], sort_keys=False, allow_unicode=True, width=130), encoding="utf-8")
 
 
 def _metrics(catalog: dict, texts: dict) -> dict:
@@ -182,11 +305,13 @@ def report(catalog: dict, texts: dict) -> dict:
         "short": {gpu: SHORT.get(gpu, card["name"]) for gpu, card in catalog["gpus"].items()},
         "lacks": {gpu: {name: missing for name, missing in its.items() if missing} for gpu, its in recipes.items()},
         "commands": {gpu: {name: command(catalog["recipes"][gpu][name]) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
+        "recipe_files": {gpu: {name: recipe_file(gpu, name, catalog) for name, missing in its.items() if set(missing) <= {"launch"}}
+                         for gpu, its in recipes.items()},
         "evidence": _evidence(catalog),
         "metrics": _metrics(catalog, texts),
         "faults": _faults(catalog),
         "rules": {gpu: [name for name, rule in catalog["rules"].items() if _applies(rule, gpu, catalog)] for gpu in catalog["gpus"]},
-        "version": {"digest": digest(), "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows)},
+        "version": version(catalog),
         "texts": texts,
     }
 
@@ -196,8 +321,12 @@ def files() -> dict[str, bytes]:
     catalog = CATALOG["load"](ENGINES)
     if wrong := CATALOG["problems"](catalog):
         raise SystemExit("\n".join([*wrong, "The data are wrong (engines-models/catalog.py): the report is not made"]))
-    data = json.dumps(report(catalog, read_texts()), ensure_ascii=False, separators=(",", ":"))
+    whole = report(catalog, read_texts())
+    data = json.dumps(whole, ensure_ascii=False, separators=(",", ":"))
     made = {"index.html": (SITE / "index.html").read_bytes(), "data.js": f"window.DATA = {data};\n".encode()}
+    made["recipes.json"] = (json.dumps(index(whole), ensure_ascii=False, indent=2) + "\n").encode()
+    made |= {f"recipes/{gpu}/{name}.json": (json.dumps(one, ensure_ascii=False, indent=2) + "\n").encode()
+             for gpu, its in whole["recipe_files"].items() for name, one in its.items()}
     its_license = ENGINES.parent / "LICENSE"
     return {**made, "LICENSE": its_license.read_bytes()} if its_license.is_file() else made
 
@@ -206,11 +335,17 @@ def main(arguments: list[str]) -> None:
     if arguments == ["--digest"]:
         print(digest())
         return
+    if arguments[:1] == ["--edition"]:
+        if len(arguments) != 3:
+            raise SystemExit('--edition <version> "<what changes>"')
+        new_edition(arguments[1], arguments[2], datetime.datetime.now(datetime.UTC).date().isoformat())
+        return
     folder = Path(arguments[0]) if arguments else Path.home() / ".cache" / "queve" / "engines-site"
     if folder.resolve().is_relative_to(ENGINES):
         raise SystemExit(f"{folder}: the report is not kept beside its sources, choose a folder out of {ENGINES.name}/")
     folder.mkdir(parents=True, exist_ok=True)
     for name, content in files().items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
     print(folder / "index.html")
 

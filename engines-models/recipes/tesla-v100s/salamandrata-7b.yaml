@@ -1,6 +1,7 @@
 1cat-vllm-1.6.1-bf16-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: BSC-LT/salamandraTA-7b-instruct
   revision: 33eeff343a2e6ecbaa164d3946206df49f40865a
   format: bf16

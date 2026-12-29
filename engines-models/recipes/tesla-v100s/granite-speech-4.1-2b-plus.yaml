@@ -1,5 +1,7 @@
 transformers-fp16-voice-stt:
   engine: transformers
+  image_published: false
   model: ibm-granite/granite-speech-4.1-2b-plus
+  revision: e69efe37f97b6283c61f5a8dadda2b3eb67765d6
   format: fp16
   gpus: 1

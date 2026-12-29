@@ -32,8 +32,9 @@ def build(*arguments: str) -> subprocess.CompletedProcess:
 def test_it_is_built_whole_and_always_the_same(tmp_path, capsys):
     done = build(str(tmp_path / "made"))
     assert done.returncode == 0, done.stderr
-    one = {path.name: path.read_bytes() for path in (tmp_path / "made").iterdir()}
-    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE"}
+    one = {path.relative_to(tmp_path / "made").as_posix(): path.read_bytes() for path in (tmp_path / "made").rglob("*") if path.is_file()}
+    its_recipes = {f"recipes/{gpu}/{name}.json" for gpu, names in REPORT["recipe_files"].items() for name in names}
+    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE", "recipes.json", *its_recipes}
     script = one["data.js"].decode()
     made = json.loads(script.removeprefix("window.DATA = ").removesuffix(";\n"))
     # Every measure, state, recipe, rule and conclusion, as they are written.
@@ -53,7 +54,7 @@ def test_it_asks_nothing_of_other_sites():
     """The only addresses are links that a person follows: to the weights of a model and to its license."""
     assert re.findall(r"""<(?:script|img|iframe|source|video|audio)[^>]+src=["']([^"']+)""", PAGE) == ["data.js"]
     assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE)
-    assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "http://www.w3.org"}
+    assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "https://github.com", "http://www.w3.org"}
 
 
 # -- The texts ----------------------------------------------------------------------------------------------------------------
@@ -77,6 +78,47 @@ def test_the_page_uses_the_texts_that_there_are():
     assert used and [key for key in used - known if not (key.endswith("_") and any(name.startswith(key) for name in known))] == []
 
 
+# -- The editions -------------------------------------------------------------------------------------------------------------
+
+def test_the_published_editions_are_in_order_and_whole():
+    published = site["editions"]()
+    numbers = [tuple(map(int, one["version"].split("."))) for one in published]
+    assert numbers == sorted(set(numbers), reverse=True)
+    assert [one["date"] for one in published] == sorted((one["date"] for one in published), reverse=True)
+    for one in published:
+        assert set(one) == {"version", "date", "digest", "changes"} and all(isinstance(text, str) and text for text in one.values()), one
+        assert re.fullmatch(r"[0-9a-f]{64}", one["digest"]) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", one["date"]), one
+
+
+@pytest.fixture
+def its_editions(tmp_path):
+    """The editions in a file apart, empty."""
+    names = site["new_edition"].__globals__
+    before, names["EDITIONS"] = names["EDITIONS"], tmp_path / "editions.yaml"
+    names["EDITIONS"].write_text("# What it is\n[]\n", encoding="utf-8")
+    yield names["EDITIONS"]
+    names["EDITIONS"] = before
+
+
+def test_a_new_edition_says_its_data_and_what_changes(its_editions):
+    assert site["version"](CATALOG)["draft"]
+    site["new_edition"]("1.0", "The first: one", "2026-12-30")
+    said = site["version"](CATALOG)
+    assert not said["draft"] and said["editions"] == [{"version": "1.0", "date": "2026-12-30", "digest": said["digest"], "changes": "The first: one"}]
+    assert its_editions.read_text(encoding="utf-8").startswith("# What it is\n")
+    with pytest.raises(SystemExit, match="the same as those of the edition 1.0"):
+        site["new_edition"]("1.1", "Nothing", "2026-12-31")
+    # With other data, the page is a draft until the next one.
+    its_editions.write_text(its_editions.read_text(encoding="utf-8").replace(said["digest"], "0" * 64), encoding="utf-8")
+    assert site["version"](CATALOG)["draft"]
+    for wrong in ("1.0", "0.9", "2", "v2.0"):
+        with pytest.raises(SystemExit):
+            site["new_edition"](wrong, "Another", "2027-01-31")
+    site["new_edition"]("1.10", "Another", "2027-01-31")
+    site["new_edition"].__globals__["EDITIONS"].write_text(its_editions.read_text(encoding="utf-8").replace(said["digest"], "1" * 64), encoding="utf-8")
+    assert [one["version"] for one in site["editions"]()] == ["1.10", "1.0"]
+
+
 # -- What is made of the data --------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["commands"].items() for name in names])
@@ -87,6 +129,54 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[len(words) - len(options):] == options
     assert any(word.split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+
+
+def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
+    made = site["files"]()
+    listed = json.loads(made["recipes.json"])
+    assert listed["report"]["publisher"]["name"] and listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["recipe_files"].values()))
+    for its in listed["recipes"]:
+        one, name = json.loads(made[its["file"]]), its["file"].removeprefix(f"recipes/{its['gpu']}/").removesuffix(".json")
+        recipe = CATALOG["recipes"][its["gpu"]][name]
+        assert one["format"] == "queve-recipe/1" and its["gpu"] in listed["gpus"]
+        names = {word: name for name, word in site["LONG"].get(recipe["engine"], {}).items()}
+        given = shlex.split(recipe["options"])
+        assert len(one["options"]) == len(given) and all(word in (had, names.get(word)) or names.get(word) == had for word, had in zip(one["options"], given, strict=True))
+        assert not [word for word in one["options"] if re.match(r"-[a-z]", word)], name
+        assert (one["weights"][0]["role"], one["weights"][0]["repository"], one["weights"][0]["revision"]) == ("model", recipe["model"], recipe["revision"])
+        assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
+    first = {(gpu, its["first"]) for gpus in CATALOG["conclusions"]["services"].values() for gpu, its in gpus.items() if "first" in its}
+    marked = {(its["gpu"], its["file"].split("/", 2)[2].removesuffix(".json")) for its in listed["recipes"] if "first" in its.get("chosen", {})}
+    assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["recipe_files"][gpu]}
+
+
+def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
+    file = lambda gpu, name: REPORT["recipe_files"][gpu][name]  # noqa: E731
+    one = file("rtx-pro-4000-blackwell", "qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual")
+    assert one["limits"] == {"context": 40960, "requests": 4} and one["model"]["can"] == ["tools"] and not one["runs_code_of_the_model"]
+    one = file("gb10", "qwen4-35b-a3b/vllm-qwen4-nvfp4-multilingual-service")
+    assert one["limits"] == {"context": 131072} and one["engine"]["platform"] == "linux/arm64" and one["runs_code_of_the_model"]
+    others = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
+    assert {its["role"] for its in others} >= {"draft", "text_encoder", "vae"} and all("/" in its["repository"] for its in others)
+
+
+def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
+    wrong = copy.deepcopy(CATALOG)
+    gpu, name = next((gpu, name) for gpu, names in REPORT["recipe_files"].items() for name in names)
+    part = {"role": "vae", "repository": "owner/vae", "revision": "a" * 40, "file": "vae.safetensors", "sha256": "b" * 64}
+    wrong["recipes"][gpu][name].update(parts=[part], sha256="c" * 64)
+    assert not site["CATALOG"]["problems"](wrong)
+    weights = site["recipe_file"](gpu, name, wrong)["weights"]
+    assert weights[0]["sha256"] == "c" * 64 and part in weights
+    part["role"] = "other"
+    assert any("parts 1: role" in problem for problem in site["CATALOG"]["problems"](wrong))
+
+
+def test_a_recipe_without_options_has_no_limits():
+    catalog = copy.deepcopy(CATALOG)
+    gpu, name = next((gpu, name) for gpu, its in catalog["recipes"].items() for name, recipe in its.items() if not site["lacks"](recipe))
+    catalog["recipes"][gpu][name]["options"] = ""
+    assert "limits" not in site["recipe_file"](gpu, name, catalog)
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():

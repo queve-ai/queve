@@ -368,6 +368,14 @@ function viewConclusions(arg) {
     <h2>${T("lessons")}</h2><div class="grid g2">${LESSONS.map(lessonCard).join("")}</div>`;
 }
 
+/* ---------- The edition: what to cite ---------- */
+const EDITION = D.version.editions[0];
+const editionLine = () => EDITION ? T(D.version.draft ? "edition_draft" : "edition", { version: esc(EDITION.version), date: esc(EDITION.date) }) : T("edition_none");
+const release = e => `https://github.com/queve-ai/queve/releases/tag/engines-models-v${e.version}`;
+const cite = e => T("cite_text", { version: esc(e.version), date: esc(e.date), url: esc(release(e)) });
+const editions = () => D.version.editions.length ? `<p class="small"><b>${T("cite")}</b> ${cite(EDITION)}</p>` + scroll(`<table>${heads([T("version_of"), T("edition_date"), T("edition_changes")])}<tbody>${D.version.editions.map(e =>
+  `<tr><td><a href="${esc(release(e))}">${esc(e.version)}</a></td><td>${esc(e.date)}</td><td class="wrap">${esc(e.changes)}</td></tr>`).join("")}</tbody></table>`, T("version")) : "";
+
 /* ---------- View: summary ---------- */
 const factsOf = g => { const q = C.gpus[g], lacking = D.rules[g].filter(n => C.rules[n].type === "format").map(n => C.rules[n].format.toUpperCase());
   return `<dt>${T("memory")}</dt><dd class="num">${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}</dd><dt>${T("bandwidth")}</dt><dd class="num">${fmt(q.bandwidth_gb_s / 1000)} TB/s</dd>
@@ -377,7 +385,8 @@ function viewSummary() {
   const cards = GPUS.map(g => `<a class="card gpu" style="--c:${color(g)};text-decoration:none;color:inherit" href="#gpus/${esc(g)}">
       <span class="small muted">${esc(short(g))}</span><h3>${esc(C.gpus[g].name)}</h3><dl>${factsOf(g)}</dl>${C.gpus[g].note ? `<p class="small">${esc(C.gpus[g].note)}</p>` : ""}
       <p class="small"><b>${T("first_for")}:</b></p><ul class="compact small">${firstsOf(g).map(([m, l]) => `<li>${esc(modelName(m))}: <span class="muted">${esc(l.map(c => serviceName(c.service)).join(", "))}</span></li>`).join("")}</ul></a>`).join("");
-  return `<div class="notice small">${T("summary_intro", { gpus: GPUS.length, measures: fmt(MEASURES.length), recipes: RECIPES.length, models: MODELS.length, methods: Object.keys(C.vocabulary.methods).length })}</div>
+  return `<p class="small" id="edition"><b>${editionLine()}</b> <a href="#sources/version">${T("edition_more")}</a></p>
+  <div class="notice small">${T("summary_intro", { gpus: GPUS.length, measures: fmt(MEASURES.length), recipes: RECIPES.length, models: MODELS.length, methods: Object.keys(C.vocabulary.methods).length })}</div>
   <div class="tabs"><a href="#gpus" style="--c:var(--accent)">${T("have_gpu")}</a><a href="#models" style="--c:var(--accent)">${T("want_model")}</a><a href="#problems" style="--c:var(--accent)">${T("what_fails")}</a></div>
   <h2>${T("the_gpus")}</h2><div class="grid g4">${cards}</div>
   <h2>${T("what_decides")}</h2>
@@ -468,6 +477,7 @@ function viewRecipe(g, model, name) {
   const lacking = D.lacks[g][key], cmd = D.commands[g]?.[key], measures = MEASURES.filter(x => x.gpu === g && x.recipe === key);
   const whole = Object.keys(D.commands[g] ?? {}).filter(n => n.startsWith(model + "/")), chosen = CONCLUSIONS.filter(c => c.gpu === g && [c.first, c.public, ...(c.others ?? []).map(o => o.recipe)].includes(key));
   const row = (label, html) => `<dt>${label}</dt><dd>${html}</dd>`, or = v => v === undefined ? `<span class="muted">${T("unknown")}</span>` : `<code>${esc(v)}</code>`;
+  const asData = D.recipe_files[g][key] ? `<details><summary>${T("json_title")}</summary><p>${T("json_sub", { file: esc(`recipes/${g}/${key}.json`) })}</p><div class="command"><pre tabindex="0">${esc(JSON.stringify(D.recipe_files[g][key], null, 2))}</pre><button class="btn">${T("copy")}</button></div></details>` : "";
   return `<div class="card gpu" style="--c:${color(g)}"><div class="small muted">${T("recipe_title")} · <a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a></div>
       <h2 style="margin:2px 0 8px"><a href="#models/${esc(model)}">${esc(modelName(model))}</a> · ${esc(name)}</h2>${marks(r)}
       <dl class="small facts">${row(T("engine"), esc(engineOf(r)))}${row(T("image"), or(r.image))}${row(T("digest"), or(r.digest))}
@@ -478,10 +488,11 @@ function viewRecipe(g, model, name) {
         ${r.note ? row(T("note"), said(r.note)) : ""}
         ${chosen.length ? row(T("chosen_for"), chosen.map(c => `<a href="#gpus/${esc(g)}/${esc(c.service)}">${esc(serviceName(c.service))}</a>`).join(", ")) : ""}</dl></div>
     <h3>${T("how_start")}</h3>${cmd ? `<div class="card small"><p>${T("command_sub")}${r.note ? ` <b>${T("command_note")}</b>` : ""}</p>
-        <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn" id="copy">${T("copy")}</button></div>
-        ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}</div>`
+        <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn">${T("copy")}</button></div>
+        ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}
+        ${asData}</div>`
       : `<div class="card small"><p>${T("no_command")}</p><ul class="compact">${lacking.map(k => `<li>${esc(word("lacks", k))}</li>`).join("")}</ul>
-        ${whole.length ? `<p>${T("whole_others")}</p><ul class="compact">${whole.map(n => `<li>${recipeLink(g, n)}</li>`).join("")}</ul>` : `<p>${T("whole_none")}</p>`}</div>`}
+        ${whole.length ? `<p>${T("whole_others")}</p><ul class="compact">${whole.map(n => `<li>${recipeLink(g, n)}</li>`).join("")}</ul>` : `<p>${T("whole_none")}</p>`}${asData}</div>`}
     <h3>${measures.length ? T("recipe_measures", { n: measures.length }) : T("measures_n")}</h3>${measures.length ? measuresTable(measures, { model: false, gpu: false }) : `<p class="empty">${T("recipe_no_measures")}</p>`}`;
 }
 
@@ -707,7 +718,7 @@ function viewSources() {
   return `<h2>${T("sources_title")}</h2><p class="small">${T("sources_sub")}</p>
     <h3>${T("methods")}</h3><p class="small">${T("methods_sub")}</p><div class="grid g2">${methods}</div>
     <h3>${T("metrics_title")}</h3>${scroll(`<table>${heads([T("metric"), T("metrics_title")])}<tbody>${Object.entries(D.metrics).sort((a, b) => metricName(a[0]).localeCompare(metricName(b[0]))).map(([k, m]) => `<tr><td>${esc(metricName(k))}${m.less ? ` <span class="muted">(${T("less")})</span>` : ""}</td><td>${esc(m.what)}</td></tr>`).join("")}</tbody></table>`, T("metrics_title"))}
-    <h3>${T("version")}</h3><p class="small">${T("version_sub", { measured: esc(D.version.measured), digest: esc(D.version.digest) })}</p>
+    <h3 id="version" tabindex="-1">${T("version")}</h3><p class="small"><b>${editionLine()}</b></p>${editions()}<p class="small">${T("version_sub", { measured: esc(D.version.measured), digest: esc(D.version.digest) })}</p>
     <h3>${T("how_updated")}</h3><p class="small">${T("how_updated_sub")}</p>
     <h3>${T("license")}</h3><p class="small">${T("license_sub")}</p>`;
 }
@@ -719,7 +730,7 @@ function texts() {
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); });
   $("#theme").title = T("theme_title"); $("nav.views").setAttribute("aria-label", T("views"));
   const { measured, digest } = D.version;
-  $("footer").innerHTML = `<p>${T("footer", { measured: esc(measured), digest: esc(digest), short: esc(digest.slice(0, 12)) })}</p>`;
+  $("footer").innerHTML = `<p>${T("footer", { edition: editionLine(), measured: esc(measured), digest: esc(digest), short: esc(digest.slice(0, 12)) })}</p>`;
 }
 /* The view is painted whole: what had the focus gets it again */
 const place = e => e?.id ? "#" + e.id : Object.entries(e?.dataset ?? {}).filter(([k]) => k !== "tip").map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`)[0];
@@ -742,14 +753,14 @@ function paint() {
   on("known", "onchange", e => { modelFilter.known = e.checked; });
   const search = $("#search", v); if (search) search.oninput = () => { modelFilter.text = search.value; const at = search.selectionStart; paint(); $("#search").setSelectionRange(at, at); };
   v.querySelectorAll("[data-later]").forEach(d => { d.ontoggle = () => { if (d.open && d.childElementCount === 1) d.insertAdjacentHTML("beforeend", later.get(d.dataset.later)()); }; });
-  const copy = $("#copy", v); if (copy) copy.onclick = async () => { const range = document.createRange(); range.selectNodeContents($("#command")); getSelection().removeAllRanges(); getSelection().addRange(range);
-    try { await navigator.clipboard.writeText($("#command").textContent); copy.textContent = T("copied"); } catch { /* it is left selected */ } };
+  v.querySelectorAll(".command .btn").forEach(copy => { const its = copy.previousElementSibling; copy.onclick = async () => { const range = document.createRange(); range.selectNodeContents(its); getSelection().removeAllRanges(); getSelection().addRange(range);
+    try { await navigator.clipboard.writeText(its.textContent); copy.textContent = T("copied"); } catch { /* it is left selected */ } }; });
   if (focused) $(focused, v)?.focus({ preventScroll: true });
 }
 /* To a place of a view (a fault, a method, a lesson), or to its start */
 function go() {
   paint();
-  const [view, arg] = address(), at = arg && { problems: `fault-${arg}`, sources: `method-${arg}`, conclusions: arg }[view], e = at && document.getElementById(at);
+  const [view, arg] = address(), at = arg && { problems: `fault-${arg}`, sources: arg === "version" ? arg : `method-${arg}`, conclusions: arg }[view], e = at && document.getElementById(at);
   if (e) { e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); $("details", e)?.setAttribute("open", ""); } else window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", go);

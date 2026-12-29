@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-fp16-4gpu-voice-minutes:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: BSC-LT/ALIA-40b-instruct-2606
+  revision: 70c037ff3ef449f6716be15d4a9fea49d27b32cd
   format: fp16
   gpus: 4
   options: --enable-prefix-caching --max-model-len 32768 -tp 4 --max-num-seqs 16 --dtype half

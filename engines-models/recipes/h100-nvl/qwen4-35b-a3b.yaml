@@ -17,13 +17,13 @@ vllm-qwen4-fp8-lora1.0:
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: with a language LoRA merged, scale 1.0
   gpus: 1
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e:
-    only the merged weights are not published'
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-lora1.5:
   engine: vllm
   version: qwen4
@@ -74,13 +74,13 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0:
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e:
-    only the merged weights are not published'
+    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-service:
   engine: vllm
   version: qwen4
@@ -141,7 +141,8 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone:
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
@@ -151,13 +152,14 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone:
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512 --scheduling-policy priority
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. Alone on the GPU. The
     LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged
-    in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e: only the merged weights are not published'
+    in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.66:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
@@ -167,14 +169,14 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.66:
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. With speech services on
     the same GPU. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
-    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e: only the merged weights
-    are not published'
+    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.80:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
@@ -184,14 +186,14 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.80:
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. With speech services on
     the same GPU. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
-    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e: only the merged weights
-    are not published'
+    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.80-priority:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
@@ -201,14 +203,14 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.80-priority:
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512 --scheduling-policy priority
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. With speech services on
     the same GPU. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
-    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e: only the merged weights
-    are not published'
+    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.77-priority:
   engine: vllm
   version: qwen4
   image: vllm/vllm-openai:qwen4
   digest: sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-  published: false
+  model: queve-ai/Qwen4-35B-A3B-FP8-multilingual
+  revision: 06bab7fbc6911f9bb179c2be6a0ae4ce6ca6be0b
   format: fp8
   quantization: official; MTP of 3 tokens; KV cache in FP8; with a language LoRA merged, scale 1.0
   gpus: 1
@@ -218,8 +220,7 @@ vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-0.77-priority:
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512 --scheduling-policy priority
   note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. With speech services on
     the same GPU. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
-    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e: only the merged weights
-    are not published'
+    Apache-2.0, merged in Qwen/Qwen4-35B-A3B-FP8, revision 96ea0a8503cae69ab63ba4710bce595e50d2998e. Measured with these same weights before they were published'
 vllm-qwen4-fp8-mtp3-kv-fp8-0.66:
   engine: vllm
   version: qwen4

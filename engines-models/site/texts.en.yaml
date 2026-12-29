@@ -1,7 +1,7 @@
 # The texts of the interface, by their keys (build.py). {word} is filled in by the page.
 ui:
   title: Models on the GPUs
-  eyebrow: queve · engines
+  eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
   nav_conclusions: Conclusions
@@ -16,7 +16,15 @@ ui:
   theme: Theme
   theme_title: Change between the light and the dark theme
   skip: Go to the content
-  footer: Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>
+  edition: 'Version {version}, published on {date}.'
+  edition_draft: 'Draft: the data have changed since version {version}, of {date}.'
+  edition_none: 'Draft: no version has been published yet.'
+  edition_more: Versions and how to cite it
+  edition_date: Published on
+  edition_changes: What changes
+  cite: 'To cite it:'
+  cite_text: 'queve, <i>Models on the GPUs</i>, version {version}, {date}. {url}'
+  footer: '{edition} Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>'
   all: All
   'yes': 'yes'
   model: Model
@@ -178,7 +186,7 @@ ui:
   methods_sub: 'Figures of different methods are never in the same chart nor compared: what each one calls a user, a text or a first
     token is not the same.'
   method_figures: '{n} measures, from {from} to {to}'
-  version: Version of the data
+  version: Versions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
     --digest</code> says that of a copy of the repository of queve, and if it is the same, the data are the same.'
   how_updated: How it is updated
@@ -196,6 +204,8 @@ ui:
   command_omni: vLLM-Omni takes the latest weights of the repository, although it is asked for a revision.
   command_draft: The options name a draft model, and its revision is not known.
   command_note: Read its note before.
+  json_title: As data, in JSON
+  json_sub: The same recipe for a program to read it. In the folder of the report it is the file <code>{file}</code>.
   no_command: 'It cannot be repeated as it was. What is not known, or nobody else can download:'
   whole_others: 'Recipes of the same model on this GPU that have their command:'
   whole_none: No recipe of this model on this GPU has its command yet.
@@ -276,6 +286,7 @@ methods:
   study-2026-12: Study of models and engines
   nano-2026-12: Tests of queve-nano
   voice-2026-12: Voice, meetings and translation
+  public-images-2026-12: Short tests of published images
 metrics:
   accuracy: Right answers
   agent_questions_per_min: 'Questions per minute to an agent that searches'
@@ -340,6 +351,7 @@ metrics:
   s_per_video_720p_121: Seconds per video, 720p, 121 frames
   says_missing: Answers that say that the passage is missing
   says_missing_no_reasoning: Answers that say it is missing, without reasoning
+  reranks_per_min: Requests to the reranker per minute
   searches_per_min: Searches per minute
   searches_per_min_shared: Searches per minute, sharing the GPU
   sentence_p90: Time of a whole sentence, p90
@@ -355,6 +367,7 @@ metrics:
   solved_no_limit: Agent tasks solved without a time limit
   solved_round: Agent tasks solved per round
   solved_window_Nk: Agent tasks solved with a window of {n}K
+  songs_preferred: Songs preferred by ear
   stability_failed_requests: Failed requests in the test of stability
   tasks_per_hour: Agent tasks solved per hour
   tasks_per_hour_no_limit: Agent tasks per hour without a time limit

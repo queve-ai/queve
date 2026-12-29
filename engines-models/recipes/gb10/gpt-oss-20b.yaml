@@ -10,11 +10,13 @@ vllm-0.34.0-mxfp4:
 vllm-0.35.0-mxfp4-voice-minutes:
   engine: vllm
   version: 0.35.0
+  image_published: false
   model: openai/gpt-oss-20b
+  revision: 6cee5e81ee83917806bbde320786a8fb61efebee
   format: mxfp4
   gpus: 1
   options: --enable-prefix-caching --max-model-len 65536 --reasoning-parser openai_gptoss --gpu-memory-utilization 0.8
   environment:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
-  note: The image of vLLM with its audio packages
+  note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published

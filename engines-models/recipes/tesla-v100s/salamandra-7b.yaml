@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-bf16-voice-translation:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: BSC-LT/salamandra-7b-instruct-2606
+  revision: 91055ea2c907ddcf28209d2cb4e078a093ea44d8
   format: bf16
   gpus: 1
   options: --enable-prefix-caching --max-model-len 8192 --dtype half

@@ -8,3 +8,32 @@ infinity-0.0.80-service:
   options: --batch-size 32
   partial: true
   note: 'What queve deploys: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
+llama.cpp-v1.1.1-gguf-fp16-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: gpustack/bge-reranker-v2-m3-GGUF
+  revision: 3093af03b1a635e67b084b1d8c03c5f5e020fd05
+  file: bge-reranker-v2-m3-FP16.gguf
+  sha256: 5df93be121c09c43432102ad2b9569d369ccb85c209ca7583e8ccd28f0e41b88
+  format: gguf
+  quantization: FP16
+  gpus: 1
+  options: --reranking -ngl 999 -fa on -c 65536 -b 8192 -ub 8192
+  environment:
+    CUDA_CACHE_PATH: /root/.cache/cuda
+    CUDA_CACHE_MAXSIZE: '4294967296'
+  note: 'The official image. POST /v1/rerank gives the raw score, not its sigmoid: one of 0 is 0.5 in Infinity. It compiles
+    its kernels for Volta the first time, so its cache of CUDA goes in a volume.'
+infinity-0.0.80-published:
+  engine: infinity
+  version: 0.0.80
+  image: michaelf34/infinity:0.0.80
+  digest: sha256:65bb78e332654e02b35997d1a044dd11a164965228801e4ec6809693e23e9426
+  model: BAAI/bge-reranker-v2-m3
+  revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+  format: fp16
+  gpus: 1
+  options: --engine torch --device cuda --dtype float16 --batch-size 32
+  note: The published image, with only the reranker. It gives the sigmoid of the score

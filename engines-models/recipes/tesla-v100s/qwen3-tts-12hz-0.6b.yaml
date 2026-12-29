@@ -7,6 +7,7 @@ pytorch-fp32:
   note: PyTorch SDPA
 pytorch-fp32-voice-tts:
   engine: pytorch
+  image_published: false
   model: Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice
   revision: 85e237c12c027371202489a0ec509ded67b5e4b5
   format: fp32

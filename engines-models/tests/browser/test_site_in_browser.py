@@ -3,6 +3,7 @@ three questions without errors and without asking anything of any site."""
 
 from __future__ import annotations
 
+import json
 import runpy
 from pathlib import Path
 
@@ -21,6 +22,7 @@ def site(tmp_path_factory) -> dict:
     folder = tmp_path_factory.mktemp("engines-site")
     module = runpy.run_path(str(SITE / "build.py"))
     for name, content in module["files"]().items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
     catalog = module["CATALOG"]["load"](SITE.parent)
     return {"url": (folder / "index.html").as_uri(), "report": module["report"](catalog, module["read_texts"]())}
@@ -73,9 +75,13 @@ def test_with_what_command_a_model_is_started(opened, site):
     link = page.locator(f'main a[href="#recipes/{gpu}/{name}"]').first
     page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
     link.click()
-    expect(page.locator("main pre")).to_contain_text(report["commands"][gpu][name].splitlines()[0])
+    expect(page.locator("main pre").first).to_contain_text(report["commands"][gpu][name].splitlines()[0])
+    page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
+    assert json.loads(page.locator("main pre").nth(1).inner_text()) == report["recipe_files"][gpu][name]
+    page.locator("main .command .btn").nth(1).click()
+    assert json.loads(page.evaluate("getSelection().toString()")) == report["recipe_files"][gpu][name]
 
-    gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items())
+    gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items() if its != ["launch"])
     page = opened(f"recipes/{gpu}/{name}")
     expect(page.locator("main")).to_contain_text(report["texts"]["lacks"][missing])
     expect(page.locator("main pre")).to_have_count(0)
@@ -99,3 +105,20 @@ def test_the_names_in_the_charts_are_whole(opened, site, width):
         names = page.locator("main svg text.label[text-anchor=end]")
         assert names.count() > 0, view
         assert names.evaluate_all("all => all.filter(one => one.textContent.includes('…') || one.getBBox().x < 0).map(one => one.textContent)") == [], view
+
+
+@pytest.mark.parametrize("draft, says", [(False, "Version 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since version 1.1")])
+def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
+    page = opened()
+    page.add_init_script(f"""let data; Object.defineProperty(window, "DATA", {{ get: () => data, set: given => {{ data = given; Object.assign(data.version,
+        {{ draft: {str(draft).lower()}, editions: [["1.1", "2027-01-31", "New <models>"], ["1.0", "2026-12-30", "The first"]].map(([version, date, changes]) =>
+          ({{ version, date, changes, digest: "0" }})) }}); }} }});""")
+    page.reload()
+    expect(page.locator("#edition")).to_contain_text(says)
+    expect(page.locator("footer")).to_contain_text(says)
+    page.locator("#edition a").click()
+    main = page.locator("main")
+    expect(page.locator("#version")).to_be_focused()
+    expect(main).to_contain_text("Models on the GPUs, version 1.1, 2027-01-31. https://github.com/queve-ai/queve/releases/tag/engines-models-v1.1")
+    expect(main.get_by_role("cell", name="New <models>")).to_be_visible()
+    expect(main.get_by_role("link", name="1.0", exact=True)).to_have_attribute("href", "https://github.com/queve-ai/queve/releases/tag/engines-models-v1.0")

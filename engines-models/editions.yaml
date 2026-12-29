@@ -1,0 +1,3 @@
+# The published editions of the report, the last one first. Written by: python3 engines-models/site/build.py --edition <version> "<what changes>"
+# An edition is never changed: a correction is a new one. The digest is that of its data.
+[]

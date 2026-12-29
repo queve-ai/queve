@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-fp16-2gpu-voice-stt:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: mistralai/Voxtral-Small-24B-2507
+  revision: da5b42409f279fdd92febee0511a6c32828569c1
   format: fp16
   gpus: 2
   options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len

@@ -1,5 +1,7 @@
 nemo-bf16-voice-stt:
   engine: nemo
+  image_published: false
   model: nvidia/canary-1b-v2
+  revision: d455706339a6b32e1aa40f82c713a482a0c938e2
   format: bf16
   gpus: 1

@@ -1,7 +1,9 @@
 1cat-vllm-1.6.1-fp16-2gpu-voice-minutes:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: mistralai/Ministral-3-14B-Instruct-2512
+  revision: d5c22c88d8d86ab6a1eb7a0a804720a111810dee
   format: fp16
   gpus: 2
   options: --enable-prefix-caching --max-model-len 65536 --tokenizer-mode mistral --config-format mistral --load-format
@@ -12,7 +14,9 @@
 1cat-vllm-1.6.1-fp16-2gpu-voice-live-minutes:
   engine: 1cat-vllm
   version: 1.6.1
+  image_published: false
   model: mistralai/Ministral-3-14B-Instruct-2512
+  revision: d5c22c88d8d86ab6a1eb7a0a804720a111810dee
   format: fp16
   gpus: 2
   options: --enable-prefix-caching --max-model-len 32768 --tokenizer-mode mistral --config-format mistral --load-format

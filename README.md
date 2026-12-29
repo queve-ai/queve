@@ -8,6 +8,7 @@ when it is ready for others to use. What is here today:
 | Folder | What it is |
 |---|---|
 | [`engines-models/`](engines-models/README.md) | What we measured of open models on four kinds of GPU: the exact command of each one, its speed and quality, what does not work and why, and which model to choose for each use. With a report to look at it in a browser |
+| [`images/`](images/README.md) | The Docker images that some of those models need and nobody else publishes |
 
 ## See the report
 
