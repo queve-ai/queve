@@ -1,0 +1,4 @@
+# What the image installs besides sherpa-onnx; locks/ has everything, with its hashes (see lock.sh).
+numpy
+websockets
+huggingface-hub

@@ -1,0 +1,11 @@
+# What the image asks for; locks/ has everything that it installs, with its hashes (see lock.sh).
+pyannote.audio==4.2.0
+torch==2.11.0
+torchaudio==2.11.0
+numpy==2.3.5
+soundfile==0.14.0
+soxr==1.2.0
+huggingface-hub==2.7.0
+fastapi==0.168.0
+uvicorn==0.56.0
+python-multipart==0.0.34

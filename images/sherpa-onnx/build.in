@@ -1,0 +1,4 @@
+# To build sherpa-onnx for arm64: the libraries of ONNX Runtime with CUDA come from its wheel.
+onnxruntime-gpu==1.32.0
+setuptools
+wheel
