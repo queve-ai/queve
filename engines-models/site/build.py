@@ -6,7 +6,8 @@
     python3 engines-models/site/build.py --edition <version> "<what changes>"     a new edition, of today, in editions.yaml
 
 The folder is all that it needs: it can be copied to any place, alone. index.html is the page as it is here; data.js has the catalog
-as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml).
+as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml). recipes/<gpu>/<model>/<recipe>.json is each
+whole recipe, for a program to read it.
 
 It needs Python 3 with PyYAML."""
 
@@ -87,6 +88,47 @@ def command(recipe: dict) -> str:
              *(f"-e {name}={shlex.quote(str(value))}" for name, value in recipe.get("environment", {}).items()),
              image, *(line.format(**{"quantization": "", **recipe}) for line in after), *_options(recipe["options"])]
     return " \\\n  ".join(lines)
+
+
+# The engine of queve-nano that starts each one, and the options that its platform gives itself, that are not to be written.
+NANO = {"vllm": "vllm", "1cat-vllm": "vllm", "vllm-omni": "vllm-omni", "sglang": "sglang", "llama.cpp": "llama-cpp"}
+NANO_GIVES = {"--scheduling-policy", "--api-key", "--served-model-name", "--alias", "--metrics", "--no-slots", "--omni", "--enable-metrics",
+              "--enable-priority-scheduling", "--schedule-low-priority-values-first", "--default-priority-value"}
+
+
+def nano_command(name: str, recipe: dict) -> str:
+    """The order of queve-nano that starts a whole recipe on one of its managed nodes."""
+    its_options = [line for line in _options(recipe["options"]) if line.split()[0].split("=")[0] not in NANO_GIVES]
+    weights = recipe["model"]
+    if recipe["engine"] == "llama.cpp":
+        weights += f":{recipe['quantization']}"
+    elif recipe["engine"] != "vllm-omni":
+        its_options.insert(0, f"--revision {recipe['revision']}")
+    lines = [f"./queve-nano node engine NODE {NANO[recipe['engine']]}", f"--model {shlex.quote(weights)}", f"--name {name.split('/')[0]}",
+             f"--image {recipe['image']}@{recipe['digest']}",
+             *(f"--env {key}={shlex.quote(str(value))}" for key, value in recipe.get("environment", {}).items())]
+    if its_options:
+        lines.append('--args="' + re.sub(r'([\\"$`])', r"\\\1", " ".join(its_options)) + '"')
+    return " \\\n  ".join(lines)
+
+
+def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
+    """A whole recipe with what a program needs to offer it and to start it, without reading anything else. The same data, the same file:
+    its version is that of its format, and `report` says of which edition it is."""
+    recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
+    said = version(catalog)
+    return {
+        "format": "queve-recipe/1",
+        "name": f"{gpu}/{name}",
+        "report": {"edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
+        "model": {key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model},
+        "gpu": {"name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
+        "engine": {"name": recipe["engine"], **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe}},
+        "weights": {"repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "format", "quantization") if key in recipe}},
+        "options": shlex.split(recipe["options"]),
+        "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        **({"note": recipe["note"]} if "note" in recipe else {}),
+    }
 
 
 # -- The data -------------------------------------------------------------------------------------------------------------------
@@ -210,6 +252,9 @@ def report(catalog: dict, texts: dict) -> dict:
         "short": {gpu: SHORT.get(gpu, card["name"]) for gpu, card in catalog["gpus"].items()},
         "lacks": {gpu: {name: missing for name, missing in its.items() if missing} for gpu, its in recipes.items()},
         "commands": {gpu: {name: command(catalog["recipes"][gpu][name]) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
+        "nano": {gpu: {name: nano_command(name, catalog["recipes"][gpu][name]) for name, missing in its.items() if not missing}
+                 for gpu, its in recipes.items()},
+        "recipe_files": {gpu: {name: recipe_file(gpu, name, catalog) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
         "evidence": _evidence(catalog),
         "metrics": _metrics(catalog, texts),
         "faults": _faults(catalog),
@@ -224,8 +269,11 @@ def files() -> dict[str, bytes]:
     catalog = CATALOG["load"](ENGINES)
     if wrong := CATALOG["problems"](catalog):
         raise SystemExit("\n".join([*wrong, "The data are wrong (engines-models/catalog.py): the report is not made"]))
-    data = json.dumps(report(catalog, read_texts()), ensure_ascii=False, separators=(",", ":"))
+    whole = report(catalog, read_texts())
+    data = json.dumps(whole, ensure_ascii=False, separators=(",", ":"))
     made = {"index.html": (SITE / "index.html").read_bytes(), "data.js": f"window.DATA = {data};\n".encode()}
+    made |= {f"recipes/{gpu}/{name}.json": (json.dumps(one, ensure_ascii=False, indent=2) + "\n").encode()
+             for gpu, its in whole["recipe_files"].items() for name, one in its.items()}
     its_license = ENGINES.parent / "LICENSE"
     return {**made, "LICENSE": its_license.read_bytes()} if its_license.is_file() else made
 
@@ -244,6 +292,7 @@ def main(arguments: list[str]) -> None:
         raise SystemExit(f"{folder}: the report is not kept beside its sources, choose a folder out of {ENGINES.name}/")
     folder.mkdir(parents=True, exist_ok=True)
     for name, content in files().items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
     print(folder / "index.html")
 

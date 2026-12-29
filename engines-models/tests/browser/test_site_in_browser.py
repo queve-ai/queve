@@ -3,6 +3,7 @@ three questions without errors and without asking anything of any site."""
 
 from __future__ import annotations
 
+import json
 import runpy
 from pathlib import Path
 
@@ -21,6 +22,7 @@ def site(tmp_path_factory) -> dict:
     folder = tmp_path_factory.mktemp("engines-site")
     module = runpy.run_path(str(SITE / "build.py"))
     for name, content in module["files"]().items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
     catalog = module["CATALOG"]["load"](SITE.parent)
     return {"url": (folder / "index.html").as_uri(), "report": module["report"](catalog, module["read_texts"]())}
@@ -73,7 +75,12 @@ def test_with_what_command_a_model_is_started(opened, site):
     link = page.locator(f'main a[href="#recipes/{gpu}/{name}"]').first
     page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
     link.click()
-    expect(page.locator("main pre")).to_contain_text(report["commands"][gpu][name].splitlines()[0])
+    expect(page.locator("main pre").first).to_contain_text(report["commands"][gpu][name].splitlines()[0])
+    page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
+    expect(page.locator("main pre").nth(1)).to_contain_text("./queve-nano node engine NODE")
+    assert json.loads(page.locator("main pre").nth(2).inner_text()) == report["recipe_files"][gpu][name]
+    page.locator("main .command .btn").nth(2).click()
+    assert json.loads(page.evaluate("getSelection().toString()")) == report["recipe_files"][gpu][name]
 
     gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items())
     page = opened(f"recipes/{gpu}/{name}")

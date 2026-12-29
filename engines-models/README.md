@@ -23,6 +23,12 @@ command of each recipe that is whole, what does not work and why, and the conclu
 a server, and the folder can be copied anywhere, alone. It is not kept here: only its sources, in `site/`. The page says the digest of
 the data that it was made of, and `python3 engines-models/site/build.py --digest` says that of these.
 
+Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, so that another program can offer it and start it: `format`
+(`queve-recipe/1`: another number, if what it has changes in a way that breaks who reads it), the edition of the `report`, the `model`, the
+`gpu` that it was made for, the `engine` with its image and its digest, the `weights` with their revision, and the `options` and the
+`environment` of the engine. It has no port, no key and no name to serve it with: whoever starts it gives them. **It is an order to run an
+image:** a program that reads one from an address should show it, and ask, before it starts anything.
+
 The texts of its interface are in `site/texts.en.yaml`. **A new service, kind, state, method or metric of `vocabulary.yaml` needs its
 name there,** and a metric in which less is better goes in `less_is_better`. A model with a name of more than 20 letters needs a
 `short` one in its file, for the charts, that no other model has.

@@ -32,8 +32,9 @@ def build(*arguments: str) -> subprocess.CompletedProcess:
 def test_it_is_built_whole_and_always_the_same(tmp_path, capsys):
     done = build(str(tmp_path / "made"))
     assert done.returncode == 0, done.stderr
-    one = {path.name: path.read_bytes() for path in (tmp_path / "made").iterdir()}
-    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE"}
+    one = {path.relative_to(tmp_path / "made").as_posix(): path.read_bytes() for path in (tmp_path / "made").rglob("*") if path.is_file()}
+    its_recipes = {f"recipes/{gpu}/{name}.json" for gpu, names in REPORT["commands"].items() for name in names}
+    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE", *its_recipes}
     script = one["data.js"].decode()
     made = json.loads(script.removeprefix("window.DATA = ").removesuffix(";\n"))
     # Every measure, state, recipe, rule and conclusion, as they are written.
@@ -128,6 +129,22 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[len(words) - len(options):] == options
     assert any(word.split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+
+
+@pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["nano"].items() for name in names])
+def test_the_order_of_queve_nano_and_the_file_are_those_of_the_recipe(gpu, name):
+    recipe, words = CATALOG["recipes"][gpu][name], shlex.split(REPORT["nano"][gpu][name].replace("\\\n", ""))
+    assert words[:4] == ["./queve-nano", "node", "engine", "NODE"] and f"{recipe['image']}@{recipe['digest']}" in words
+    its = shlex.split(words[-1].removeprefix("--args=")) if words[-1].startswith("--args=") else []
+    its = its[2:] if its[:1] == ["--revision"] else its
+    options = shlex.split(recipe["options"])
+    left = [word for word in options if word not in its]
+    assert [word for word in options if word in its] == its and set(left) <= {*site["NANO_GIVES"], "priority"}
+    assert not set(its) & site["NANO_GIVES"]
+
+    one = json.loads(site["files"]()[f"recipes/{gpu}/{name}.json"]) if name == next(iter(REPORT["nano"][gpu])) else REPORT["recipe_files"][gpu][name]
+    assert one["format"] == "queve-recipe/1" and one["options"] == options and one["weights"]["repository"] == recipe["model"]
+    assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():

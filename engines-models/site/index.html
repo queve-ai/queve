@@ -487,8 +487,10 @@ function viewRecipe(g, model, name) {
         ${r.note ? row(T("note"), said(r.note)) : ""}
         ${chosen.length ? row(T("chosen_for"), chosen.map(c => `<a href="#gpus/${esc(g)}/${esc(c.service)}">${esc(serviceName(c.service))}</a>`).join(", ")) : ""}</dl></div>
     <h3>${T("how_start")}</h3>${cmd ? `<div class="card small"><p>${T("command_sub")}${r.note ? ` <b>${T("command_note")}</b>` : ""}</p>
-        <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn" id="copy">${T("copy")}</button></div>
-        ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}</div>`
+        <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn">${T("copy")}</button></div>
+        ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}
+        <details><summary>${T("nano_title")}</summary><p>${T("nano_sub")}</p><div class="command"><pre tabindex="0">${esc(D.nano[g][key])}</pre><button class="btn">${T("copy")}</button></div></details>
+        <details><summary>${T("json_title")}</summary><p>${T("json_sub", { file: esc(`recipes/${g}/${key}.json`) })}</p><div class="command"><pre tabindex="0">${esc(JSON.stringify(D.recipe_files[g][key], null, 2))}</pre><button class="btn">${T("copy")}</button></div></details></div>`
       : `<div class="card small"><p>${T("no_command")}</p><ul class="compact">${lacking.map(k => `<li>${esc(word("lacks", k))}</li>`).join("")}</ul>
         ${whole.length ? `<p>${T("whole_others")}</p><ul class="compact">${whole.map(n => `<li>${recipeLink(g, n)}</li>`).join("")}</ul>` : `<p>${T("whole_none")}</p>`}</div>`}
     <h3>${measures.length ? T("recipe_measures", { n: measures.length }) : T("measures_n")}</h3>${measures.length ? measuresTable(measures, { model: false, gpu: false }) : `<p class="empty">${T("recipe_no_measures")}</p>`}`;
@@ -751,8 +753,8 @@ function paint() {
   on("known", "onchange", e => { modelFilter.known = e.checked; });
   const search = $("#search", v); if (search) search.oninput = () => { modelFilter.text = search.value; const at = search.selectionStart; paint(); $("#search").setSelectionRange(at, at); };
   v.querySelectorAll("[data-later]").forEach(d => { d.ontoggle = () => { if (d.open && d.childElementCount === 1) d.insertAdjacentHTML("beforeend", later.get(d.dataset.later)()); }; });
-  const copy = $("#copy", v); if (copy) copy.onclick = async () => { const range = document.createRange(); range.selectNodeContents($("#command")); getSelection().removeAllRanges(); getSelection().addRange(range);
-    try { await navigator.clipboard.writeText($("#command").textContent); copy.textContent = T("copied"); } catch { /* it is left selected */ } };
+  v.querySelectorAll(".command .btn").forEach(copy => { const its = copy.previousElementSibling; copy.onclick = async () => { const range = document.createRange(); range.selectNodeContents(its); getSelection().removeAllRanges(); getSelection().addRange(range);
+    try { await navigator.clipboard.writeText(its.textContent); copy.textContent = T("copied"); } catch { /* it is left selected */ } }; });
   if (focused) $(focused, v)?.focus({ preventScroll: true });
 }
 /* To a place of a view (a fault, a method, a lesson), or to its start */
