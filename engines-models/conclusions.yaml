@@ -488,7 +488,7 @@ services:
       first: voxcpm2/vllm-omni-bf16
       others:
       - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, when: 'speech has to start at once, as in a conversation'}
-      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, when: 'the GPU is shared and short sentences have to come at once. In Spanish it needs its phonemes corrected, in an image that is not published'}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish-public-image, when: the GPU is shared and short sentences have to come at once}
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, when: 'one request at a time is enough: as well understood, in a quarter of the memory, with an image that anyone can download. It makes no dialogues'}
       why: >-
         As well understood as any other, and faster than real time. It also makes dialogues with cloned voices, one turn
@@ -498,10 +498,10 @@ services:
       - {recipe: voxcpm2/vllm-omni-bf16, measure: tts/rtf}
       - {recipe: voxcpm2/vllm-omni-bf16-adapter, measure: tts/wer_round_trip_dialogue}
       - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
-      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/sentences_per_min, condition: 1 at once}
-      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/wer_round_trip}
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/wer_round_trip}
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish-public-image, measure: tts/sentences_per_min, condition: 1 at once}
+      - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish-public-image, measure: tts/wer_round_trip}
       date: '2026-12-29'
     tesla-v100s:
       first: voxcpm2/audio.cpp-0.9.9-gguf-q8_0
@@ -746,10 +746,10 @@ services:
       first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes
       others:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, when: there are four GPUs}
-      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, when: 'speed matters: it scored the same, and it is several times as fast'}
       why: >-
-        Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. The model that
-        scored the minutes is Qwen3.6 itself, and there were few meetings.
+        Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. Nemotron Bolt E4B
+        scored the same, and with the same jobs at once it is no faster. The model that scored the minutes is Qwen3.6
+        itself, and there were few meetings.
       evidence:
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
@@ -758,7 +758,7 @@ services:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/reference_recall}
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/x_real_time}
-      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
       date: '2026-12-29'
   live_minutes:
@@ -911,7 +911,7 @@ services:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
       others:
       - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, when: 'there is no chat model on the GPU, or the probabilities have to be trusted'}
-      - {recipe: d3-flash/llama.cpp-gguf-q8_0, when: the last right answers matter and it has the whole GPU}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, when: the last right answers matter and it has the whole GPU}
       why: >-
         As right as Clef Flash and several times as fast, by the probabilities of its first token, in the same server as
         chat. The image is public; the figures are of version 1.6.0 of the engine.
@@ -920,10 +920,10 @@ services:
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: classification/decisions_per_s}
       - {recipe: clef-flash/llama.cpp-gguf-q8_0, measure: classification/accuracy}
       - {recipe: clef-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
-      - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/accuracy}
-      - {recipe: d3-flash/llama.cpp-gguf-q8_0, measure: classification/decisions_per_s}
       - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/accuracy}
       - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/decisions_per_s}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/accuracy}
+      - {recipe: d3-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/decisions_per_s}
       not_measured: Classification with the public image
       date: '2026-12-29'
   extraction:

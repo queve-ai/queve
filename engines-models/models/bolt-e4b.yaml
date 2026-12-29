@@ -1,3 +1,6 @@
 name: Nemotron 3.5 Bolt E4B
 short: Nemotron Bolt E4B
 kind: llm
+license: openmdw-1.1
+note: 'License: OpenMDW-1.1: permissive-style grant without use restrictions; on redistribution keep the agreement and copyright/origin
+  notices; rights terminate if you sue claiming the materials infringe a patent or copyright.'
