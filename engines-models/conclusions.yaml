@@ -1076,14 +1076,16 @@ services:
       - {recipe: heartmula-oss-3b/queve-music, measure: music/music_s_per_hour}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'the time matters: the same model, in less than half of it, in an image that is not published'}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         For music without lyrics: seconds for each piece, no voice in any of them, and by ear it is liked as much as
         HeartMuLa, which puts a voice in some. With lyrics, one listener who did not know the model understood both as well
-        in ten songs and preferred each in four, so the speed decides. HeartMuLa in audio.cpp fits beside others. The engine
-        of ACE-Step is the music service of queve, whose image is not published.
+        in ten songs and preferred each in four, so the speed decides. HeartMuLa in audio.cpp fits beside others. What was
+        listened to is ACE-Step in the music service of queve, whose image is not published. In audio.cpp, that anyone can
+        download, a program finds no voice in any piece without lyrics, and those of the songs are understood as well.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/pieces_without_voice, condition: by ear}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 'without knowing the model; two'}
@@ -1096,6 +1098,10 @@ services:
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/wer_lyrics_median, condition: 'take 1 of 3, transcribed by Whisper turbo Q8_0'}
       - {recipe: heartmula-oss-3b/queve-music-original, measure: music/s_per_audio_minute}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median, condition: take 1 of 2}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      not_measured: 'By ear, ACE-Step in audio.cpp. Hours of use of it'
       date: '2026-12-29'
     tesla-v100s:
       first: ace-step-1.5-xl-turbo/queve-music-fp32
