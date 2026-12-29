@@ -138,6 +138,9 @@ problems of others that the study keeps.
 | `not_measured` | What is not known and could change it |
 | `date` | When it was decided |
 
+**What nobody else can start is not recommended:** each recipe of `first`, `public` and `others` has an `image` with its `digest`. If
+one without it was better, `why` says so.
+
 `lessons` are what holds for several GPUs or engines; each piece of its evidence says its `gpu`. A figure that changes does not
 change the conclusion by itself: read again those that name it. What is deployed anywhere is not said here.
 

@@ -211,6 +211,8 @@ def _conclusion(its: dict, gpu: str, where: str, catalog: dict, words: dict) -> 
         wrong.append(f"{where}: none, and it names a recipe")
     if "first" not in its and not any(its.get(name) for name in ("none", "others", "not_measured")):
         wrong.append(f"{where}: without a first, none, others or what is not measured is expected")
+    wrong += [f"{where}: nobody else can start {name}: an image with its digest is expected" for name in named
+              if name in recipes and not (recipes[name].get("image") and recipes[name].get("digest") and recipes[name].get("image_published") is not False)]
     if recipes.get(its.get("first"), {}).get("published") is False and "public" not in its:
         wrong.append(f"{where}: nobody else can download the weights of its first: public is expected")
     if recipes.get(its.get("public"), {}).get("published") is False:
