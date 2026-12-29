@@ -1,0 +1,12 @@
+queveai/vllm-volta: third-party software under the GPL and the LGPL, and where its source code is.
+
+The wheel av 19.1.0 (PyPI, without changes) carries FFmpeg 9.1 with x264 and x265, built by its authors with their patches:
+  How it is built, with the patches  https://github.com/PyAV-Org/pyav-ffmpeg/tree/9.1-2
+  FFmpeg 9.1, LGPL-3.0-or-later      https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  x264, GPL-2.0-or-later             https://code.videolan.org/videolan/x264/-/tree/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee
+  x265 4.3, GPL-2.0-or-later         https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz
+The wheel soxr 1.2.0 carries libsoxr, LGPL-2.1-or-later          https://pypi.org/project/soxr/1.2.0/#files
+The wheel soundfile 0.14.0 carries libsndfile, LGPL-2.1-or-later  https://github.com/bastibe/libsndfile-binaries
+
+The packages of Ubuntu have their licenses in /usr/share/doc/, and their source code in https://snapshot.ubuntu.com/.
+The other packages of Python have theirs in their *.dist-info folders.

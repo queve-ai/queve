@@ -43,6 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN python3.12 -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 
+COPY NOTICE /usr/share/doc/vllm-volta/NOTICE
 COPY requirements.txt /tmp/requirements.txt
 RUN wheel="1cat_vllm-${ONECAT_VERSION}+cu128-cp312-cp312-linux_x86_64.whl" \
  && curl -fsSL -o "/tmp/$wheel" \
@@ -59,8 +60,7 @@ RUN python -c "import importlib.metadata as m; assert m.version('1cat-vllm') == 
 
 LABEL org.opencontainers.image.title="vllm-volta" \
       org.opencontainers.image.description="1Cat-vLLM ${ONECAT_VERSION} for NVIDIA Volta GPUs (SM70)" \
-      org.opencontainers.image.version="${ONECAT_VERSION}" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.version="${ONECAT_VERSION}"
 EXPOSE 8000
 ENTRYPOINT ["vllm", "serve"]
 

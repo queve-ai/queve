@@ -143,3 +143,4 @@ packages). By using the image you accept them.
 
 The tag with audio adds the wheels of PyPI, without changes: av (BSD-3-Clause), whose FFmpeg (LGPL-3.0-or-later) comes with x264 and x265
 (GPL-2.0-or-later); soundfile (BSD-3-Clause), with libsndfile (LGPL-2.1-or-later); soxr (LGPL-2.1-or-later) and scipy (BSD-3-Clause).
+Where the source code of each one is: [`NOTICE`](NOTICE), also in the image, in `/usr/share/doc/vllm-volta/`.
