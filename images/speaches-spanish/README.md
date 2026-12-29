@@ -6,9 +6,7 @@ This one is the official image with two small modules more. The API and the opti
 
 | Tag | For |
 |---|---|
-| `queveai/speaches-spanish:0.8.3` | NVIDIA GPUs (amd64), CUDA 12.9. In arm64 Kokoro runs on the processor: Speaches has no ONNX Runtime with CUDA there |
-
-In arm64, the build and the sounds that it gives to Kokoro were checked, with an emulator, but no audio was made yet.
+| `queveai/speaches-spanish:0.8.3` | NVIDIA GPUs (amd64), CUDA 12.9. There is none for arm64, where Speaches cannot run Kokoro on the GPU |
 
 ## Start it
 
@@ -32,7 +30,7 @@ docker run -d --gpus all -p 127.0.0.1:8000:8000 -v speaches-models:/home/ubuntu/
 
 The rest are those of [Speaches](https://speaches.ai/configuration/).
 
-Without a GPU, in amd64, the official image and this one stop at the first request. Add this to use the processor, which is much slower:
+Without a GPU, the official image and this one stop at the first request. Add this to use the processor, which is much slower:
 `-e UNSTABLE_ORT_OPTS__EXCLUDE_PROVIDERS='["TensorrtExecutionProvider","CUDAExecutionProvider"]'`
 
 ## Use it

@@ -4,7 +4,7 @@ diarization: {tag: 4.2.0, platforms: [linux/amd64, linux/arm64]}
 diarization-volta: {image: diarization, tag: 4.2.0-volta, platforms: [linux/amd64], args: CUDA=cu126}
 sherpa-onnx: {tag: 2.0.4, platforms: [linux/amd64, linux/arm64]}
 sherpa-onnx-volta: {image: sherpa-onnx, tag: 2.0.4-volta, platforms: [linux/amd64], args: CUDA=cu129}
-speaches-spanish: {tag: 0.8.3, platforms: [linux/amd64, linux/arm64]}
+speaches-spanish: {tag: 0.8.3, platforms: [linux/amd64]}
 vllm-audio: {tag: 0.35.0, platforms: [linux/amd64, linux/arm64]}
 vllm-omni-voxcpm: {tag: 0.34.0, platforms: [linux/amd64, linux/arm64]}
 vllm-volta: {tag: 1.6.1-audio, platforms: [linux/amd64]}
