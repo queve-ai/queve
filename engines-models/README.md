@@ -27,6 +27,21 @@ The texts of its interface are in `site/texts.en.yaml`. **A new service, kind, s
 name there,** and a metric in which less is better goes in `less_is_better`. A model with a name of more than 20 letters needs a
 `short` one in its file, for the charts, that no other model has.
 
+## Its versions
+
+The report has a version and a date, to cite it: models and engines change, and so do the conclusions. They are in `editions.yaml`, and
+the page shows them, with how to cite the last one. If the data have changed since then, the page says that it is a draft.
+
+To publish one, in a pull request of its own:
+
+```bash
+python3 engines-models/site/build.py --edition 1.1 "What changes, in a sentence or two"
+```
+
+The second number goes up with new models, engines or measures; the first one, when the way of measuring changes and the figures can no
+longer be compared with those of before. Once merged, it gets the tag `engines-models-v1.1` and a release in GitHub with the report as a
+file: so each version can always be read as it was. **A published version is never changed:** a correction is a new one.
+
 ## A recipe
 
 `recipes/<gpu>/<model>.yaml` has the recipes of a model on a GPU by their names, which say the engine, its version, the format

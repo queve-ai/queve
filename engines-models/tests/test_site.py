@@ -53,7 +53,7 @@ def test_it_asks_nothing_of_other_sites():
     """The only addresses are links that a person follows: to the weights of a model and to its license."""
     assert re.findall(r"""<(?:script|img|iframe|source|video|audio)[^>]+src=["']([^"']+)""", PAGE) == ["data.js"]
     assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE)
-    assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "http://www.w3.org"}
+    assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "https://github.com", "http://www.w3.org"}
 
 
 # -- The texts ----------------------------------------------------------------------------------------------------------------
@@ -75,6 +75,47 @@ def test_the_page_uses_the_texts_that_there_are():
     known = set(TEXTS["ui"])
     # One that ends in «_» is the beginning of several, and the page puts the rest.
     assert used and [key for key in used - known if not (key.endswith("_") and any(name.startswith(key) for name in known))] == []
+
+
+# -- The editions -------------------------------------------------------------------------------------------------------------
+
+def test_the_published_editions_are_in_order_and_whole():
+    published = site["editions"]()
+    numbers = [tuple(map(int, one["version"].split("."))) for one in published]
+    assert numbers == sorted(set(numbers), reverse=True)
+    assert [one["date"] for one in published] == sorted((one["date"] for one in published), reverse=True)
+    for one in published:
+        assert set(one) == {"version", "date", "digest", "changes"} and all(isinstance(text, str) and text for text in one.values()), one
+        assert re.fullmatch(r"[0-9a-f]{64}", one["digest"]) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", one["date"]), one
+
+
+@pytest.fixture
+def its_editions(tmp_path):
+    """The editions in a file apart, empty."""
+    names = site["new_edition"].__globals__
+    before, names["EDITIONS"] = names["EDITIONS"], tmp_path / "editions.yaml"
+    names["EDITIONS"].write_text("# What it is\n[]\n", encoding="utf-8")
+    yield names["EDITIONS"]
+    names["EDITIONS"] = before
+
+
+def test_a_new_edition_says_its_data_and_what_changes(its_editions):
+    assert site["version"](CATALOG)["draft"]
+    site["new_edition"]("1.0", "The first: one", "2026-12-30")
+    said = site["version"](CATALOG)
+    assert not said["draft"] and said["editions"] == [{"version": "1.0", "date": "2026-12-30", "digest": said["digest"], "changes": "The first: one"}]
+    assert its_editions.read_text(encoding="utf-8").startswith("# What it is\n")
+    with pytest.raises(SystemExit, match="the same as those of the edition 1.0"):
+        site["new_edition"]("1.1", "Nothing", "2026-12-31")
+    # With other data, the page is a draft until the next one.
+    its_editions.write_text(its_editions.read_text(encoding="utf-8").replace(said["digest"], "0" * 64), encoding="utf-8")
+    assert site["version"](CATALOG)["draft"]
+    for wrong in ("1.0", "0.9", "2", "v2.0"):
+        with pytest.raises(SystemExit):
+            site["new_edition"](wrong, "Another", "2027-01-31")
+    site["new_edition"]("1.10", "Another", "2027-01-31")
+    site["new_edition"].__globals__["EDITIONS"].write_text(its_editions.read_text(encoding="utf-8").replace(said["digest"], "1" * 64), encoding="utf-8")
+    assert [one["version"] for one in site["editions"]()] == ["1.10", "1.0"]
 
 
 # -- What is made of the data --------------------------------------------------------------------------------------------------

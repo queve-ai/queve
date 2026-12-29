@@ -1,7 +1,7 @@
 # The texts of the interface, by their keys (build.py). {word} is filled in by the page.
 ui:
   title: Models on the GPUs
-  eyebrow: queve · engines
+  eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
   nav_conclusions: Conclusions
@@ -16,7 +16,15 @@ ui:
   theme: Theme
   theme_title: Change between the light and the dark theme
   skip: Go to the content
-  footer: Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>
+  edition: 'Version {version}, published on {date}.'
+  edition_draft: 'Draft: the data have changed since version {version}, of {date}.'
+  edition_none: 'Draft: no version has been published yet.'
+  edition_more: Versions and how to cite it
+  edition_date: Published on
+  edition_changes: What changes
+  cite: 'To cite it:'
+  cite_text: 'queve, <i>Models on the GPUs</i>, version {version}, {date}. {url}'
+  footer: '{edition} Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>'
   all: All
   'yes': 'yes'
   model: Model
@@ -178,7 +186,7 @@ ui:
   methods_sub: 'Figures of different methods are never in the same chart nor compared: what each one calls a user, a text or a first
     token is not the same.'
   method_figures: '{n} measures, from {from} to {to}'
-  version: Version of the data
+  version: Versions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
     --digest</code> says that of a copy of the repository of queve, and if it is the same, the data are the same.'
   how_updated: How it is updated

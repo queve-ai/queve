@@ -3,6 +3,7 @@
 
     python3 engines-models/site/build.py [<folder>]   writes it there; by default, ~/.cache/queve/engines-site
     python3 engines-models/site/build.py --digest     the digest of the data, that the page says
+    python3 engines-models/site/build.py --edition <version> "<what changes>"     a new edition, of today, in editions.yaml
 
 The folder is all that it needs: it can be copied to any place, alone. index.html is the page as it is here; data.js has the catalog
 as it is written, its derived tables (below) and the texts of the interface (texts.en.yaml).
@@ -11,6 +12,7 @@ It needs Python 3 with PyYAML."""
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import re
@@ -24,6 +26,7 @@ import yaml
 
 SITE = Path(__file__).resolve().parent
 ENGINES = SITE.parent
+EDITIONS = ENGINES / "editions.yaml"
 CATALOG = runpy.run_path(str(ENGINES / "catalog.py"))
 # The order of the GPUs in every view, with their short names; the color of each one is that of its place. Another one goes after them.
 SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s": "V100S", "h100-nvl": "H100"}
@@ -94,6 +97,31 @@ def digest(root: Path = ENGINES) -> str:
     for path in sorted(path for pattern in DATA for path in root.glob(pattern)):
         total.update(f"{path.relative_to(root).as_posix()}\0".encode() + path.read_bytes() + b"\0")
     return total.hexdigest()
+
+
+def editions() -> list[dict]:
+    """The published editions of the report, the last one first (editions.yaml)."""
+    return yaml.safe_load(EDITIONS.read_text(encoding="utf-8")) or []
+
+
+def version(catalog: dict) -> dict:
+    """What the page says of itself: its edition, whether the data are still those of that edition, and its digest."""
+    published, now = editions(), digest()
+    return {"digest": now, "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows),
+            "editions": published, "draft": not published or published[0]["digest"] != now}
+
+
+def new_edition(number: str, changes: str, today: str) -> None:
+    published = editions()
+    if not re.fullmatch(r"\d+\.\d+", number) or not changes.strip():
+        raise SystemExit('Say its version, like 1.2, and what changes: --edition 1.2 "The models of January"')
+    if published and tuple(map(int, number.split("."))) <= tuple(map(int, published[0]["version"].split("."))):
+        raise SystemExit(f"The last edition is {published[0]['version']}: the new one needs a higher number")
+    if published and published[0]["digest"] == digest():
+        raise SystemExit(f"The data are the same as those of the edition {published[0]['version']}")
+    head = "".join(line for line in EDITIONS.read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("#"))
+    entry = {"version": number, "date": today, "digest": digest(), "changes": changes.strip()}
+    EDITIONS.write_text(head + yaml.safe_dump([entry, *published], sort_keys=False, allow_unicode=True, width=130), encoding="utf-8")
 
 
 def _metrics(catalog: dict, texts: dict) -> dict:
@@ -186,7 +214,7 @@ def report(catalog: dict, texts: dict) -> dict:
         "metrics": _metrics(catalog, texts),
         "faults": _faults(catalog),
         "rules": {gpu: [name for name, rule in catalog["rules"].items() if _applies(rule, gpu, catalog)] for gpu in catalog["gpus"]},
-        "version": {"digest": digest(), "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows)},
+        "version": version(catalog),
         "texts": texts,
     }
 
@@ -205,6 +233,11 @@ def files() -> dict[str, bytes]:
 def main(arguments: list[str]) -> None:
     if arguments == ["--digest"]:
         print(digest())
+        return
+    if arguments[:1] == ["--edition"]:
+        if len(arguments) != 3:
+            raise SystemExit('--edition <version> "<what changes>"')
+        new_edition(arguments[1], arguments[2], datetime.datetime.now(datetime.UTC).date().isoformat())
         return
     folder = Path(arguments[0]) if arguments else Path.home() / ".cache" / "queve" / "engines-site"
     if folder.resolve().is_relative_to(ENGINES):
