@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Models on the GPUs</title>
 <link rel="icon" href="data:,">
-<!-- The report of engines-models/ (engines-models/site/build.py). It takes its data and its texts from data.js, and nothing from other sites: it opens as a file. -->
+<!-- The report of engines-models/ (engines-models/site/build.py). It takes its data and its texts from data.js, and nothing from other sites: it opens as a file. In the site of queve, it asks that site for the list of editions. -->
 <style>
 /* The style of queve («Lente»), with a grayer background */
 :root {
@@ -53,6 +53,8 @@ h4 { font-size: .95rem; margin: 14px 0 6px; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
+
+.newer { max-width: 1280px; margin: 16px auto 0; padding: 0 24px; font-weight: 700; }
 
 /* Header and navigation */
 header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -371,10 +373,10 @@ function viewConclusions(arg) {
 /* ---------- The edition: what to cite ---------- */
 const EDITION = D.version.editions[0];
 const editionLine = () => EDITION ? T(D.version.draft ? "edition_draft" : "edition", { version: esc(EDITION.version), date: esc(EDITION.date) }) : T("edition_none");
-const release = e => `https://github.com/queve-ai/queve/releases/tag/engines-models-v${e.version}`;
-const cite = e => T("cite_text", { version: esc(e.version), date: esc(e.date), url: esc(release(e)) });
+const addressOf = e => `${D.version.site}${e.version}/`;
+const cite = e => T("cite_text", { version: esc(e.version), date: esc(e.date), url: esc(addressOf(e)) });
 const editions = () => D.version.editions.length ? `<p class="small"><b>${T("cite")}</b> ${cite(EDITION)}</p>` + scroll(`<table>${heads([T("version_of"), T("edition_date"), T("edition_changes")])}<tbody>${D.version.editions.map(e =>
-  `<tr><td><a href="${esc(release(e))}">${esc(e.version)}</a></td><td>${esc(e.date)}</td><td class="wrap">${esc(e.changes)}</td></tr>`).join("")}</tbody></table>`, T("version")) : "";
+  `<tr><td><a href="${esc(addressOf(e))}">${esc(e.version)}</a></td><td>${esc(e.date)}</td><td class="wrap">${esc(e.changes)}</td></tr>`).join("")}</tbody></table>`, T("version")) : "";
 
 /* ---------- View: summary ---------- */
 const factsOf = g => { const q = C.gpus[g], lacking = D.rules[g].filter(n => C.rules[n].type === "format").map(n => C.rules[n].format.toUpperCase());
@@ -480,7 +482,7 @@ function viewRecipe(g, model, name) {
   const asData = D.recipe_files[g][key] ? `<details><summary>${T("json_title")}</summary><p>${T("json_sub", { file: esc(`recipes/${g}/${key}.json`) })}</p><div class="command"><pre tabindex="0">${esc(JSON.stringify(D.recipe_files[g][key], null, 2))}</pre><button class="btn">${T("copy")}</button></div></details>` : "";
   // A draft has no address: what it says still changes.
   const address = D.recipe_files[g][key] && EDITION && !D.version.draft ? `<div class="card small" id="address"><p><b>${T("address_title")}.</b> ${T("address_sub")}</p>
-        <div class="command"><pre tabindex="0">${esc(`${D.version.site}${EDITION.version}/recipes/${g}/${key}.json`)}</pre><button class="btn">${T("copy")}</button></div></div>` : "";
+        <div class="command"><pre tabindex="0">${esc(`${addressOf(EDITION)}recipes/${g}/${key}.json`)}</pre><button class="btn">${T("copy")}</button></div></div>` : "";
   return `<div class="card gpu" style="--c:${color(g)}"><div class="small muted">${T("recipe_title")} · <a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a></div>
       <h2 style="margin:2px 0 8px"><a href="#models/${esc(model)}">${esc(modelName(model))}</a> · ${esc(name)}</h2>${marks(r)}
       <dl class="small facts">${row(T("engine"), esc(engineOf(r)))}${row(T("image"), or(r.image))}${row(T("digest"), or(r.digest))}
@@ -815,6 +817,13 @@ $("#theme").onclick = () => {
 if (store.get("engines-theme")) document.documentElement.dataset.theme = store.get("engines-theme");
 texts();
 go();
+
+/* A published edition is never changed, so it asks the site, and only the site, whether there is a newer one */
+if (location.protocol === "https:" && D.version.site.startsWith(location.origin + "/") && !D.version.draft)
+  fetch(`${D.version.site}editions.json`).then(answer => answer.json()).then(({ editions: [last] }) => {
+    if (last.version === EDITION.version) return;
+    $("header").insertAdjacentHTML("afterend", `<p class="newer" role="status">${T("edition_newer", { version: esc(last.version), date: esc(last.date), url: esc(D.version.site) })}</p>`);
+  }).catch(() => {});
 </script>
 </body>
 </html>

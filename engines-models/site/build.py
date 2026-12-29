@@ -36,7 +36,7 @@ ARM = {"gb10"}
 # Who makes this report: a program that reads several lists says of whom each recipe is.
 PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
 # Where each published edition is, in a folder of its own that never changes: a recipe has an address for ever.
-ADDRESS = "https://queve-ai.github.io/queve/models/"
+ADDRESS = "https://queve-ai.github.io/engines-models/"
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)

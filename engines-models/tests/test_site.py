@@ -51,9 +51,12 @@ def test_it_is_not_left_beside_its_sources():
 
 
 def test_it_asks_nothing_of_other_sites():
-    """The only addresses are links that a person follows: to the weights of a model and to its license."""
+    """The only addresses are links that a person follows: to the weights of a model and to its license. An edition that is read in the
+    site asks it, and nobody else, for the list of editions; as a file, it asks nothing (tests/browser/)."""
+    own = "fetch(`${D.version.site}editions.json`)"
+    assert PAGE.count(own) == 1
     assert re.findall(r"""<(?:script|img|iframe|source|video|audio)[^>]+src=["']([^"']+)""", PAGE) == ["data.js"]
-    assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE)
+    assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE.replace(own, ""))
     assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "https://github.com", "http://www.w3.org"}
 
 

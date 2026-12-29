@@ -19,6 +19,7 @@ ui:
   edition: 'Version {version}, published on {date}.'
   edition_draft: 'Draft: the data have changed since version {version}, of {date}.'
   edition_none: 'Draft: no version has been published yet.'
+  edition_newer: 'There is a newer edition, {version}, of {date}. <a href="{url}">See it</a>'
   edition_more: Versions and how to cite it
   edition_date: Published on
   edition_changes: What changes
