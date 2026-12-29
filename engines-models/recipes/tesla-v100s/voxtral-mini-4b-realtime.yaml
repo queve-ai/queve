@@ -1,3 +1,16 @@
+1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1-audio
+  digest: sha256:d128b3ddcd7698db4b2adff99f47ec9fce37635182a22f4bd352655fdf28df30
+  model: mistralai/Voxtral-Mini-4B-Realtime-2602
+  revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
+  format: fp16
+  gpus: 2
+  options: '--enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --compilation-config
+    ''{"cudagraph_mode": "PIECEWISE"}'' --max-model-len 16384 --gpu-memory-utilization 0.85 --dtype half'
+  note: On one GPU. On the other one, Hy-MT3 1.8B for the translation, in the same image, with --enable-prefix-caching --max-model-len
+    8192 --gpu-memory-utilization 0.5 --dtype half
 1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions:
   engine: 1cat-vllm
   version: 1.6.1

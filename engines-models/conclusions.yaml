@@ -660,13 +660,15 @@ services:
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions, measure: translated_captions/wer_es}
       date: '2026-12-28'
     tesla-v100s:
-      first: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions
+      first: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions
       why: >-
-        It is within the time for one person, and it needs two GPUs.
+        The only one near the limit of time: for one person, it is over it by hundredths of a second, and it needs two GPUs.
       evidence:
+      - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions, measure: translated_captions/translated_line_p95}
+      - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions, measure: translated_captions/bleu}
       - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions, measure: translated_captions/sessions_slo}
       - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-voice-translated-captions, measure: translated_captions/bleu}
-      date: '2026-12-28'
+      date: '2026-12-29'
   voice_translation:
     h100-nvl:
       others:
