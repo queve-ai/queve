@@ -661,7 +661,7 @@ services:
     tesla-v100s:
       first: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions
       why: >-
-        The only one near the limit of time: for one person, it is over it by hundredths of a second, and it needs two GPUs.
+        The only one tried here. It is within the time for one person, and it needs two GPUs.
       evidence:
       - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions, measure: translated_captions/translated_line_p95}
       - {recipe: voxtral-mini-4b-realtime/1cat-vllm-1.6.1-fp16-2gpu-public-image-translated-captions, measure: translated_captions/bleu}
