@@ -6,6 +6,7 @@ import importlib
 import random
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,12 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import kokoro_spanish as spanish
 
 VOCABULARY = set(';:,.!?¡¿—…"«» abcdefghijklmnopqrstuvwxyzáéíóúñˈˌːθɾ')
+
+
+def run(coroutine):
+    """In a thread of its own: the browser tests leave an event loop running in this one."""
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(asyncio.run, coroutine).result()
 
 
 def speak(texts: list[str]) -> list[str]:
@@ -197,10 +204,10 @@ async def said_by(kokoro, text: str, lang: str, heard: list) -> None:
 
 def test_each_batch_with_its_voice_and_its_speed(engine_apart):
     kokoro, heard = Kokoro(), []
-    asyncio.run(said_by(kokoro, "uno|dos", "es", heard))
+    run(said_by(kokoro, "uno|dos", "es", heard))
     assert kokoro.asked == [("uno", "style of a_voice", 1.5), ("dos", "style of a_voice", 1.5)] and heard == ["[uno]", "[dos]"]
     kokoro, heard = Kokoro(), []
-    asyncio.run(said_by(kokoro, "IA, 2.5|two", "en-us", heard))                 # the other languages, as kokoro-onnx says them
+    run(said_by(kokoro, "IA, 2.5|two", "en-us", heard))                 # the other languages, as kokoro-onnx says them
     assert [a[0] for a in kokoro.asked] == ["en-us: IA, 2.5", "two"] and heard == ["[en-us: IA, 2.5]", "[two]"]
 
 
@@ -210,10 +217,10 @@ def test_a_batch_that_fails_is_an_error_and_not_a_wait_without_end(engine_apart,
         await spanish.begun(spanish.create_stream(Kokoro(good=0), "uno|dos", "a_voice", lang=lang, speed=1.0))
 
     with pytest.raises(RuntimeError, match="no memory"):
-        asyncio.run(asyncio.wait_for(begin(), 5))                              # before the answer begins: a 500
+        run(asyncio.wait_for(begin(), 5))                              # before the answer begins: a 500
     heard: list = []
     with pytest.raises(RuntimeError, match="no memory"):
-        asyncio.run(said_by(Kokoro(good=1), "uno|dos|tres", lang, heard))
+        run(said_by(Kokoro(good=1), "uno|dos|tres", lang, heard))
     assert len(heard) == 1                                                      # with audio already sent: cut
 
 
@@ -225,12 +232,12 @@ def test_nothing_more_is_said_for_a_client_that_leaves(engine_apart):
         await asyncio.sleep(0.05)
 
     kokoro = Kokoro()
-    asyncio.run(leave(kokoro))
+    run(leave(kokoro))
     assert [a[0] for a in kokoro.asked] == ["uno"]
 
 
 def test_a_text_without_anything_to_say(engine_apart, monkeypatch):
     monkeypatch.setattr(spanish, "spoken", lambda text: [])
     heard: list = []
-    asyncio.run(said_by(Kokoro(), "", "es", heard))
+    run(said_by(Kokoro(), "", "es", heard))
     assert heard == []
