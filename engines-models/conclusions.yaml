@@ -506,7 +506,7 @@ services:
     tesla-v100s:
       first: voxcpm2/audio.cpp-0.9.9-gguf-q8_0
       others:
-      - {recipe: voxcpm2/pytorch-fp16, when: 'dialogues, which have not been tried in audio.cpp. Slower than real time'}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0-dialogues, when: 'dialogues: one turn at a time, with a cloned voice for each person'}
       why: >-
         Clear voices in little memory, more than four times faster than real time, with an image that anyone can
         download. In PyTorch the same model is slower than real time and gets more words wrong.
@@ -518,7 +518,9 @@ services:
       - {recipe: voxcpm2/pytorch-fp16, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16, measure: tts/wer_round_trip_dialogue}
-      not_measured: 'In audio.cpp, dialogues, what people think of the voice, and hours of stability'
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0-dialogues, measure: tts/wer_round_trip_dialogue}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0-dialogues, measure: tts/rtf}
+      not_measured: 'In audio.cpp, what people think of the voice, and hours of stability'
       date: '2026-12-29'
   captions:
     h100-nvl:
