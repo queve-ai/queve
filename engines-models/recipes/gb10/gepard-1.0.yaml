@@ -1,0 +1,9 @@
+vllm-omni-0.34.0-bf16-voice-tts:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni:v0.34.0
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: nineninesix/gepard-1.0
+  format: bf16
+  gpus: 1
+  options: --omni --trust-remote-code --stage-init-timeout 900 --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/gepard.yaml

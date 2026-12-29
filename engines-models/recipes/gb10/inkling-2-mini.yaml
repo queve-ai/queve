@@ -1,0 +1,27 @@
+sglang-inkling-2-mini-nano:
+  engine: sglang
+  version: inkling-2-mini
+  image: lmsysorg/sglang:inkling-2-mini
+  digest: sha256:efac853b46811ccb760545b7b29e7119bdf907537ccf6e863fac3011fe8b98de
+  model: thinkingmachines/Inkling-2-Mini
+  revision: 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c
+  gpus: 1
+  options: --context-length 131072 --mem-fraction-static 0.80 --reasoning-parser inkling --tool-call-parser inkling2
+  environment:
+    MAX_JOBS: '4'
+  note: What queve-nano offers. It has no measures of its own
+sglang-nvfp4:
+  engine: sglang
+  model: thinkingmachines/Inkling-2-Mini
+  revision: fcd43a4241eb
+  format: nvfp4
+  quantization: NVFP4 of modelopt, official; without the DSpark draft
+  gpus: 1
+  note: a preliminary image
+sglang-nvfp4-unstated:
+  engine: sglang
+  model: thinkingmachines/Inkling-2-Mini
+  revision: fcd43a4241eb
+  format: nvfp4
+  quantization: NVFP4 of modelopt, official; without the DSpark draft
+  gpus: 1

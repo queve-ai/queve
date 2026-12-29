@@ -1,0 +1,28 @@
+name: Gemma 4 26B-A4B-it
+kind: llm
+parameters_b: 25.8
+active_b: 4
+license: apache-2.0
+note: Mixture of experts; text, image and video, without audio
+weights:
+- repository: google/gemma-4-26B-A4B-it
+  revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  official: true
+  size_gb: 51.64
+- repository: RedHatAI/gemma-4-26B-A4B-it-NVFP4
+  revision: 3915921bd348e2f4007df67d52eda3fc942f4bc9
+  format: nvfp4
+  size_gb: 16.46
+- repository: nvidia/Gemma-4-26B-A4B-NVFP4
+  revision: a19cfe00be84568a6867111c9a68c9c44fdcffe6
+  format: nvfp4
+  size_gb: 18.83
+- repository: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+  revision: 24225d6fc3613bb4367d1b48953d2c35722c9135
+  format: fp8
+  variant: dynamic
+  size_gb: 28.67
+- repository: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  format: gguf
+  variant: UD-IQ4_XS / UD-Q4_K_M / Q8_0 (+ MTP)

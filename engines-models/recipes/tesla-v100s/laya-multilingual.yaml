@@ -1,0 +1,7 @@
+laya-bf16:
+  engine: laya
+  model: convaiinnovations/laya-multilingual
+  revision: d271d5625fc09acfb6e28398584275fdbec9134f
+  format: bf16
+  gpus: 1
+  note: the package of its authors

@@ -1,0 +1,12 @@
+pyannote-4.2.0-bf16:
+  engine: pyannote
+  version: 4.2.0
+  model: pyannote/speaker-diarization-community-1
+  revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
+  format: bf16
+  gpus: 1
+pyannote-fp32-voice-diarization:
+  engine: pyannote
+  model: pyannote/speaker-diarization-community-1
+  format: fp32
+  gpus: 1

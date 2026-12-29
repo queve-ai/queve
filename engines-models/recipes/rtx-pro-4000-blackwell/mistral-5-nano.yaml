@@ -1,0 +1,14 @@
+llama.cpp-b13642-gguf-ud-iq2_xxs-mtp:
+  engine: llama.cpp
+  version: b13642
+  format: gguf
+  quantization: UD-IQ2_XXS
+  gpus: 1
+  note: MTP
+llama.cpp-b13642-gguf-ud-q2_k_xl-mtp:
+  engine: llama.cpp
+  version: b13642
+  format: gguf
+  quantization: UD-Q2_K_XL
+  gpus: 1
+  note: MTP

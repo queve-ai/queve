@@ -1,0 +1,10 @@
+transformers:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0
+  revision: e317dfd3fbb332e2478a9d8f6672a5a73731ce6b
+  gpus: 1
+transformers-fp16-voice-stt:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0
+  format: fp16
+  gpus: 1

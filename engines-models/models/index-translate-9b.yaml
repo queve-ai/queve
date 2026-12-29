@@ -1,0 +1,6 @@
+name: Index-Translate 9B
+kind: translation
+parameters_b: 9.7
+license: apache-2.0
+weights:
+- repository: IndexTeam/Index-Translate-9B

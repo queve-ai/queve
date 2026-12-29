@@ -1,0 +1,9 @@
+llama.cpp-gguf-q8_0:
+  engine: llama.cpp
+  model: ibm-granite/granite-switch-4.1-8b-GGUF
+  revision: 130829b9f34ea491d33c58e436479c27175a2c82
+  file: granite-switch-4.1-8b-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -np 16 -b 4096 -ub 4096

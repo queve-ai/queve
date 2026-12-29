@@ -1,0 +1,7 @@
+name: Moonshine Streaming Small (Spanish)
+short: Moonshine Small es
+kind: stt
+parameters_b: 0.113
+license: mit
+weights:
+- repository: moonshine-ai/moonshine-streaming-small-es

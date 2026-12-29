@@ -1,0 +1,7 @@
+sd.cpp-gguf:
+  engine: sd.cpp
+  model: Solictous/HiDream-O1-Image-GGUF
+  revision: 290675e174cfc383d0f8527463d57cec9323c893
+  format: gguf
+  quantization: as on the RTX PRO 4000
+  gpus: 1

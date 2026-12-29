@@ -1,0 +1,10 @@
+name: Qwen3-VL-30B-A3B-Instruct
+short: Qwen3-VL 30B
+kind: llm
+parameters_b: 30
+active_b: 3
+license: apache-2.0
+note: Mixture of experts, with vision. Nothing measured nor tried in this study
+weights:
+- repository: Qwen/Qwen3-VL-30B-A3B-Instruct
+  official: true

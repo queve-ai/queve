@@ -1,0 +1,68 @@
+1cat-vllm-1.6.1:
+  engine: 1cat-vllm
+  version: 1.6.1
+  gpus: 1
+llama.cpp-gguf:
+  engine: llama.cpp
+  version: v1.1.1
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999 --parallel
+    8 --ctx-size 65536
+  note: Compiled for Volta, not published
+llama.cpp-v1.1.0-gguf-service:
+  engine: llama.cpp
+  version: v1.1.0
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999
+    --parallel 8 --ctx-size 65536
+  note: What queve deploys. It has no measures of its own. Its image is compiled for Volta, and it is not published yet
+llama.cpp-b13099-gguf-parallel8:
+  engine: llama.cpp
+  version: b13099
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999 --parallel
+    8 --ctx-size 65536
+  note: Compiled for Volta, not published
+llama.cpp-v1.1.1-gguf-bf16-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -fa on -np 8 -c 65536 -b 2048 -ub 512
+  note: 'The official image. It has no kernels for Volta and compiles them when it starts, so it needs its cache of CUDA in a volume, with CUDA_CACHE_PATH in it and CUDA_CACHE_MAXSIZE=4294967296: 3 s to start with it, 50 s without it'
+llama.cpp-b13099-gguf-bf16-volta:
+  engine: llama.cpp
+  version: b13099
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -fa on -np 8 -c 65536 -b 2048 -ub 512
+  note: 'Compiled for Volta, not published. Measured with the same load as the official image'

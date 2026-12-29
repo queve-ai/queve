@@ -1,0 +1,5 @@
+wan2.2-bf16-offload:
+  engine: wan2.2
+  format: bf16
+  gpus: 1
+  note: the code of its authors, on PyTorch, with offload_model

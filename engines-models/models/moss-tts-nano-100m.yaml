@@ -1,0 +1,6 @@
+name: MOSS-TTS-Nano 100M
+kind: tts
+parameters_b: 0.1
+license: apache-2.0
+weights:
+- repository: OpenMOSS-Team/MOSS-TTS-Nano-100M

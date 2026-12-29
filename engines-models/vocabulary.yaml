@@ -1,0 +1,303 @@
+# The words of the measures, the states and the cards: catalog.py refuses any other. N is a number.
+methods:
+  study-2026-12:
+    name: The study of models and engines of December 2026
+    how: 'The bench of the study: loads of users with texts of a known length, within an SLO (each user at 20 tok/s
+      or more, and the first token in time), and quality, agents and media benches. The condition of each measure
+      says its load.'
+  nano-2026-12:
+    name: The tests of queve-nano of December 2026
+    how: 'One test of each model, to choose and to notice that something is wrong: one person, then 16 requests at
+      once, a long text, and a person who asks while 40 flexible requests wait. The one person asked to count from 1 to
+      60 in words, which is very easy to foresee: with a draft model it goes 1.4 to 1.7 times as fast as with normal text,
+      so tok_s_1 of this method is not that of a real use.'
+  voice-2026-12:
+    name: The tests of voice, meetings and translation of December 2026
+    how: 'Each model on its own server, and a client that plays audio at its real speed or sends requests, with more and more
+      at once (1, 2, 4... up to 256). A session is one person who speaks without pause (or one who listens, in tts; or one meeting,
+      in live_minutes), and what it holds is the most at once that meet the SLO: captions, 95 % of the words stable within
+      1.5 s and the end of each sentence within 2 s, without falling behind; translated_captions, the translated line within 3 s of the end of the
+      phrase (p95); translation, 0.5 s added (p95); tts, the first audio within 0.5 s (p95) and 1 s of gaps per minute at most;
+      voice_translation, the voice starts within 4 s (p95); live_minutes, up to date within 90 s (p95); and no failed request in any of them.
+      Recordings and minutes of a whole meeting have no SLO, only their speed. The sentences are of FLEURS, read, not
+      spoken. The meetings in Spanish are made of read sentences, and those in English are real. The quality with one session comes from few minutes
+      of audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
+states:
+  works: It runs, within the SLO
+  slow: It runs, but it does not reach the SLO with real use, or only for one or two users
+  does_not_fit: Its memory is not enough
+  does_not_start: It fails when it starts, or its smoke test
+  untested: Nobody has run it
+choices:
+  discarded: 'Tried or looked at, and left out: the note says why'
+kinds:
+- classifier
+- diarization
+- embeddings
+- extraction
+- image
+- llm
+- music
+- ocr
+- reranker
+- speech_to_speech
+- stt
+- translation
+- tts
+- video
+formats:
+  nvfp4: 4 bits, NVIDIA (Blackwell)
+  mxfp4: 4 bits, of the OCP
+  fp8: 8 bits, floating point
+  int8: 8 bits, integer
+  awq: 4 bits, AWQ
+  gptq: 4 bits, GPTQ
+  w4a16: 4 bits in the weights, 16 in the activations
+  int4: 4 bits, integer
+  w4a8: 4 bits in the weights, 8 in the activations
+  gguf: Those of llama.cpp and its relatives; the quantization says which
+  bf16: 16 bits, bfloat
+  fp16: 16 bits, floating point
+  fp32: 32 bits, floating point
+  ct2: CTranslate2
+  onnx: ONNX
+services:
+- agents
+- captions
+- chat
+- classification
+- diarization
+- documents
+- extraction
+- image
+- languages
+- live_minutes
+- minutes
+- music
+- ocr
+- quality
+- rag
+- search
+- stt
+- text
+- tools
+- translated_captions
+- translation
+- tts
+- video
+- vision
+- voice_translation
+units:
+- '%'
+- '% F1 micro'
+- '% of its throughput alone'
+- BLEU
+- COMET
+- GB
+- RTF
+- RTF p50
+- RTF p90
+- UTMOS
+- characters/s
+- decisions/s
+- documents/min
+- images/h
+- materials/h
+- min
+- pages/min
+- people
+- points (0-100)
+- points (1-5)
+- questions/min
+- requests
+- right answers of ~38
+- s
+- s of music/h
+- s of video/h
+- sessions
+- searches/min
+- sentences/min
+- solved/N
+- tasks/h
+- tok/s
+- tok/s per user
+- tokens
+- users
+- x real time
+metrics:
+  accuracy: Right answers; of what, its condition says
+  agent_questions_per_min: Questions per minute answered by an agent that searches the documents
+  batch_s: Seconds for all of what its condition says
+  bleu: BLEU of the translated text, 0 to 100
+  bleu_voice: BLEU of a translated voice, transcribed again
+  caption_stable_p95: Time from a word to its caption when it no longer changes, p95
+  cer_es: Character error rate in Spanish
+  characters_per_s: Characters of text spoken per second
+  characters_per_s_capacity: Characters of text spoken per second, at the most that it takes
+  code: 'Quality bench: code'
+  comet: COMET of a translation, about 0 to 1
+  cpwer_en: Word error rate in English, with who said it
+  cpwer_es: Word error rate in Spanish, with who said it
+  decisions_per_s: Classifications per second
+  der: Diarization error rate
+  document_right_Nk: Questions about a document of N thousand tokens answered right
+  documents_per_min: Documents extracted per minute
+  f1_words: F1 of the words read in a page
+  full_slots_failed_requests: Requests that failed in a test of minutes with every slot of the engine full
+  host_memory_gb: 'Memory of the whole machine at its peak, where the GPU shares it: the system and what else runs is in it'
+  images_per_hour: Images made per hour
+  images_per_hour_shared: Images made per hour with other services on the GPU
+  judge_coverage: 'Minutes: how much of the meeting they tell, by a judge model'
+  judge_faithfulness: 'Minutes: how true to the meeting they are, by a judge model'
+  knowledge: 'Quality bench: knowledge'
+  knowledge_es: 'Quality bench: knowledge, asked in Spanish'
+  kv_cache_tokens: Tokens that fit in the KV cache
+  leaks_en: Answers in English with words of another language
+  leaks_en_reasoning: The same, with reasoning
+  leaks_es: Answers in Spanish with words of another language
+  leaks_es_reasoning: The same, with reasoning
+  materials_per_hour: Study materials (quizzes, flashcards) made per hour, in batch
+  median_task_N_sessions: Median time of an agent task, with N sessions at once
+  median_task_mixed: Median time of an agent task with other uses at the same time
+  memory_gb: Memory of the GPU that the whole service takes, with its cache
+  minutes_update_p95: Time to bring the minutes of a meeting up to date, p95
+  mtp_acceptance: Tokens of the MTP draft that are accepted
+  music_s_per_hour: Seconds of music made per hour
+  naturalness: How natural a voice sounds, by the UTMOS model, 1 to 5
+  ned: 'Normalized edit distance of a page read: less is better'
+  notebook_p90: Time of the whole answer of a notebook, p90
+  pages_per_min: Pages read per minute through an adapter that sends to the engine the pages of a document one by one
+  pages_per_min_straight: Pages read per minute, many at once and straight to the engine
+  pages_per_min_shared: Pages read per minute with other services on the GPU
+  people_paused: People connected, who read and write between turns, within the SLO
+  pieces_without_voice: Pieces of music asked without lyrics in which no voice is found; who looks for it, its condition says
+  prefill_tok_s: Tokens of the input read per second
+  priority_wait: Time that an interactive request takes when the engine is full of flexible ones
+  questions_per_min: Questions per minute of a chat that has the whole documents in its prompt, without reasoning
+  questions_per_min_reasoning: The same, with reasoning
+  reasoning: 'Quality bench: reasoning'
+  reference_recall: Items of the minutes written by a person that are in these
+  rtf: 'Real-time factor: seconds of work per second of audio; less than 1 is faster than real time'
+  rtf_shared: Real-time factor with other services on the GPU
+  s_per_audio_minute: Seconds to make a minute of audio
+  s_per_image: Seconds per image
+  s_per_page: Seconds per page
+  s_per_piece: Seconds per piece of music; how long, its condition says
+  s_per_video_480p: Seconds per video at 480p; how long, its condition says
+  s_per_video_720p_81: Seconds per video of 81 frames at 1280x704
+  s_per_video_720p_121: Seconds per video of 121 frames at 1280x704
+  says_missing: Answers that say that the passage they need is not there, with reasoning
+  says_missing_no_reasoning: The same, without reasoning
+  searches_per_min: Searches of passages per minute; what each one does, its condition says
+  searches_per_min_shared: Searches per minute with other services on the GPU
+  sentence_p90: Time to say a whole sentence, p90
+  sentences_per_min: Sentences said per minute
+  sessions_slo: Sessions at once within the SLO of its service; 0, not even one
+  shared_throughput: What each service keeps of its throughput with others on the GPU
+  solved_6_seeds: Agent tasks solved in six passes with different seeds
+  solved_8_tasks: Agent tasks solved of a set of eight small ones
+  solved_N_sessions: Agent tasks solved with N sessions at once
+  solved_N_sessions_no_limit: The same, without a time limit per task
+  solved_N_sessions_no_reasoning: The same, with the reasoning off
+  solved_mixed: Agent tasks solved with chat at the same time
+  solved_no_limit: Agent tasks solved without a time limit per task
+  solved_round: Agent tasks solved in rounds of 20 with chat and RAG at the same time
+  solved_window_Nk: Agent tasks solved with a window of N thousand tokens
+  stability_failed_requests: Requests that failed in a test of hours
+  tasks_per_hour: Agent tasks solved per hour
+  tasks_per_hour_no_limit: The same, without a time limit per task
+  tasks_per_hour_whole_batch: The same, counting until the last task of the batch ends
+  text_read: Tokens of the longest text that a test read
+  text_similarity: How alike the text of an image is to the one asked for
+  tok_s_1: Tokens per second with one user
+  tok_s_4: Tokens per second per user, with four
+  tok_s_shared: Tokens per second with other services on the GPU
+  tok_s_total: Tokens per second of the whole engine
+  tok_s_user: Tokens per second per user, with several
+  tools: 'Quality bench: tools'
+  translated_line_p95: Time from the end of a phrase to its translated line, p95
+  translation_added_p95: Time that the translation adds to a finished sentence, p95
+  ttfa: Time to the first audio
+  ttfa_p95: Time to the first audio, p95
+  ttft_Nk_1: Time to the first token of a new document of N thousand tokens, one user
+  ttft_p90_with_agents: Time to the first token of the chat, p90, with agents running
+  unsupported: Answers that state something without support that misleads, with reasoning
+  unsupported_no_reasoning: The same, without reasoning
+  users_follow_up_Nk: Users at once who go on asking about a document of N thousand tokens, within the SLO
+  users_new_document_Nk: Users at once who paste a new document of N thousand tokens and get the first token in time
+  users_screening: Users at once within the SLO, in the screening profile (2,000 tokens in, 500 out)
+  users_slo: Users at once, without pauses, at 20 tok/s or more each and with the first token in time
+  users_vision: Users at once within the SLO, who send images
+  video_s_per_hour: Seconds of video made per hour at 1280x704
+  video_s_per_hour_480p: Seconds of video made per hour at 832x480
+  voice_start_p95: Time from when a person starts a phrase to when its translated voice starts, p95
+  wer_en: Word error rate in English
+  wer_es: Word error rate in Spanish
+  wer_lyrics: Word error rate of the lyrics sung in the songs, transcribed again
+  wer_lyrics_8_songs: The same, in only 8 of the songs
+  wer_lyrics_median: The same, of the song in the middle, so that one song that the transcriber spoils does not decide
+  weights_gb: Memory that only the weights take, without the cache nor the rest of the service
+  wer_round_trip: Word error rate of the speech made from sentences, transcribed again
+  wer_round_trip_dialogue: Word error rate of the speech made from dialogues, transcribed again
+  whole_documents: Documents with every field right
+  x_real_time: Seconds of audio per second of work
+# Where the conditions change from one figure to another, and it is not worth another metric: the report says it over the chart.
+conditions_vary:
+  memory_gb: Some are a peak. Others are what the engine reserves, which is as much as it is given
+  pages_per_min: How many documents at once and how many CPUs change
+  questions_per_min: How many users at once changes
+  questions_per_min_reasoning: How many users at once changes
+  pieces_without_voice: By ear or with a program that separates the voice, and the settings of the request change
+  s_per_video_480p: The length of the video changes, or it is not said
+  solved_N_sessions: The version of OpenCode and the time limit per task are not the same in all of them
+  wer_lyrics: The transcriber changes, and some have a voice filter that skips singing
+  wer_lyrics_median: The transcriber changes, and the same song changes much from one run to another
+  tasks_per_hour: How many sessions at once and the time limit per task change
+# The metrics in which less is better. In the others, more is.
+less_is_better:
+- batch_s
+- caption_stable_p95
+- cer_es
+- cpwer_en
+- cpwer_es
+- der
+- full_slots_failed_requests
+- host_memory_gb
+- leaks_en
+- leaks_en_reasoning
+- leaks_es
+- leaks_es_reasoning
+- median_task_N_sessions
+- median_task_mixed
+- memory_gb
+- minutes_update_p95
+- ned
+- notebook_p90
+- priority_wait
+- rtf
+- rtf_shared
+- s_per_audio_minute
+- s_per_image
+- s_per_page
+- s_per_piece
+- s_per_video_480p
+- s_per_video_720p_121
+- s_per_video_720p_81
+- sentence_p90
+- stability_failed_requests
+- translated_line_p95
+- translation_added_p95
+- ttfa
+- ttfa_p95
+- ttft_Nk_1
+- ttft_p90_with_agents
+- unsupported
+- unsupported_no_reasoning
+- voice_start_p95
+- wer_en
+- wer_es
+- wer_lyrics
+- wer_lyrics_8_songs
+- wer_lyrics_median
+- wer_round_trip
+- wer_round_trip_dialogue

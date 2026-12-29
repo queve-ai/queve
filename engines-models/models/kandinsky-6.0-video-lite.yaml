@@ -1,0 +1,25 @@
+name: Kandinsky 6.0 Video Lite
+short: Kandinsky 6.0 Lite
+kind: video
+parameters_b: 3
+active_b: 3
+license: mit
+note: The DiT; also Qwen2.5-VL-7B, CLIP, VAEs and a vocoder, some with licenses of others. Video of 5 s with audio
+weights:
+- repository: kandinskylab/Kandinsky-6.0-Lite-5s-Diffusers
+  revision: 8ec017692475fd8e7908d8e75442bba0737649af
+  official: true
+  size_gb: 27.78
+- repository: kabachuha/Kandinsky-6.0-Lite-distill-5s-int8-convrot
+  revision: d7775ea4be90bb478f77db56ca09908e62f1ef96
+  format: int8
+  variant: ConvRot
+  size_gb: 3.25
+- repository: Teriks/Kandinsky-6.0-Lite-distill-5s-quants
+  revision: bda36bee4d83ec157db495cb57d5691e2e9a6ea8
+  variant: several
+  size_gb: 28.5
+- repository: Teriks/Kandinsky-6.0-Lite-5s-quants
+  revision: 1a4f3ad8ef651e00a59e2798604564cc3b3bb292
+  variant: several
+  size_gb: 28.49

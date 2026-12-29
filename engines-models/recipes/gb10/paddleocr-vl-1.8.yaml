@@ -1,0 +1,22 @@
+llama.cpp-v1.1.1-gguf:
+  engine: llama.cpp
+  version: v1.1.1
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999 --parallel
+    8 --ctx-size 65536
+  note: Compiled for this GPU, not published
+llama.cpp-v1.1.1-gguf-service:
+  engine: llama.cpp
+  version: v1.1.1
+  format: gguf
+  gpus: 1
+  options: --temp 0 --n-gpu-layers 999 --parallel 8
+  partial: true
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. It also
+    needs its --mmproj'

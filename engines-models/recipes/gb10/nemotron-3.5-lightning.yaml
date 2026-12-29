@@ -1,0 +1,45 @@
+vllm-0.34.0-nvfp4-dspark3-nano:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  digest: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  revision: bee7596271d1495f6992ae224aefde4410e816b8
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --moe-backend marlin --kv-cache-dtype fp8 --enable-prefix-caching
+    --mamba-backend flashinfer --mamba-cache-mode align --reasoning-parser nemotron_v3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --speculative-config '{"method":"dspark","model":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark","num_speculative_tokens":3}'
+  note: What queve-nano offers. It has no measures of its own
+vllm-0.35.0-nvfp4-voice-translation:
+  engine: vllm
+  version: 0.35.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  format: nvfp4
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192 --max-num-seqs 512 --gpu-memory-utilization 0.8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+vllm-0.34.0-nvfp4-dspark3:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --moe-backend marlin --kv-cache-dtype fp8 --enable-prefix-caching
+    --mamba-backend flashinfer --mamba-cache-mode align --reasoning-parser nemotron_v3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --speculative-config '{"method":"dspark","model":"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark","num_speculative_tokens":3}'
+  note: The draft is nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark, revision 6d127b50ecd98562cea85d0087680b7d86091fb0
+vllm-0.34.0-nvfp4:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --moe-backend marlin --kv-cache-dtype fp8 --enable-prefix-caching
+    --mamba-backend flashinfer --mamba-cache-mode align --reasoning-parser nemotron_v3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder

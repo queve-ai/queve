@@ -1,0 +1,11 @@
+1cat-vllm-1.6.1-fp16-2gpu-voice-stt:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: mistralai/Voxtral-Small-24B-2507
+  format: fp16
+  gpus: 2
+  options: --enable-prefix-caching --tokenizer-mode mistral --config-format mistral --load-format mistral --max-model-len
+    32768 -tp 2 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

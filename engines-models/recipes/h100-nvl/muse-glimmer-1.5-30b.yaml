@@ -1,0 +1,35 @@
+vllm-muse-glimmer-15-fp8:
+  engine: vllm
+  version: muse-glimmer-15
+  image: vllm/vllm-openai:muse-glimmer-15
+  model: meta-models/Muse-Glimmer-1.5-30B
+  format: fp8
+  quantization: quantized when loading
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.9 --reasoning-parser muse_glimmer --enable-auto-tool-choice
+    --tool-call-parser muse_glimmer --enable-prefix-caching --quantization fp8_per_channel
+vllm-muse-glimmer-15-fp8-dflash5:
+  engine: vllm
+  version: muse-glimmer-15
+  image: vllm/vllm-openai:muse-glimmer-15
+  model: meta-models/Muse-Glimmer-1.5-30B
+  format: fp8
+  quantization: quantized when loading
+  gpus: 1
+  options: '--max-model-len 131072 --gpu-memory-utilization 0.9 --reasoning-parser muse_glimmer --enable-auto-tool-choice
+    --tool-call-parser muse_glimmer --enable-prefix-caching --speculative-config ''{"method": "dflash", "model": "meta-models/Muse-Glimmer-1.5-30B-assistant",
+    "num_speculative_tokens": 5}'' --quantization fp8_per_channel --max-num-seqs 64'
+  note: DFlash of 5 tokens
+vllm-muse-glimmer-15-fp8-nano:
+  engine: vllm
+  version: muse-glimmer-15
+  image: vllm/vllm-openai:muse-glimmer-15
+  digest: sha256:7c2f42c2f79cecbca77046bd57f0c61c43295b1d7d48cf63148d7b190f49940f
+  model: meta-models/Muse-Glimmer-1.5-30B
+  revision: 4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa
+  format: fp8
+  quantization: quantized when loading
+  gpus: 1
+  options: --max-model-len 131072 --reasoning-parser muse_glimmer --enable-auto-tool-choice --tool-call-parser muse_glimmer
+    --quantization fp8_per_channel --max-num-seqs 64
+  note: 'Images: yes'

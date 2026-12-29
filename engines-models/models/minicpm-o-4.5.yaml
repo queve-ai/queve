@@ -1,0 +1,6 @@
+name: MiniCPM-o 4.5
+kind: speech_to_speech
+parameters_b: 9.4
+license: apache-2.0
+weights:
+- repository: openbmb/MiniCPM-o-4_5

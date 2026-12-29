@@ -1,0 +1,11 @@
+llama.cpp-v1.1.1-gguf-q8_0:
+  engine: llama.cpp
+  version: v1.1.1
+  model: ggml-org/vllm-d3-flash-GGUF
+  revision: 1307737011b75c2d1f389243484296d9d6c54a4f
+  file: vllm-d3-flash-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -np 16 -b 4096 -ub 4096 -c 65536
+  note: 16 slots, -c 65536

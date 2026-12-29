@@ -1,0 +1,12 @@
+vllm-0.35.0-bf16-voice-translation:
+  engine: vllm
+  version: 0.35.0
+  model: google/translategemma-4b-it
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192 --gpu-memory-utilization 0.9 --max-num-seqs 64
+  environment:
+    PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

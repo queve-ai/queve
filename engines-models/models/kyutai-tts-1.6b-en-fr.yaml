@@ -1,0 +1,7 @@
+name: Kyutai TTS 1.6B en_fr (Delayed Streams Modeling)
+short: Kyutai TTS 1.6B
+kind: tts
+parameters_b: 1.8
+license: cc-by-4.0
+weights:
+- repository: kyutai/tts-1.6b-en_fr

@@ -1,0 +1,16 @@
+name: pyannote speaker-diarization-community-1
+short: pyannote community-1
+kind: diarization
+license: cc-by-4.0
+note: Segmentation (5.9 MB), WeSpeaker ResNet34-LM embeddings (26.6 MB) and PLDA/VBx
+weights:
+- repository: pyannote/speaker-diarization-community-1
+  revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
+  official: true
+  size_gb: 0.03
+- repository: pyannote-community/speaker-diarization-community-1
+  revision: 8a527374977391da736e0daaef26855d949d9685
+  variant: a copy without the restriction of access
+  size_gb: 0.03
+- repository: openresearchtools/speaker-diarization-community-1-GGUF
+  format: gguf

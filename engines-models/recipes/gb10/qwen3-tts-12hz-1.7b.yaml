@@ -1,0 +1,33 @@
+vllm-omni-0.34.0:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  gpus: 1
+  options: '--omni --trust-remote-code --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/qwen3_tts.yaml
+    --stage-overrides ''{"0": {"enforce_eager": true, "gpu_memory_utilization": 0.06}, "1": {"enforce_eager": true, "gpu_memory_utilization":
+    0.06}}'''
+vllm-omni-0.34.0-unstated:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  revision: 0c0e3051f131929182e2c023b9537f8b1c68adfe
+  quantization: dialogue by turns
+  gpus: 1
+  options: '--omni --trust-remote-code --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/qwen3_tts.yaml
+    --stage-overrides ''{"0": {"enforce_eager": true, "gpu_memory_utilization": 0.06}, "1": {"enforce_eager": true, "gpu_memory_utilization":
+    0.06}}'''
+vllm-omni-0.34.0-voicedesign:
+  engine: vllm-omni
+  version: 0.34.0
+  image: vllm/vllm-omni
+  digest: sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+  revision: 5ecdb67327fd37bb2e042aab12ff7391903235d3
+  quantization: VoiceDesign
+  gpus: 1
+  options: '--omni --trust-remote-code --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/qwen3_tts.yaml
+    --stage-overrides ''{"0": {"enforce_eager": true, "gpu_memory_utilization": 0.06}, "1": {"enforce_eager": true, "gpu_memory_utilization":
+    0.06}}'''

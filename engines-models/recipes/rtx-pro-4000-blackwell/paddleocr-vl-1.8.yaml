@@ -1,0 +1,84 @@
+llama.cpp-b13099-gguf:
+  engine: llama.cpp
+  version: b13099
+  format: gguf
+  gpus: 1
+llama.cpp-gguf:
+  engine: llama.cpp
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  format: gguf
+  gpus: 1
+llama.cpp-gguf-ocr1:
+  engine: llama.cpp
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  format: gguf
+  gpus: 1
+  note: through the adapter ocr@1 of queve
+llama.cpp-v1.1.1-gguf:
+  engine: llama.cpp
+  version: v1.1.1
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999 --parallel
+    8 --ctx-size 65536
+  note: Compiled for this GPU, not published
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: PaddlePaddle/PaddleOCR-VL-1.8
+  revision: 104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5
+  format: bf16
+  gpus: 1
+  note: 0.3 of the memory, window of 32K
+vllm-0.35.0-bf16-ocr1:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: bf16
+  gpus: 1
+  note: through the adapter ocr@1 of queve
+vllm-0.35.0-bf16-service:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: bf16
+  gpus: 1
+  options: --trust-request-mm-kwargs --max-model-len 32768
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. Without
+    --trust-remote-code: with it, it does not start (fault 19)'
+llama.cpp-v1.1.1-gguf-bf16-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -np 8 -c 65536
+  note: 'The official image. It starts in 1 to 3 s and compiles nothing'
+llama.cpp-b13099-gguf-bf16-all-layers:
+  engine: llama.cpp
+  version: b13099
+  image_published: false
+  model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+  revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+  file: PaddleOCR-VL-1.8-GGUF.gguf
+  format: gguf
+  quantization: BF16
+  gpus: 1
+  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -np 8 -c 65536
+  note: 'Compiled for this GPU, not published. The same options as v1.1.1-…-official, to compare the images'

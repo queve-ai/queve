@@ -1,0 +1,34 @@
+vllm-0.35.0-bf16-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --max-num-seqs 512
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+vllm-0.35.0-bf16-voice-live-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --max-num-seqs 512 --gpu-memory-utilization 0.8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+vllm-0.34.0-bf16:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  revision: 49843eed8db1f1c616c47af75cfd36e07aec0667
+  format: bf16
+  partial: true
+  gpus: 1
+  options: --max-model-len 65536 --gpu-memory-utilization 0.85 --dtype bfloat16 --max-num-seqs 64 --reasoning-parser gemma4
+    --enable-auto-tool-choice --tool-call-parser gemma4 --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
+  note: With the chat template of its repository in --chat-template

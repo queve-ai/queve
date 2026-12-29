@@ -1,0 +1,23 @@
+name: Wan2.2 I2V-A14B
+kind: video
+parameters_b: 28
+active_b: 14
+license: apache-2.0
+note: Two experts of 14 B, one active in each step; also umT5-XXL and its VAE. Image to video, 480p and 720p
+weights:
+- repository: Wan-AI/Wan2.2-I2V-A14B
+  revision: 206a9ee1b7bfaaf8f7e4d81335650533490646a3
+  official: true
+  size_gb: 126.21
+- repository: QuantStack/Wan2.2-I2V-A14B-GGUF
+  revision: 6c6717459277b9cd1f72579d78a0fd62a79e57dc
+  format: gguf
+- repository: intel-ai/Wan2.2-I2V-A14B-Diffusers-NVFP4-AutoRound
+  revision: db0e49056fe823e8dc63bc77469b715d4e850e2f
+  format: nvfp4
+  variant: AutoRound, diffusers
+  size_gb: 28.51
+- repository: Comfy-Org/Wan-2.2
+  revision: 5df3a4a3ed0628002308022198249dbbbd045d09
+  format: fp8
+  variant: FP8 / BF16 by components (ComfyUI)

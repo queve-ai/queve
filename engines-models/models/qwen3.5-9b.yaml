@@ -1,0 +1,24 @@
+name: Qwen3.5-9B
+kind: llm
+parameters_b: 9.65
+active_b: 9.65
+license: apache-2.0
+note: Dense, with vision; context of 262,144
+weights:
+- repository: Qwen/Qwen3.5-9B
+  revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+  official: true
+  size_gb: 19.33
+- repository: RedHatAI/Qwen3.5-9B-FP8-dynamic
+  revision: b7b02b9b0e128b5961be3226ce85d71cd52a94a7
+  format: fp8
+  variant: dynamic
+  size_gb: 14.03
+- repository: AxionML/Qwen3.5-9B-NVFP4
+  revision: 97aef92393f126bf649f310cd40861be8dad3279
+  format: nvfp4
+  size_gb: 9.38
+- repository: unsloth/Qwen3.5-9B-GGUF
+  revision: 3885219b6810b007914f3a7950a8d1b469d598a5
+  format: gguf
+  variant: IQ4_XS / Q4_K_M / Q8_0

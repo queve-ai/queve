@@ -1,0 +1,395 @@
+# The texts of the interface, by their keys (build.py). {word} is filled in by the page.
+ui:
+  title: Models on the GPUs
+  eyebrow: queve · engines
+  views: Views
+  nav_summary: Summary
+  nav_conclusions: Conclusions
+  nav_services: By service
+  nav_models: By model
+  nav_gpus: By GPU
+  nav_matrix: Matrix
+  nav_compare: Compare
+  nav_environments: Environments
+  nav_problems: What fails
+  nav_sources: Sources
+  theme: Theme
+  theme_title: Change between the light and the dark theme
+  skip: Go to the content
+  footer: Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>
+  all: All
+  'yes': 'yes'
+  model: Model
+  kind: Type
+  state: State
+  gpu: GPU
+  service: Service
+  metric: Metric
+  value: Value
+  unit: Unit
+  recipe: Recipe
+  condition: Condition
+  date: Date
+  note: Note
+  method: Method
+  source: Label of who measured
+  engine: Engine
+  format: Format
+  format_engine: Format · engine
+  options: Options
+  command: Command
+  memory: Memory
+  bandwidth: Bandwidth
+  generation: Generation
+  unified: shared with the processor
+  formats: Formats that it lacks
+  formats_none: None known
+  less: less is better
+  better: better
+  log: logarithmic scale
+  no_measures: Without measures.
+  no_measure: not measured
+  nothing: Nothing is known.
+  no_data: no data
+  table_of: 'Table: {what}'
+  weights_unpublished: weights not published
+  image_unpublished: image not published
+  not_here: 'There is nothing at this address. It may have changed its name: look for it in the views above.'
+  have_gpu: 'I have this GPU: what can I put on it?'
+  want_model: 'I want this model: where does it fit, and how do I start it?'
+  what_fails: What does not work, and why?
+  summary_intro: 'Measures of open models on {gpus} GPUs: {measures} figures, {recipes} recipes and {models} models. They were taken
+    in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one measures</a>.'
+  the_gpus: The GPUs
+  first_for: First choice
+  what_decides: What decides the performance, besides the memory
+  memory_bandwidth: Memory and bandwidth of each GPU
+  memory_bandwidth_sub: The memory says what fits; the bandwidth, how fast it writes.
+  axis_memory: Memory of one GPU (GB)
+  axis_bandwidth: Bandwidth (TB/s)
+  decides_bandwidth: '<b>Bandwidth of the memory:</b> each token written reads the active weights. With the same format and the same draft,
+    more bandwidth writes faster: the GB10 has a quarter of that of a V100S, and it makes up for part of it with NVFP4 and MTP.'
+  decides_formats: '<b>Format and draft:</b> Blackwell (RTX PRO 4000, GB10) does FP4 and FP8 in hardware, and Hopper (H100), FP8; Volta
+    (V100S) has neither BF16, FP8 nor FP4, and 1Cat emulates FP8 and FP4. A draft (MTP) makes one user go faster, if the engine takes it.'
+  decides_reading: <b>Reading long inputs:</b> RAG and documents are limited by reading, not by writing. There one V100S suffers, and
+    a pair is much better.
+  decides_slots: '<b>How many requests at once:</b> the slots of llama.cpp, and the KV cache and the limit of requests in vLLM and 1Cat.
+    Agents and long documents fill the cache, and then the others wait.'
+  decides_software: <b>Software:</b> which engine serves the model on that generation (vLLM, 1Cat, llama.cpp), and with what faults.
+  direct: 'Direct comparison: the same model on the GPUs'
+  direct_sub: With the measure that represents the model on each GPU. Each bar leads to its recipe.
+  which_model: Which model for what
+  which_model_sub: The recipe to start with for each service. Choose a service to see why, with its figures.
+  none_enough: None good enough
+  not_concluded: No conclusion
+  first: To start with
+  public: With weights that anyone can download
+  others: Others
+  why: Why
+  not_measured: What is not measured
+  decided: Decided on {date}
+  evidence: The figures that say so
+  evidence_mixed: 'These figures are of different methods: they are not compared one with another.'
+  lessons: Lessons
+  lessons_common: Common lessons
+  lessons_of: Lessons with figures of this GPU
+  to_know: What to know before running anything
+  search_model: Search a model
+  only_known: Only those with data
+  no_model: No model with this filter.
+  parameters: Parameters
+  parameters_of: '{total} thousand million'
+  active_of: '{active} active in each token'
+  license: License
+  weights: Weights
+  official: official
+  where: Where it works
+  chosen_for: Chosen in
+  conditions_vary: The conditions change
+  how_start: How to start it
+  how_start_sub: Each recipe is what the engine was given. Those with a command can be repeated as they are.
+  whole: With its command
+  lacks_n: 'Lacks: {what}'
+  measures_n: Measures
+  all_measures: All the measures of {name} ({n})
+  engines: Engines
+  n_recipes: '{n} recipes'
+  one_recipe: 1 recipe
+  limits: What limits, and rules
+  stability: Stability
+  faults: Faults with a number
+  proposed: To start with, by service
+  tried_on: Models tried on {gpu}
+  comparison_on: Comparison of models on {gpu}
+  comparison_sub: 'Of each model, the measure that represents it or, if none is marked, its best value. Conditions differ: they are
+    in the window of each bar and in its recipe.'
+  matrix_title: Which model works on which GPU
+  matrix_sub: Each cell is the best that was reached. The rest of what was tried is in the window of the cell and in the page of the
+    model.
+  and_more: and {n} more
+  services_title: 'By AI service: quality against speed or capacity'
+  axis_x: Horizontal axis
+  axis_y: Vertical axis
+  no_quality: Without quality
+  quality: Quality
+  borrow: Use the quality measured on another GPU if it is missing
+  borrowed: '* Quality measured on another GPU (the mean). It is a guide: the format and the engine can change it.'
+  borrowed_in: Quality measured on {gpus}
+  borrowed_mark: quality of another GPU
+  no_selection: Without measures for this selection.
+  without_quality: 'Without a quality measured: {models}.'
+  no_both: No model has both measures.
+  up_right: Up and to the right, better. The metrics in which less is better are drawn inverted.
+  compare_title: Compare face to face
+  two_models: Two models
+  two_gpus: Two GPUs
+  against: against
+  every_service: Every service
+  filled: filled
+  striped: striped
+  color_is: 'The color is the GPU:'
+  compare_sub: Only the metrics measured in both with the same method, with the measure that represents each one or, if none is marked,
+    its best value.
+  no_common: There are no measures in common with this selection.
+  first_one: First
+  second_one: Second
+  environments_title: Environments
+  environments_all: All of them
+  environments_sub: 'What to know to run something on each GPU: what it is, what was learned, and with what options its models start.'
+  models_with: Models with measures
+  options_known: Options to start, when they are known ({n})
+  engine_image: Engine and image
+  models_run: Models run ({n})
+  fails_title: What does not work, and why
+  rules: Rules
+  rules_sub: What is known without measuring it each time.
+  rule_applies: It applies to
+  rule_why: What happens
+  fails_states: What was tried and does not work, or is slow ({n})
+  fails_states_sub: 'A model that fails with an engine may work with another: its page says it.'
+  faults_sub: 'The notes give a number to some problems of the engines and of the models. The register with those numbers is not published:
+    what is known here of each one is this.'
+  fault_n: Fault {n}
+  sources_title: Sources
+  sources_sub: 'Each figure has its method, its condition, its date and its recipe, in the window of its bar and in the tables. The
+    tables are ordered with the heading of any column. The label of who measured is to ask about a figure: it leads to notes that are
+    not published.'
+  methods: How it was measured
+  methods_sub: 'Figures of different methods are never in the same chart nor compared: what each one calls a user, a text or a first
+    token is not the same.'
+  method_figures: '{n} measures, from {from} to {to}'
+  version: Version of the data
+  version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
+    --digest</code> says that of a copy of the repository of queve, and if it is the same, the data are the same.'
+  how_updated: How it is updated
+  how_updated_sub: The data are in <code>engines-models/</code>, in the repository of queve, and its README says how to add a measure. <code>python3
+    engines-models/site/build.py</code> makes this page again.
+  license_sub: The data and the page have the <a href="LICENSE">Apache License 2.0</a>. Each model and each engine has its own.
+  metrics_title: What each metric is
+  recipe_title: Recipe
+  copy: Copy
+  copied: Copied
+  command_sub: The options, the image and the weights are those of the recipe. The port, open only to the same machine, and the volume
+    of the weights are only to start it.
+  command_llama: llama.cpp takes the latest weights of the repository, it has no option to ask for a revision. Those of the recipe are
+    <code>{file}</code>, of <code>{revision}</code>.
+  command_omni: vLLM-Omni takes the latest weights of the repository, although it is asked for a revision.
+  command_draft: The options name a draft model, and its revision is not known.
+  command_note: Read its note before.
+  no_command: 'It cannot be repeated as it was. What is not known, or nobody else can download:'
+  whole_others: 'Recipes of the same model on this GPU that have their command:'
+  whole_none: No recipe of this model on this GPU has its command yet.
+  image: Image
+  digest: Digest
+  revision: Revision
+  file: File
+  gpus: GPUs
+  environment: Variables
+  quantization: Quantization
+  version_of: Version
+  no_options: None
+  unknown: It is not known
+  partial: it had more, that are not known
+  recipe_measures: Its measures ({n})
+  recipe_no_measures: This recipe has no measures of its own.
+lacks:
+  image_published: its image is not published
+  image: the image
+  digest: the whole digest of the image
+  weights_published: its weights are not published
+  model: the repository of the weights
+  revision: the whole revision of the weights
+  file: the file of the weights
+  options: the options
+  more_options: some of its options
+  launch: how its image is started
+services:
+  agents: Agents
+  captions: Live captions
+  chat: Chat
+  classification: Classification
+  diarization: Diarization
+  documents: Long documents
+  extraction: Extraction
+  image: Image
+  languages: Languages
+  live_minutes: Live minutes
+  minutes: Minutes
+  music: Music
+  ocr: OCR
+  quality: Quality
+  rag: RAG
+  search: Search
+  stt: Speech to text
+  text: Text
+  tools: Tools
+  translated_captions: Translated captions
+  translation: Translation
+  tts: Text to speech
+  video: Video
+  vision: Vision
+  voice_translation: Voice translation
+kinds:
+  classifier: Classification
+  diarization: Diarization
+  embeddings: Embeddings
+  extraction: Extraction
+  image: Image
+  llm: LLM
+  music: Music
+  ocr: OCR
+  reranker: Reranker
+  speech_to_speech: Speech to speech
+  stt: Speech to text
+  translation: Translation
+  tts: Text to speech
+  video: Video
+states:
+  proposed: First choice
+  works: Works
+  slow: Works, slow
+  does_not_start: Does not start
+  does_not_fit: Does not fit
+  discarded: Discarded
+  untested: Not tried
+methods:
+  study-2026-12: Study of models and engines
+  nano-2026-12: Tests of queve-nano
+  voice-2026-12: Voice, meetings and translation
+metrics:
+  accuracy: Right answers
+  agent_questions_per_min: 'Questions per minute to an agent that searches'
+  batch_s: Time of the batch
+  bleu: BLEU of the translation
+  bleu_voice: BLEU of the translated voice
+  caption_stable_p95: Caption that no longer changes, p95
+  cer_es: Character error in Spanish
+  characters_per_s: Characters per second
+  characters_per_s_capacity: Characters per second, at most
+  code: 'Quality: code'
+  comet: COMET of the translation
+  cpwer_en: Word error with who said it, in English
+  cpwer_es: Word error with who said it, in Spanish
+  decisions_per_s: Decisions per second
+  der: Diarization error (DER)
+  document_right_Nk: Right answers in documents of {n}K
+  documents_per_min: Documents per minute
+  f1_words: F1 of the words
+  full_slots_failed_requests: Failed requests with every slot full, some minutes
+  host_memory_gb: 'Memory of the whole machine'
+  images_per_hour: Images per hour
+  images_per_hour_shared: Images per hour, sharing the GPU
+  judge_coverage: 'Minutes: how much they tell'
+  judge_faithfulness: 'Minutes: how true they are'
+  knowledge: 'Quality: knowledge'
+  knowledge_es: Knowledge in Spanish
+  kv_cache_tokens: KV cache
+  leaks_en: Answers in English with words of another language
+  leaks_en_reasoning: The same in English, with reasoning
+  leaks_es: Answers in Spanish with words of another language
+  leaks_es_reasoning: 'The same in Spanish, reasoning'
+  materials_per_hour: Study materials per hour
+  median_task_N_sessions: 'Median of an agent task, sessions at once: {n}'
+  median_task_mixed: 'Median of an agent task, with other uses'
+  memory_gb: Memory of the whole service
+  minutes_update_p95: Time to update the minutes, p95
+  mtp_acceptance: Acceptance of the MTP
+  music_s_per_hour: Seconds of music per hour
+  naturalness: Naturalness of the voice
+  ned: Normalized edit distance
+  notebook_p90: Whole answer of a notebook, p90
+  pages_per_min: 'Pages per minute, one by one'
+  pages_per_min_straight: 'Pages per minute, straight to the engine'
+  pages_per_min_shared: Pages per minute, sharing the GPU
+  people_paused: People connected (with pauses)
+  pieces_without_voice: Instrumental pieces without voice
+  prefill_tok_s: Reading of the input
+  priority_wait: Wait of an interactive request with the engine full
+  questions_per_min: 'Questions per minute, with the whole documents'
+  questions_per_min_reasoning: Questions per minute, with reasoning
+  reasoning: 'Quality: reasoning'
+  reference_recall: Items of the reference minutes that are there
+  rtf: Real-time factor
+  rtf_shared: Real-time factor, sharing the GPU
+  s_per_audio_minute: Seconds per minute of audio
+  s_per_image: Seconds per image
+  s_per_page: Seconds per page
+  s_per_piece: Seconds per piece of music
+  s_per_video_480p: Seconds per video, 480p
+  s_per_video_720p_81: Seconds per video, 720p, 81 frames
+  s_per_video_720p_121: Seconds per video, 720p, 121 frames
+  says_missing: Answers that say that the passage is missing
+  says_missing_no_reasoning: Answers that say it is missing, without reasoning
+  searches_per_min: Searches per minute
+  searches_per_min_shared: Searches per minute, sharing the GPU
+  sentence_p90: Time of a whole sentence, p90
+  sentences_per_min: Sentences per minute
+  sessions_slo: Sessions at once that are in time
+  shared_throughput: Throughput sharing the GPU, against alone
+  solved_6_seeds: Agent tasks solved in 6 passes
+  solved_8_tasks: Agent tasks solved of a set of 8
+  solved_N_sessions: 'Agent tasks solved, sessions at once: {n}'
+  solved_N_sessions_no_limit: 'Agent tasks solved without a time limit, sessions at once: {n}'
+  solved_N_sessions_no_reasoning: 'Agent tasks solved without reasoning, sessions at once: {n}'
+  solved_mixed: Agent tasks solved with chat on top
+  solved_no_limit: Agent tasks solved without a time limit
+  solved_round: Agent tasks solved per round
+  solved_window_Nk: Agent tasks solved with a window of {n}K
+  stability_failed_requests: Failed requests in the test of stability
+  tasks_per_hour: Agent tasks solved per hour
+  tasks_per_hour_no_limit: Agent tasks per hour without a time limit
+  tasks_per_hour_whole_batch: Agent tasks per hour, whole batch
+  text_read: Longest text read
+  text_similarity: Likeness of the text in the image
+  tok_s_1: Speed with 1 user
+  tok_s_4: Speed per user with 4 at once
+  tok_s_shared: Speed sharing the GPU
+  tok_s_total: Total speed
+  tok_s_user: Speed per user under load
+  tools: 'Quality: tools'
+  translated_line_p95: Translated line after the phrase, p95
+  translation_added_p95: Time that the translation adds, p95
+  ttfa: First audio
+  ttfa_p95: First audio, p95
+  ttft_Nk_1: First token, document of {n}K, 1 user
+  ttft_p90_with_agents: First token p90 with agents running
+  unsupported: Answers without support that mislead
+  unsupported_no_reasoning: Misleading answers, without reasoning
+  users_follow_up_Nk: Users going on about {n}K
+  users_new_document_Nk: Users with a new document of {n}K
+  users_screening: Users of screening
+  users_slo: Users at once that are in time
+  users_vision: Users with images
+  video_s_per_hour: Seconds of video per hour, 720p
+  video_s_per_hour_480p: Seconds of video per hour, 480p
+  voice_start_p95: Start of the translated voice, p95
+  wer_en: Word error (WER) in English
+  wer_es: Word error (WER) in Spanish
+  wer_lyrics: Error in the lyrics sung (WER)
+  wer_lyrics_8_songs: Error in the lyrics (WER), only 8 songs
+  wer_lyrics_median: Error in the lyrics (WER), song in the middle
+  weights_gb: Memory of the weights alone
+  wer_round_trip: Round-trip error (speech to text)
+  wer_round_trip_dialogue: 'Round trip error of dialogues (TTS→STT)'
+  whole_documents: Whole documents well extracted
+  x_real_time: Times faster than real time

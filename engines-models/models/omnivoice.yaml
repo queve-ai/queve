@@ -1,0 +1,6 @@
+name: OmniVoice
+kind: tts
+parameters_b: 0.6
+license: cc-by-nc
+weights:
+- repository: k2-fsa/OmniVoice

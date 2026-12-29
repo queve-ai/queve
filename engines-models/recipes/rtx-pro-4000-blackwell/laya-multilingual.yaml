@@ -1,0 +1,7 @@
+laya:
+  engine: laya
+  model: convaiinnovations/laya-multilingual
+  revision: d271d5625fc09acfb6e28398584275fdbec9134f
+  quantization: multilingual checkpoint
+  gpus: 1
+  note: the package of its authors

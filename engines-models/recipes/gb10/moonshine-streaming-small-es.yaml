@@ -1,0 +1,5 @@
+transformers-fp32-voice-captions:
+  engine: transformers
+  model: moonshine-ai/moonshine-streaming-small-es
+  format: fp32
+  gpus: 1

@@ -1,0 +1,6 @@
+name: Index-Translate 2B
+kind: translation
+parameters_b: 2.3
+license: apache-2.0
+weights:
+- repository: IndexTeam/Index-Translate-2B

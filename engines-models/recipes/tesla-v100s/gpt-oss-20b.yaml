@@ -1,0 +1,5 @@
+llama.cpp-gguf-mxfp4:
+  engine: llama.cpp
+  format: gguf
+  quantization: MXFP4
+  gpus: 1

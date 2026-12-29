@@ -1,0 +1,11 @@
+name: gpt-oss-120b
+kind: llm
+parameters_b: 117
+active_b: 5.1
+license: apache-2.0
+note: Mixture of experts
+weights:
+- repository: openai/gpt-oss-120b
+  revision: b5c939de
+  format: mxfp4
+  official: true

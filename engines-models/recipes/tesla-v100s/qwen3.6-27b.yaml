@@ -1,0 +1,6 @@
+1cat-vllm-1.5.5b-awq-mtp4-2gpu:
+  engine: 1cat-vllm
+  version: 1.5.5b
+  format: awq
+  gpus: 2
+  note: MTP of 4 tokens

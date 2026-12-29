@@ -1,0 +1,16 @@
+name: OpenMOSS MOSS-TTSD v1.0
+short: MOSS-TTSD v1.0
+kind: tts
+parameters_b: 8.36
+active_b: 8.36
+license: apache-2.0
+note: It also needs the codec OpenMOSS-Team/MOSS-Audio-Tokenizer (1.77 B, 7.1 GB), revision 3cd226ba2947efa357ef453bcad111b6eafba782
+weights:
+- repository: OpenMOSS-Team/MOSS-TTSD-v1.0
+  revision: 0afd55a6da1d3c8207da93ca2769298d5b202ddc
+  official: true
+  size_gb: 16.73
+- repository: christopherthompson81/MOSS-TTSD-GGUF
+  revision: 84c3a5cbbf5fbd395bb311de9e4a73738adebf92
+  format: gguf
+  variant: Q8_0 / Q4_K (codec in F16)

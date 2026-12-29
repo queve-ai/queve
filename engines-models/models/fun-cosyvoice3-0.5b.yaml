@@ -1,0 +1,6 @@
+name: Fun-CosyVoice3 0.5B (2512)
+short: CosyVoice3 0.5B
+kind: tts
+license: apache-2.0
+weights:
+- repository: FunAudioLLM/Fun-CosyVoice3-0.5B-2512

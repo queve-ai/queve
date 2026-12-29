@@ -1,0 +1,11 @@
+diffusers-fp16:
+  engine: diffusers
+  format: fp16
+  gpus: 1
+sd.cpp-gguf-q8_0:
+  engine: sd.cpp
+  model: leejet/FLUX.2-klein-4B-GGUF
+  revision: 3b1f5a9dc3abb32238b053aeb3d823c30afdacbd
+  format: gguf
+  quantization: Q8_0
+  gpus: 1

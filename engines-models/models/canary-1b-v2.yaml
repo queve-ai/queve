@@ -1,0 +1,6 @@
+name: Canary-1B-v2
+kind: stt
+parameters_b: 0.978
+license: cc-by-4.0
+weights:
+- repository: nvidia/canary-1b-v2

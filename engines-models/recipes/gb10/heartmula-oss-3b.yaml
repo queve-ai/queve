@@ -1,0 +1,7 @@
+queve-music:
+  engine: queve-music
+  image_published: false
+  model: HeartMuLa/HeartMuLa-oss-3B
+  revision: 19b91086458da4b6d863ef0c79eac033f10eb165
+  quantization: oss 3B
+  gpus: 1

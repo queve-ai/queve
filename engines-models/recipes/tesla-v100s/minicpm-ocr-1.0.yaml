@@ -1,0 +1,6 @@
+llama.cpp-gguf:
+  engine: llama.cpp
+  model: openbmb/MiniCPM-OCR-1.0-gguf
+  revision: 0133ad8db635210441a55dcf421e25bfb9915142
+  format: gguf
+  gpus: 1

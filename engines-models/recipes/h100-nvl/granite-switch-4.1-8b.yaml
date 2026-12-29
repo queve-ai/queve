@@ -1,0 +1,8 @@
+vllm-0.30-bf16:
+  engine: vllm
+  version: '0.30'
+  model: ibm-granite/granite-switch-4.1-8b
+  revision: fb4aa7877e13e5fe09ca328713dc1db72a3f93ce
+  format: bf16
+  gpus: 1
+  note: granite-switch; 0.4 of the memory, window of 16K

@@ -1,0 +1,11 @@
+vllm-0.35.0-nvfp4-voice-translation:
+  engine: vllm
+  version: 0.35.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+  format: nvfp4
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192 --max-num-seqs 512
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

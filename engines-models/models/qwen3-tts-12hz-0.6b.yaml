@@ -1,0 +1,17 @@
+name: Qwen3-TTS-12Hz-0.6B
+short: Qwen3-TTS 0.6B
+kind: tts
+parameters_b: 0.91
+active_b: 0.91
+license: apache-2.0
+note: With the voice tokenizer. The repository is CustomVoice; there is also Base
+weights:
+- repository: Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice
+  revision: 85e237c12c027371202489a0ec509ded67b5e4b5
+  official: true
+  size_gb: 2.5
+- repository: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+  revision: 5d83992436eae1d760afd27aff78a71d676296fc
+  variant: Base
+  official: true
+  size_gb: 2.52

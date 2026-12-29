@@ -1,0 +1,6 @@
+name: Gemma 4 31B-it
+kind: llm
+parameters_b: 30.7
+license: apache-2.0
+weights:
+- repository: google/gemma-4-31B-it

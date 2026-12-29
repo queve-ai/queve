@@ -1,0 +1,6 @@
+wan2.2-fp16:
+  engine: wan2.2
+  format: fp16
+  quantization: offload to the CPU optional
+  gpus: 1
+  note: the code of its authors, on PyTorch

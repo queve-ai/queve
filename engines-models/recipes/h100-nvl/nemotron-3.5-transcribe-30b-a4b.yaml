@@ -1,0 +1,12 @@
+vllm-0.33-bf16:
+  engine: vllm
+  version: '0.33'
+  format: bf16
+  gpus: 1
+  note: with NeMo
+vllm-0.33-fp8:
+  engine: vllm
+  version: '0.33'
+  format: fp8
+  gpus: 1
+  note: with NeMo

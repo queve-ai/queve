@@ -1,0 +1,18 @@
+name: Laya Multilingual
+kind: classifier
+parameters_b: 0.322
+active_b: 0.322
+license: apache-2.0
+note: mmBERT-base of 307M and a decision head; context of 1024, up to 8192
+weights:
+- repository: convaiinnovations/laya-multilingual
+  revision: d271d5625fc09acfb6e28398584275fdbec9134f
+  official: true
+  size_gb: 0.68
+- repository: onnx-community/laya-multilingual-ONNX
+  revision: 46b77bbf5642fec5f14e540570228a8cbe8ab81f
+  format: onnx
+- repository: mys/laya-multilingual-GGUF
+  revision: 3b645ae5428115fa5fd1c453070d22c3ce4b987d
+  format: gguf
+  variant: of ggmlc, not of llama.cpp

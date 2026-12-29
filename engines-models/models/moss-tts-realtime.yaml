@@ -1,0 +1,6 @@
+name: MOSS-TTS-Realtime
+kind: tts
+parameters_b: 1.7
+license: apache-2.0
+weights:
+- repository: OpenMOSS-Team/MOSS-TTS-Realtime

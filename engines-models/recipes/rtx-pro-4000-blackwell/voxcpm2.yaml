@@ -1,0 +1,19 @@
+vllm-omni-bf16:
+  engine: vllm-omni
+  image_published: false
+  model: openbmb/VoxCPM2
+  revision: 7936080b41163874f38610f46f438e2c0757f9fd
+  format: bf16
+  gpus: 1
+  options: '--omni --trust-remote-code --deploy-config /usr/local/lib/python3.12/dist-packages/vllm_omni/deploy/voxcpm2.yaml
+    --stage-overrides ''{"0": {"gpu_memory_utilization": 0.45}}'''
+  note: An image made from vllm/vllm-omni (sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791) with the
+    packages voxcpm 2.0.3 (without its dependencies) and librosa 1.0.1, that its stage of VoxCPM2 needs. It is not published
+vllm-omni-bf16-adapter:
+  engine: vllm-omni
+  image_published: false
+  format: bf16
+  gpus: 1
+  note: through the adapter of queve. An image made from vllm/vllm-omni (sha256:9ebe23bf849e2cc2c0d474db6fbb964ca81ba0cee912b8c21b4bd38b5d1c0791)
+    with the packages voxcpm 2.0.3 (without its dependencies) and librosa 1.0.1, that its stage of VoxCPM2 needs. It is not
+    published

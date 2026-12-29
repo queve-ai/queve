@@ -1,0 +1,11 @@
+vllm-bf16:
+  engine: vllm
+  image: vllm/vllm-openai
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM-OCR-1.0
+  revision: 883ca368d17335b9ce5aa6fef4d000ef0684fcaa
+  format: bf16
+  quantization: window of 32K
+  gpus: 1
+  options: --trust-remote-code --gpu-memory-utilization 0.1 --trust-request-mm-kwargs --max-model-len 32768
+  note: 0.1 of the memory

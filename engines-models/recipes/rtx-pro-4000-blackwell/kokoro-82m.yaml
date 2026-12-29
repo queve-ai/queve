@@ -1,0 +1,11 @@
+speaches-0.8.3-onnx:
+  engine: speaches
+  version: 0.8.3
+  gpus: 1
+  note: 'Kokoro with kokoro-onnx, as it comes: it reads Spanish as if it were English'
+speaches-0.8.3-onnx-spanish:
+  engine: speaches
+  version: 0.8.3
+  image_published: false
+  gpus: 1
+  note: With the phonemes of Spanish, abbreviations and figures corrected in the image of queve, not published

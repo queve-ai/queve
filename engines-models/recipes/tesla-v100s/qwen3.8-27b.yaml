@@ -1,0 +1,32 @@
+1cat-vllm-1.5.5b-nvfp4-nvidia-mtp4-2gpu:
+  engine: 1cat-vllm
+  version: 1.5.5b
+  model: nvidia/Qwen3.8-27B-NVFP4
+  format: nvfp4
+  gpus: 2
+  note: MTP of 4 tokens
+1cat-vllm-1.6.1-nvfp4-2gpu-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: nvidia/Qwen3.8-27B-NVFP4
+  revision: 482ca0f3832238542f8f5295dde86b5f22711d80
+  format: nvfp4
+  gpus: 2
+  options: --dtype half --trust-remote-code -tp 2 --language-model-only --max-model-len 131072 --gpu-memory-utilization
+    0.85 --max-num-seqs 64 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --compilation-config
+    '{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY"}'
+  note: 'Images: no. Compiled for Volta'
+1cat-vllm-1.6.1-nvfp4-2gpu-public-image-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: nvidia/Qwen3.8-27B-NVFP4
+  revision: 482ca0f3832238542f8f5295dde86b5f22711d80
+  format: nvfp4
+  gpus: 2
+  options: --dtype half --trust-remote-code -tp 2 --language-model-only --max-model-len 131072 --gpu-memory-utilization
+    0.85 --max-num-seqs 64 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --compilation-config
+    '{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY"}'
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are of an image built before the
+    public one'

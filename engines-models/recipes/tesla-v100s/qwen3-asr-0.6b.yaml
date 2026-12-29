@@ -1,0 +1,10 @@
+1cat-vllm-1.6.1-bf16-voice-captions:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: Qwen/Qwen3-ASR-0.6B
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --gpu-memory-utilization 0.6 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

@@ -1,0 +1,22 @@
+transformers-bf16:
+  engine: transformers
+  model: CohereLabs/cohere-transcribe-2.0-nano
+  revision: bb5db01cc62986c11ea68c7e141ca95a262cc35b
+  format: bf16
+  gpus: 1
+vllm-cohere-asr-bf16:
+  engine: vllm
+  version: cohere-asr
+  image: vllm/vllm-openai
+  digest: sha256:e9017cae
+  model: CohereLabs/cohere-transcribe-2.0-nano-vllm
+  revision: afd6933fb4202af436a027b70aa3f8cab490769c
+  format: bf16
+  gpus: 1
+  options: --trust-remote-code --max-num-seqs 1024 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.2
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '700'
+    VLLM_MAX_AUDIO_DECODE_BYTES: '536870912'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '4000'
+    VLLM_MAX_AUDIO_PREPROCESS_WORKERS: '3'
+    VLLM_USE_V2_MODEL_RUNNER: '1'

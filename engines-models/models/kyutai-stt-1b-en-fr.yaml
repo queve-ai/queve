@@ -1,0 +1,7 @@
+name: Kyutai STT 1B en/fr
+short: Kyutai STT 1B
+kind: stt
+parameters_b: 1.0
+license: cc-by-4.0
+weights:
+- repository: kyutai/stt-1b-en_fr

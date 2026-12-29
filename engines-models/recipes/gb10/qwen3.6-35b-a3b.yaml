@@ -1,0 +1,106 @@
+vllm-0.34.0-nvfp4-mtp3:
+  engine: vllm
+  version: 0.34.0
+  format: nvfp4
+  quantization: MTP of 3 tokens
+  gpus: 1
+vllm-0.34.0-nvfp4-mtp3-nano:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  digest: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --speculative-config '{"method":"qwen3_5_mtp","num_speculative_tokens":3}'
+  note: What queve-nano offers. It has no measures of its own
+vllm-0.34.0-nvfp4-mtp3-service:
+  engine: vllm
+  version: 0.34.0
+  format: nvfp4
+  quantization: MTP of 3 tokens
+  gpus: 1
+  options: --max-model-len 262144 --gpu-memory-utilization 0.28
+  partial: true
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options.
+    The memory, 0.28 to 0.29, is for when it shares the GPU'
+vllm-fp8:
+  engine: vllm
+  format: fp8
+  quantization: that of service
+  gpus: 1
+vllm-0.35.0-fp8-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --kv-cache-dtype fp8 --gpu-memory-utilization 0.8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+vllm-0.35.0-fp8-voice-live-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --kv-cache-dtype fp8 --gpu-memory-utilization 0.8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages
+vllm-0.34.0-fp8:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+  format: fp8
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder
+vllm-0.34.0-fp8-mtp2:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+  format: fp8
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --speculative-config '{"method":"qwen3_5_mtp","num_speculative_tokens":2}'
+vllm-0.34.0-nvfp4:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder
+vllm-0.34.0-nvfp4-dspark8:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --speculative-config '{"method":"dspark","model":"RedHatAI/Qwen3.6-35B-A3B-speculator.dspark","num_speculative_tokens":8}'
+  note: The draft is RedHatAI/Qwen3.6-35B-A3B-speculator.dspark, revision 53814b238c3a6ce5f332066a6bedb9d179777ede
+vllm-0.34.0-awq:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit
+  revision: f1e8415c4f29508fe281da4e256df26573213bfd
+  format: awq
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder

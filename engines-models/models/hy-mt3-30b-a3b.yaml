@@ -1,0 +1,7 @@
+name: Hy-MT3 30B-A3B (MoE)
+short: Hy-MT3 30B-A3B
+kind: translation
+parameters_b: 30.0
+license: apache-2.0
+weights:
+- repository: tencent/Hy-MT3-30B-A3B

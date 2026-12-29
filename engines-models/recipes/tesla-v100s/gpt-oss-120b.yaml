@@ -1,0 +1,15 @@
+llama.cpp-gguf-mxfp4-4gpu:
+  engine: llama.cpp
+  format: gguf
+  quantization: MXFP4
+  gpus: 4
+  note: split among the GPUs by layers
+llama.cpp-v1.1.0-gguf-mxfp4-4gpu-service:
+  engine: llama.cpp
+  version: v1.1.0
+  format: gguf
+  quantization: MXFP4
+  gpus: 4
+  options: -c 524288 -np 4 -b 2048 -ub 2048
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options.
+    Compiled for Volta'

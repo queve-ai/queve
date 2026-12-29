@@ -1,0 +1,11 @@
+vllm-nvfp4-mtp3:
+  engine: vllm
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4
+  format: nvfp4
+  quantization: MTP of 3 tokens
+  gpus: 1
+  options: '--max-model-len 131072 --gpu-memory-utilization 0.85 --trust-remote-code --async-scheduling --mamba-backend
+    flashinfer --mamba-ssm-cache-dtype float16 --enable-mamba-cache-stochastic-rounding --mamba-cache-philox-rounds 5 --reasoning-parser
+    nemotron_v3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --speculative-config ''{"method": "mtp", "num_speculative_tokens":
+    3}'''

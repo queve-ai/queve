@@ -1,0 +1,20 @@
+1cat-vllm-1.6.1-fp16-voice-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: ibm-granite/granite-4.2-8b
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+1cat-vllm-1.6.1-fp16-voice-live-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: ibm-granite/granite-4.2-8b
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

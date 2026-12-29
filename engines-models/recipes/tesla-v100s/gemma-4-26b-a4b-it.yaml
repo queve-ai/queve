@@ -1,0 +1,105 @@
+1cat-vllm-1.6.1-nvfp4-32k-public-image-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: RedHatAI/gemma-4-26B-A4B-it-NVFP4
+  revision: 3915921bd348e2f4007df67d52eda3fc942f4bc9
+  format: nvfp4
+  gpus: 1
+  options: --dtype half --trust-remote-code --max-model-len 32768 --gpu-memory-utilization 0.85 --max-num-seqs 64 --reasoning-parser
+    gemma4 --enable-auto-tool-choice --tool-call-parser gemma4
+  note: 'What queve-nano offers. It has no measures of its own: those of queve-nano are of an image built before the
+    public one, with a window of 131072'
+1cat-vllm-1.6.1-nvfp4-nano:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: RedHatAI/gemma-4-26B-A4B-it-NVFP4
+  revision: 3915921bd348e2f4007df67d52eda3fc942f4bc9
+  format: nvfp4
+  gpus: 1
+  options: --dtype half --trust-remote-code --max-model-len 131072 --gpu-memory-utilization 0.85 --max-num-seqs 64 --reasoning-parser
+    gemma4 --enable-auto-tool-choice --tool-call-parser gemma4
+  note: 'Images: yes. Compiled for Volta'
+1cat-vllm-1.6.1-nvfp4-redhat:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: RedHatAI/gemma-4-26B-A4B-it-NVFP4
+  revision: 3915921bd348e2f4007df67d52eda3fc942f4bc9
+  format: nvfp4
+  quantization: compressed-tensors
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --dtype half --trust-remote-code --max-num-seqs 64 --enable-auto-tool-choice
+    --tool-call-parser gemma4 --reasoning-parser gemma4
+llama.cpp-b13099-gguf-ud-q4_k_m-nano:
+  engine: llama.cpp
+  version: b13099
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+  format: gguf
+  quantization: UD-Q4_K_M
+  gpus: 1
+  options: -c 262144 -np 4 --mmproj unsloth/gemma-4-26B-A4B-it-GGUF/mmproj-F16.gguf
+  note: 'Images: yes. Compiled for Volta'
+llama.cpp-b13642-gguf-ud-q4_k_m-nano:
+  engine: llama.cpp
+  version: b13642
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13642
+  digest: sha256:e9f4ea45636bff0fee09f1f922ad8fdf8a23ed89ceb473ef3621a133cde1912c
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+  format: gguf
+  quantization: UD-Q4_K_M
+  gpus: 1
+  options: -c 262144 -np 4
+  note: 'What queve-nano offers. The engine downloads by itself the mmproj. It has no kernels for Volta and compiles them when it starts, so it needs its cache of CUDA in a volume, with CUDA_CACHE_PATH in it and CUDA_CACHE_MAXSIZE=4294967296: 9 to 22 s to start with it, 149 s without it'
+llama.cpp-v1.1.1-gguf-q4_k_m:
+  engine: llama.cpp
+  version: v1.1.1
+  format: gguf
+  quantization: Q4_K_M
+  gpus: 1
+llama.cpp-v1.1.1-gguf-q4_k_m-mmproj:
+  engine: llama.cpp
+  version: v1.1.1
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+  format: gguf
+  quantization: Q4_K_M, with its mmproj
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 262144 -np 8 -ctk q8_0 -ctv q8_0 --mmproj unsloth/gemma-4-26B-A4B-it-GGUF/mmproj-F16.gguf
+  note: 'Of the options: unsloth/gemma-4-26B-A4B-it-GGUF at c099eb48e663'
+1cat-vllm-1.6.1-awq-cyankiwi:
+  engine: 1cat-vllm
+  version: 1.6.1
+  format: awq
+  quantization: of cyankiwi
+  gpus: 1
+llama.cpp-v1.1.1-gguf-ud-q4_k_m-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+  format: gguf
+  quantization: UD-Q4_K_M
+  gpus: 1
+  options: -ngl 999 -np 8 -c 98304 -no-kvu -fa on -ub 512
+  note: 'The official image. It has no kernels for Volta and compiles them when it starts, so it needs its cache of CUDA in a volume, with CUDA_CACHE_PATH in it and CUDA_CACHE_MAXSIZE=4294967296: 10 s to start with it, 80 s without it'
+llama.cpp-b13099-gguf-ud-q4_k_m-volta:
+  engine: llama.cpp
+  version: b13099
+  image_published: false
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+  format: gguf
+  quantization: UD-Q4_K_M
+  gpus: 1
+  options: -ngl 999 -np 8 -c 98304 -no-kvu -fa on -ub 512
+  note: 'Compiled for Volta, not published. Measured with the same load as the official image'

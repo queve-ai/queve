@@ -1,0 +1,12 @@
+vllm-0.34.0:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB
+  quantization: compressed, 24 GB
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --trust-remote-code --kv-cache-dtype fp8 --linear-backend
+    b12x --moe-backend b12x --mamba-backend flashinfer --mamba-cache-mode align --reasoning-parser nemotron_v3 --enable-auto-tool-choice
+    --tool-call-parser qwen3_coder --limit-mm-per-prompt '{"image":0,"video":0}'
+  environment:
+    VLLM_USE_V2_MODEL_RUNNER: '1'

@@ -1,0 +1,16 @@
+llama.cpp-b13642-gguf-mxfp4-mtp-2gpu:
+  engine: llama.cpp
+  version: b13642
+  model: ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF
+  file: NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf
+  format: gguf
+  quantization: MXFP4
+  gpus: 2
+  note: MTP
+llama.cpp-b13642-gguf-mxfp4-mtp-4gpu:
+  engine: llama.cpp
+  version: b13642
+  format: gguf
+  quantization: MXFP4
+  gpus: 4
+  note: MTP

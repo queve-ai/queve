@@ -1,0 +1,7 @@
+name: Granite Speech 4.1 2B Plus
+short: Granite Speech 2B+
+kind: stt
+parameters_b: 2.0
+license: apache-2.0
+weights:
+- repository: ibm-granite/granite-speech-4.1-2b-plus

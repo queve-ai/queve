@@ -1,0 +1,11 @@
+name: NVIDIA H100 NVL
+sm: sm_90
+memory_gb: 94
+bandwidth_gb_s: 3900
+unified: false
+note: With FP8, without FP4
+to_know:
+- 'The models with Mamba layers (Qwen3.8 27B, Nemotron 3.5 Super, and Qwen4 with little memory) do not start with the 1,024 requests
+  that vLLM takes by default: --max-num-seqs 512'
+- The media images made for Blackwell also run here
+- 'MOSS-TTSD fails with its codec in BF16: leave the codec in FP32'

@@ -1,0 +1,12 @@
+vllm-bf16:
+  engine: vllm
+  image: vllm/vllm-openai
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: lightonai/LightOnOCR-3-4B
+  revision: b71010f095dc3735de7ee6b9969bff8f8f50b39a
+  format: bf16
+  quantization: window of 32K
+  gpus: 1
+  options: '--trust-remote-code --gpu-memory-utilization 0.15 --default-chat-template-kwargs ''{"enable_thinking": false}''
+    --max-model-len 32768'
+  note: 0.15 of the memory

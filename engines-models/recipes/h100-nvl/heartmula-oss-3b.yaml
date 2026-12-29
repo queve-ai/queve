@@ -1,0 +1,17 @@
+audio.cpp-gguf-q8_0-nano:
+  engine: audio.cpp
+  version: 0.9.9
+  image: ghcr.io/0xshug0/audio.cpp:0.9.9-full-cuda12
+  digest: sha256:46247936bdf79043995beb96eb15fe9de46a24e47b6dc695b52e0c4c801d04e9
+  model: audio-cpp/audio.cpp-gguf
+  file: HeartMuLa-GGUF/heartmula-q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: ''
+  note: The package heartmula_q8_0 of audio.cpp
+queve-music-bf16:
+  engine: queve-music
+  image_published: false
+  format: bf16
+  gpus: 1

@@ -1,0 +1,12 @@
+ming-tts:
+  engine: ming-tts
+  model: inclusionAI/Ming-3.0-tts-0.5B
+  revision: ffd36ab5764c39c7e5565dfed66a3aeeced58ab9
+  gpus: 1
+  note: a server of our own
+ming-tts-fp16-voice-tts:
+  engine: ming-tts
+  model: inclusionAI/Ming-3.0-tts-0.5B
+  revision: ffd36ab5764c39c7e5565dfed66a3aeeced58ab9
+  format: fp16
+  gpus: 1

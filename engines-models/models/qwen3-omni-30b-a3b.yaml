@@ -1,0 +1,7 @@
+name: Qwen3-Omni 30B-A3B Instruct
+short: Qwen3-Omni 30B
+kind: speech_to_speech
+parameters_b: 35.3
+license: apache-2.0
+weights:
+- repository: Qwen/Qwen3-Omni-30B-A3B-Instruct

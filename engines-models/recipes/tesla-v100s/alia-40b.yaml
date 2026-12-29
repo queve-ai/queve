@@ -1,0 +1,10 @@
+1cat-vllm-1.6.1-fp16-4gpu-voice-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  model: BSC-LT/ALIA-40b-instruct-2606
+  format: fp16
+  gpus: 4
+  options: --enable-prefix-caching --max-model-len 32768 -tp 4 --max-num-seqs 16 --dtype half
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'

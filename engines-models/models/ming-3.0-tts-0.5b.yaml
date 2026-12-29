@@ -1,0 +1,16 @@
+name: inclusionAI Ming-3.0-tts-0.5B
+short: Ming-3.0 TTS 0.5B
+kind: tts
+parameters_b: 1.48
+active_b: 1.48
+license: mit
+note: 0.5 B of the language model, plus the audio codec
+weights:
+- repository: inclusionAI/Ming-3.0-tts-0.5B
+  revision: ffd36ab5764c39c7e5565dfed66a3aeeced58ab9
+  official: true
+  size_gb: 3.0
+- repository: audio-cpp/Ming-3.0-TTS-0.5B-GGUF
+  revision: 2eb8d37c7f10672e69c8aa33091baa04c461b66c
+  format: gguf
+  variant: bf16 / q8_0

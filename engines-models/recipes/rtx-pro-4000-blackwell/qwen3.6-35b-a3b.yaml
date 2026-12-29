@@ -1,0 +1,24 @@
+llama.cpp-gguf-iq4_xs:
+  engine: llama.cpp
+  format: gguf
+  quantization: IQ4_XS
+  gpus: 1
+vllm-0.34.0-nvfp4-nano:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  digest: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 32768 --gpu-memory-utilization 0.97 --max-num-seqs 16 --reasoning-parser qwen3 --enable-auto-tool-choice
+    --tool-call-parser qwen3_coder --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
+  note: 'Images: no'
+vllm-0.34.0-nvfp4-nvidia:
+  engine: vllm
+  version: 0.34.0
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1

@@ -1,0 +1,33 @@
+llama.cpp-v1.1.1-gguf:
+  engine: llama.cpp
+  version: v1.1.1
+  model: numind/NuExtract3-GGUF
+  revision: 28a1aae6288c5d50bdf999ca2e572240966d669b
+  file: NuExtract3-Q8_0.gguf
+  format: gguf
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 32768 -np 8 --mmproj numind/NuExtract3-GGUF/mmproj-NuExtract3-BF16.gguf
+  note: 'Of the options: numind/NuExtract3-GGUF at 28a1aae6288c'
+vllm-0.35.0-fp8:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: numind/NuExtract3-FP8
+  revision: d88964bad5ba47333cb721b351e19045ee6a6fc0
+  format: fp8
+  gpus: 1
+  options: '--max-model-len 32768 --gpu-memory-utilization 0.25 --trust-remote-code --limit-mm-per-prompt ''{"image": 99,
+    "video": 0}'' --chat-template-content-format openai --generation-config vllm --speculative-config ''{"method": "qwen3_next_mtp",
+    "num_speculative_tokens": 2}'''
+  note: MTP of 2 tokens
+vllm-0.35.0-fp8-service:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: fp8
+  gpus: 1
+  options: --speculative-config '{"method":"qwen3_next_mtp","num_speculative_tokens":2}' --limit-mm-per-prompt '{"image":99,"video":0}'
+    --generation-config vllm
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'

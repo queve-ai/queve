@@ -1,0 +1,37 @@
+vllm-0.35.0-bf16:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  format: bf16
+  gpus: 1
+vllm-0.35.0-fp8:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: RedHatAI/Qwen3.5-9B-FP8-dynamic
+  revision: b7b02b9b0e128b5961be3226ce85d71cd52a94a7
+  format: fp8
+  gpus: 1
+vllm-0.35.0-nvfp4:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: AxionML/Qwen3.5-9B-NVFP4
+  revision: 97aef92393f126bf649f310cd40861be8dad3279
+  format: nvfp4
+  gpus: 1
+vllm-0.35.0-nvfp4-mtp2-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: AxionML/Qwen3.5-9B-NVFP4
+  revision: 97aef92393f126bf649f310cd40861be8dad3279
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    qwen3_coder --enable-prefix-caching --speculative-config '{"method":"qwen3_next_mtp","num_speculative_tokens":2}'
+  note: What queve-nano offers. It has no measures of its own

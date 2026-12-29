@@ -1,0 +1,7 @@
+name: GigaAM Multilingual v2
+short: GigaAM v2
+kind: stt
+parameters_b: 0.78
+license: mit
+weights:
+- repository: ai-sage/GigaAM-Multilingual-v2

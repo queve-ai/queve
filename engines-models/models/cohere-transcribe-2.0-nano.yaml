@@ -1,0 +1,20 @@
+name: Cohere Transcribe 2.0 Nano
+short: Cohere Tr. 2.0 Nano
+kind: stt
+parameters_b: 0.456
+active_b: 0.456
+license: apache-2.0
+weights:
+- repository: CohereLabs/cohere-transcribe-2.0-nano
+  revision: bb5db01cc62986c11ea68c7e141ca95a262cc35b
+  official: true
+  size_gb: 0.93
+- repository: CohereLabs/cohere-transcribe-2.0-nano-vllm
+  revision: afd6933fb4202af436a027b70aa3f8cab490769c
+  format: bf16
+  variant: in the format of vLLM
+  official: true
+  size_gb: 0.93
+- repository: cstr/cohere-transcribe-2.0-nano-GGUF
+  revision: e6ea048e799a67d0d41085ccb48d72f34a6aaecb
+  format: gguf

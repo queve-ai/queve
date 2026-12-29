@@ -1,0 +1,17 @@
+name: IBM Granite Switch 4.1 8B
+short: Granite Switch 8B
+kind: classifier
+parameters_b: 8.78
+active_b: 8.78
+license: apache-2.0
+note: A base model with aLoRA adapters (decision, guardian-core) and a speech encoder of 470M
+weights:
+- repository: ibm-granite/granite-switch-4.1-8b
+  revision: fb4aa7877e13e5fe09ca328713dc1db72a3f93ce
+  official: true
+  size_gb: 17.56
+- repository: ibm-granite/granite-switch-4.1-8b-GGUF
+  revision: 130829b9f34ea491d33c58e436479c27175a2c82
+  format: gguf
+  variant: Q4_K_M to Q8_0, bf16
+  official: true

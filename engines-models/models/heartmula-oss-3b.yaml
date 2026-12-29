@@ -1,0 +1,19 @@
+name: HeartMuLa-oss-3B
+kind: music
+parameters_b: 3.9
+active_b: 3.9
+license: apache-2.0
+note: About; it also needs HeartCodec, at 12.5 Hz
+weights:
+- repository: HeartMuLa/HeartMuLa-oss-3B-happy-new-year
+  revision: 0fb70412833981ee706a7254c18c538f9b2dc150
+  official: true
+  size_gb: 15.75
+- repository: themindstudio/HeartMuLa-GGUF
+  revision: b5e55eac99ff25f01608be9d2d978c00a2e8bf63
+  format: gguf
+  variant: Q8_0 (happy-new-year, one file)
+- repository: scragnog/HeartMuLa-GGUF
+  revision: fa50b8e6a972214e6ea10decf711c252f88c8d4c
+  format: gguf
+  variant: F16 to IQ1, MXFP4, NVFP4 (model and codec)

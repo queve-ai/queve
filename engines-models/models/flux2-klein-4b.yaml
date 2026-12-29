@@ -1,0 +1,31 @@
+name: FLUX.2 [klein] 4B
+kind: image
+parameters_b: 4
+active_b: 4
+license: apache-2.0
+note: The DiT; it also needs Qwen3-4B as a text encoder
+weights:
+- repository: black-forest-labs/FLUX.2-klein-4B
+  revision: e7b7dc27f91deacad38e78976d1f2b499d76a294
+  official: true
+  size_gb: 23.74
+- repository: black-forest-labs/FLUX.2-klein-4b-fp8
+  revision: 5b4408e59397a4a37ccb46afe426d8ed86379441
+  format: fp8
+  official: true
+  size_gb: 4.08
+- repository: black-forest-labs/FLUX.2-klein-4b-nvfp4
+  revision: 1db2b2f776c24b76f1122e5f69ab1949fc620068
+  format: nvfp4
+  official: true
+  size_gb: 2.47
+- repository: leejet/FLUX.2-klein-4B-GGUF
+  revision: 3b1f5a9dc3abb32238b053aeb3d823c30afdacbd
+  format: gguf
+- repository: unsloth/FLUX.2-klein-4B-GGUF
+  revision: a09d5bb51ac4000ccd9643d10e9db3ed14200508
+  format: gguf
+- repository: Comfy-Org/Flux-2-Klein-4B
+  revision: 5b3abca5c0dc1ecd4eaf3340868d09063fc1c965
+  format: bf16
+  variant: BF16 / FP8 by components (ComfyUI)

@@ -1,0 +1,5 @@
+diarizen-fp32-voice-diarization:
+  engine: diarizen
+  model: BUT-FIT/diarizen-meeting-base
+  format: fp32
+  gpus: 1

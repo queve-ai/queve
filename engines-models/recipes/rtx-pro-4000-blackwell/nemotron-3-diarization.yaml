@@ -1,0 +1,6 @@
+nemo-bf16:
+  engine: nemo
+  model: nvidia/Nemotron-3-Diarization
+  revision: 52a432672732425e4c19765b9fec9b5810e6f4ba
+  format: bf16
+  gpus: 1

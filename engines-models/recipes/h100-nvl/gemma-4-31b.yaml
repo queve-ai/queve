@@ -1,0 +1,11 @@
+vllm-0.35.0-fp8-voice-minutes:
+  engine: vllm
+  version: 0.35.0
+  model: google/gemma-4-31B-it
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --quantization fp8 --limit-mm-per-prompt '{"image":0,"audio":0}'
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The image of vLLM with its audio packages

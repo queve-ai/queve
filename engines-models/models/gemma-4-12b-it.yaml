@@ -1,0 +1,29 @@
+name: Gemma 4 12B-it
+kind: llm
+parameters_b: 12
+active_b: 12
+license: apache-2.0
+note: Dense; text, image, video and audio; context of 256K
+weights:
+- repository: google/gemma-4-12B-it
+  revision: 43c9d014b231474fa7212dbb48a762566c2b255d
+  official: true
+  size_gb: 23.95
+- repository: RedHatAI/gemma-4-12B-it-NVFP4
+  revision: 604bb740f0d94a5eb8e92331c1ed7cdf643c919c
+  format: nvfp4
+  size_gb: 10.3
+- repository: google/gemma-4-12B-it-qat-w4a16-ct
+  revision: 1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee
+  variant: QAT W4A16 (compressed-tensors)
+  official: true
+  size_gb: 10.3
+- repository: google/gemma-4-12B-it-qat-q4_0-gguf
+  revision: 29d097773436b69ff9feafd636ab4cf873786537
+  format: gguf
+  variant: QAT Q4_0
+  official: true
+- repository: unsloth/gemma-4-12b-it-GGUF
+  revision: fc034cfff751157913579611efad8462ac1be606
+  format: gguf
+  variant: IQ4_XS / Q4_K_M / Q8_0 (+ MTP)

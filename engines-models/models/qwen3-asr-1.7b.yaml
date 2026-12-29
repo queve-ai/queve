@@ -1,0 +1,5 @@
+name: Qwen3-ASR 1.7B
+kind: stt
+license: apache-2.0
+weights:
+- repository: Qwen/Qwen3-ASR-1.7B

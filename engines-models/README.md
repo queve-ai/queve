@@ -1,0 +1,106 @@
+# Engines: which model runs on which GPU, how, and how fast
+
+What was measured of open models (language, speech, OCR, images, video, music, live voice, meetings and translation) on four kinds of GPU, with what each engine
+was given to start it, and what does not work and why. It does not need queve: it is only text, and a check in Python.
+
+| | What it is | One file for each |
+|---|---|---|
+| `gpus/` | The GPU: its memory, its generation (`sm`), the bandwidth of its memory, in GB/s, and what to know before running anything on it (`to_know`) | GPU |
+| `models/` | The model: its parameters and those that each token uses (thousands of millions), its license and its weights | model |
+| `recipes/` | What an engine is given to start a model on that GPU | GPU and model, with all of its recipes |
+| `measures/` | The figures, one in each line, with their recipe | GPU |
+| `states/` | Whether the model works on that GPU, one in each line | GPU |
+| `rules.yaml` | What is known without measuring it | |
+| `conclusions.yaml` | Which model for what, on each GPU, and what holds for several of them | |
+| `vocabulary.yaml` | The words of all of them: metrics, units, services, states, formats, methods | |
+
+`python3 engines-models/catalog.py` says what is wrong in them. It needs PyYAML.
+
+## The report
+
+`python3 engines-models/site/build.py [<folder>]` makes of these data a page to look at them by GPU, by model or by service, with the
+command of each recipe that is whole, what does not work and why, and the conclusions with their figures. It opens as a file, without
+a server, and the folder can be copied anywhere, alone. It is not kept here: only its sources, in `site/`. The page says the digest of
+the data that it was made of, and `python3 engines-models/site/build.py --digest` says that of these.
+
+The texts of its interface are in `site/texts.en.yaml`. **A new service, kind, state, method or metric of `vocabulary.yaml` needs its
+name there,** and a metric in which less is better goes in `less_is_better`. A model with a name of more than 20 letters needs a
+`short` one in its file, for the charts, that no other model has.
+
+## A recipe
+
+`recipes/<gpu>/<model>.yaml` has the recipes of a model on a GPU by their names, which say the engine, its version, the format
+and what makes it different (`vllm-0.35.0-fp8-mtp3`). It is exactly what is given to the engine, and nothing of who uses it:
+not the name that the model is served with, nor the key, nor the port, nor the priority of the requests.
+
+| Field | What it is |
+|---|---|
+| `engine`, `version` | The engine, and its version, or the tag of its image if it has no other |
+| `image`, `digest` | Its image, and which one exactly. A short digest is all that the source says |
+| `model`, `revision`, `file` | The repository of its weights in Hugging Face, its commit, and its file if it is one |
+| `published: false` | Nobody else can download those weights |
+| `image_published: false` | Nobody else can download its image |
+| `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |
+| `gpus` | How many GPUs it uses at once |
+| `options`, `environment` | The options of the command line, and the variables. `partial: true`: it had more options, that are not known. `options: ''`: it has none |
+| `note` | What it takes to use it or to read it |
+
+**A field that is not there is not known.** Most of the recipes of the study only say their engine and their format: they
+are here so that their measures point to something. Do not fill in a field by guessing: whoever measures again writes it.
+**If the image, the weights or an option change, it is another recipe,** and its measures are others.
+
+## A measure
+
+```json
+{"recipe": "qwen4-35b-a3b/vllm-qwen4-nvfp4-radixark", "service": "chat", "metric": "tok_s_1", "value": 44.5, "unit": "tok/s",
+ "best": true, "condition": "1 user, chat profile", "method": "study-2026-12", "date": "2026-12-09", "source": "3g (cce550d)"}
+```
+
+- **`condition`** is what it takes to read the number. A figure without it says little.
+- **`method`** is how it was measured (`vocabulary.yaml`). **Figures of different methods are not compared**: what each one
+  calls a user, a text or a first token is not the same.
+- **A metric has one unit, and one meaning.** If two figures cannot be in the same chart (pages one by one or many at once,
+  sentences or dialogues, with reasoning or without it), they are two metrics. Where it is not worth another one,
+  `conditions_vary` of `vocabulary.yaml` says what changes, and the report shows it over the chart.
+- **`memory_gb`** is that of the whole service, with its cache: what another one cannot use. That of the weights alone is
+  `weights_gb`, and `host_memory_gb` that of the whole machine.
+- **`best`** marks the one that represents the model on that GPU for that metric. The others are variants.
+- **`bound`**: `<`, the real figure is below the value.
+- **`date`** is the day, or the month if the source does not say the day.
+- **`source`** is its label in the notes of whoever measured, to ask about it. Those notes are not published.
+
+## A state
+
+`works`, `slow`, `does_not_fit`, `does_not_start` or `untested`, of a model with an engine and a format, with a `note` that says
+why. `choice: discarded` is another thing: it was tried or looked at, and left out. What is chosen, `conclusions.yaml` says it. An engine or a format that is
+not there is any of them, or it is not known.
+
+A **fault** with a number, in a note, a condition or a rule, is a problem of the engine or of the model, in the register of
+problems of others that the study keeps.
+
+## A conclusion
+
+`conclusions.yaml` says which model to choose. In `services`, one for each service and GPU:
+
+| Field | What it is |
+|---|---|
+| `first` | The recipe to start with. Without it, none of those measured is good enough |
+| `public` | If nobody else can download the weights of `first`, the best ones that anyone can |
+| `others` | Other recipes, each with `when` it is the better one |
+| `why` | The reason, without figures |
+| `evidence` | The measures that say so: a recipe, `measure` (its service and its metric) and, if it has several, some words of the `condition` of the one meant. Each piece names one measure |
+| `not_measured` | What is not known and could change it |
+| `date` | When it was decided |
+
+`lessons` are what holds for several GPUs or engines; each piece of its evidence says its `gpu`. A figure that changes does not
+change the conclusion by itself: read again those that name it. What is deployed anywhere is not said here.
+
+## To add a measure
+
+1. Write its recipe, whole: the image with its digest, the weights with their revision, and all of the options.
+2. Add its lines at the end of `measures/<gpu>.jsonl`, and its state in `states/<gpu>.jsonl`. If it is a new way to measure, add
+   its method to the vocabulary, with how it measures.
+3. If it is now the one that represents the model, move `best` to it, and look at whether a conclusion changes.
+4. Run `python3 engines-models/catalog.py`.
+
+All of it is in English, and it names no institution, machine nor person. `uv run pytest engines` checks it.

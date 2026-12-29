@@ -1,0 +1,7 @@
+name: MOSS-Transcribe-Diarize 0.9B
+short: MOSS-Transcribe 0.9B
+kind: stt
+parameters_b: 0.9
+license: apache-2.0
+weights:
+- repository: OpenMOSS-Team/MOSS-Transcribe-Diarize

@@ -1,0 +1,27 @@
+vllm-0.34.0-nvfp4-dspark:
+  engine: vllm
+  version: 0.34.0
+  format: nvfp4
+  quantization: DSpark draft
+  gpus: 1
+vllm-0.34.0-nvfp4-dspark7:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/Qwen3.8-27B-NVFP4
+  format: nvfp4
+  quantization: DSpark draft of 7 tokens
+  gpus: 1
+  options: '--max-model-len 131072 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8_e4m3 --reasoning-parser qwen3 --enable-auto-tool-choice
+    --tool-call-parser qwen3_coder --limit-mm-per-prompt ''{"image":0,"video":0,"audio":0}'' --speculative-config ''{"method":
+    "dspark", "model": "RedHatAI/Qwen3.8-27B-speculator.dspark", "num_speculative_tokens": 7}'''
+  note: 'Of the options: RedHatAI/Qwen3.8-27B-speculator.dspark at 87ca2fdc67f3'
+vllm-0.34.0-nvfp4:
+  engine: vllm
+  version: 0.34.0
+  image: vllm/vllm-openai:v0.34.0
+  model: nvidia/Qwen3.8-27B-NVFP4
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8_e4m3 --reasoning-parser qwen3 --enable-auto-tool-choice
+    --tool-call-parser qwen3_coder --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'

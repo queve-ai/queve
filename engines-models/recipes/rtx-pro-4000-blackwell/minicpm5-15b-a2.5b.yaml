@@ -1,0 +1,45 @@
+vllm-0.35.0-awq:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM5-15B-A2.5B-GPTQ
+  revision: 5b97323497ac
+  format: awq
+  quantization: 4 bits
+  gpus: 1
+vllm-0.35.0-awq-m65:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM5-15B-A2.5B-GPTQ
+  revision: 5b97323497ac
+  format: awq
+  quantization: 4 bits
+  gpus: 1
+  note: 0.65 of the memory
+vllm-0.35.0-awq-service:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM5-15B-A2.5B-GPTQ
+  revision: 5b97323497ac58548a21f7fb908848817be7eef4
+  format: awq
+  quantization: 4 bits
+  gpus: 1
+  options: --max-model-len 65536 --gpu-memory-utilization 0.65
+  note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options'
+vllm-0.35.0-awq-nano:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: openbmb/MiniCPM5-15B-A2.5B-GPTQ
+  revision: 5b97323497ac58548a21f7fb908848817be7eef4
+  format: awq
+  gpus: 1
+  options: --max-model-len 65536 --gpu-memory-utilization 0.65 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser
+    minicpm5
+  note: 'Images: no'

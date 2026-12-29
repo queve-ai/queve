@@ -1,0 +1,10 @@
+infinity-0.0.80-service:
+  engine: infinity
+  version: 0.0.80
+  image_published: false
+  model: BAAI/bge-reranker-v2-m3
+  revision: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+  gpus: 1
+  options: --batch-size 32
+  partial: true
+  note: 'What queve deploys: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'

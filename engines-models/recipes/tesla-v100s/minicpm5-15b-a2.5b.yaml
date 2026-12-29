@@ -1,0 +1,10 @@
+llama.cpp-b13099-gguf-q8_0:
+  engine: llama.cpp
+  version: b13099
+  model: openbmb/MiniCPM5-15B-A2.5B-GGUF
+  revision: 9f0e57b2c67d789c4d746ea10090653fa37886c9
+  file: MiniCPM5-15B-A2.5B-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 262144 -np 4 -ctk q8_0 -ctv q8_0

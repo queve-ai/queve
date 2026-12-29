@@ -1,0 +1,5 @@
+transformers-fp16-voice-stt:
+  engine: transformers
+  model: ibm-granite/granite-speech-4.1-2b-plus
+  format: fp16
+  gpus: 1

@@ -1,0 +1,7 @@
+name: EuroLLM 9B Instruct (2512)
+short: EuroLLM 9B
+kind: translation
+parameters_b: 9.2
+license: apache-2.0
+weights:
+- repository: utter-project/EuroLLM-9B-Instruct-2512

@@ -1,0 +1,25 @@
+name: Wan2.2 TI2V-5B
+kind: video
+parameters_b: 5
+active_b: 5
+license: apache-2.0
+note: The DiT; also umT5-XXL and its VAE. Text and image to video, 720p at 24 fps
+weights:
+- repository: Wan-AI/Wan2.2-TI2V-5B
+  revision: 921dbaf3f1674a56f47e83fb80a34bac8a8f203e
+  official: true
+  size_gb: 34.2
+- repository: QuantStack/Wan2.2-TI2V-5B-GGUF
+  revision: 57437632ddd08bdcbd1508c866aa22e126ed51d2
+  format: gguf
+- repository: unsloth/Wan2.2-TI2V-5B-GGUF
+  revision: b5c2a3816e7056e57e200f6be726fb36ce523b49
+  format: gguf
+- repository: unsloth/Wan2.2-TI2V-5B-FP8
+  revision: 78dce9f849d0bda6fd9c5f174240a76cb295fa09
+  format: fp8
+  size_gb: 52.1
+- repository: Comfy-Org/Wan-2.2
+  revision: 5df3a4a3ed0628002308022198249dbbbd045d09
+  format: fp8
+  variant: FP8 / BF16 by components (ComfyUI)

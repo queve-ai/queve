@@ -1,0 +1,9 @@
+name: Nemotron 3.5 ASR Streaming 0.6B (multilingual)
+short: Nemotron 3.5 ASR
+kind: stt
+parameters_b: 0.6
+license: openmdw-1.1
+note: 'License: OpenMDW-1.1: permissive-style grant without use restrictions; on redistribution keep the agreement and copyright/origin
+  notices; rights terminate if you sue claiming the materials infringe a patent or copyright.'
+weights:
+- repository: nvidia/nemotron-3.5-asr-streaming-0.6b

@@ -1,0 +1,6 @@
+name: Qwen3-ASR 0.6B
+kind: stt
+parameters_b: 0.6
+license: apache-2.0
+weights:
+- repository: Qwen/Qwen3-ASR-0.6B

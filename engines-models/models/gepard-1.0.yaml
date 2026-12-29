@@ -1,0 +1,7 @@
+name: Gepard 1.0
+kind: tts
+parameters_b: 0.56
+license: apache-2.0
+note: 'License: Model weights Apache-2.0, but the bundled NVIDIA NanoCodec is under the NVIDIA Open Model License Agreement.'
+weights:
+- repository: nineninesix/gepard-1.0

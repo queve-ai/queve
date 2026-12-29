@@ -1,0 +1,155 @@
+"""engines-models/site/ (the report of models, engines and GPUs): it is made of the data of engines-models/, all of them and nothing else, always the
+same, and asks nothing of other sites. What it does in a browser, browser/test_site_in_browser.py."""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+import runpy
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "engines-models" / "site"
+
+site = runpy.run_path(str(SITE / "build.py"))
+CATALOG = site["CATALOG"]["load"](ROOT / "engines-models")
+TEXTS = site["read_texts"]()
+REPORT = site["report"](CATALOG, TEXTS)
+PAGE = (SITE / "index.html").read_text(encoding="utf-8")
+RECIPES = [(gpu, name) for gpu, recipes in CATALOG["recipes"].items() for name in recipes]
+
+
+def build(*arguments: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(SITE / "build.py"), *arguments], capture_output=True, text=True, timeout=60)
+
+
+def test_it_is_built_whole_and_always_the_same(tmp_path, capsys):
+    done = build(str(tmp_path / "made"))
+    assert done.returncode == 0, done.stderr
+    one = {path.name: path.read_bytes() for path in (tmp_path / "made").iterdir()}
+    assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE"}
+    script = one["data.js"].decode()
+    made = json.loads(script.removeprefix("window.DATA = ").removesuffix(";\n"))
+    # Every measure, state, recipe, rule and conclusion, as they are written.
+    assert made["catalog"] == json.loads(json.dumps(CATALOG))
+    assert sum(map(len, made["catalog"]["measures"].values())) == sum(
+        len(path.read_text(encoding="utf-8").splitlines()) for path in (ROOT / "engines-models" / "measures").glob("*.jsonl"))
+    site["main"](["--digest"])
+    assert capsys.readouterr().out.strip() == made["version"]["digest"]
+
+
+def test_it_is_not_left_beside_its_sources():
+    done = build(str(SITE / "made"))
+    assert done.returncode != 0 and "out of engines-models/" in done.stderr and not (SITE / "made").exists()
+
+
+def test_it_asks_nothing_of_other_sites():
+    """The only addresses are links that a person follows: to the weights of a model and to its license."""
+    assert re.findall(r"""<(?:script|img|iframe|source|video|audio)[^>]+src=["']([^"']+)""", PAGE) == ["data.js"]
+    assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE)
+    assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "http://www.w3.org"}
+
+
+# -- The texts ----------------------------------------------------------------------------------------------------------------
+
+def test_every_word_of_the_data_has_its_name():
+    vocabulary = CATALOG["vocabulary"]
+    assert set(vocabulary["metrics"]) == set(TEXTS["metrics"])
+    assert all(isinstance(text, str) and text for texts in TEXTS.values() for text in texts.values())
+    assert set(vocabulary["methods"]) <= set(TEXTS["methods"])
+    used = {row["service"] for rows in CATALOG["measures"].values() for row in rows} | set(CATALOG["conclusions"]["services"])
+    assert used <= set(TEXTS["services"])
+    assert {model["kind"] for model in CATALOG["models"].values()} <= set(TEXTS["kinds"])
+    assert {row.get(field) for rows in CATALOG["states"].values() for row in rows for field in ("state", "choice")} - {None} <= set(TEXTS["states"])
+    assert {missing for recipes in REPORT["lacks"].values() for its in recipes.values() for missing in its} <= set(TEXTS["lacks"])
+
+
+def test_the_page_uses_the_texts_that_there_are():
+    used = set(re.findall(r"""\bT\("(\w+)\"""", PAGE)) | set(re.findall(r"""data-t(?:-\w+)?="(\w+)\"""", PAGE))
+    known = set(TEXTS["ui"])
+    # One that ends in «_» is the beginning of several, and the page puts the rest.
+    assert used and [key for key in used - known if not (key.endswith("_") and any(name.startswith(key) for name in known))] == []
+
+
+# -- What is made of the data --------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["commands"].items() for name in names])
+def test_a_command_is_that_of_its_recipe(gpu, name):
+    recipe, words = CATALOG["recipes"][gpu][name], shlex.split(REPORT["commands"][gpu][name].replace("\\\n", ""))
+    assert words[:2] == ["docker", "run"] and f"{recipe['image']}@{recipe['digest']}" in words
+    options = shlex.split(recipe["options"])
+    assert words[len(words) - len(options):] == options
+    assert any(word.split(":")[0] == recipe["model"] for word in words)
+    assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+
+
+def test_a_recipe_has_its_command_or_what_it_lacks():
+    for gpu, name in RECIPES:
+        assert (name in REPORT["commands"][gpu]) != bool(REPORT["lacks"][gpu].get(name)), (gpu, name)
+    assert sum(map(len, REPORT["commands"].values())) > 50
+
+
+@pytest.mark.parametrize("change, missing", [
+    ({"image": None}, "image"), ({"digest": "sha256:63a160"}, "digest"), ({"model": None}, "model"), ({"revision": None}, "revision"),
+    ({"options": None}, "options"), ({"partial": True}, "more_options"), ({"published": False}, "weights_published"),
+    ({"image_published": False}, "image_published"), ({"engine": "other"}, "launch"), ({"format": "gguf"}, "file"),
+])
+def test_what_a_recipe_lacks_is_said(change, missing):
+    gpu, name = next((gpu, name) for gpu, name in RECIPES if name in REPORT["commands"][gpu] and CATALOG["recipes"][gpu][name]["engine"] == "vllm")
+    recipe = {key: value for key, value in {**CATALOG["recipes"][gpu][name], **change}.items() if value is not None}
+    assert missing in site["lacks"](recipe)
+
+
+def test_every_fault_that_is_named_leads_to_what_is_said_of_it():
+    named = {int(number) for number in re.findall(r"\bfaults? (\d+)", json.dumps(CATALOG), re.IGNORECASE)}
+    named |= {rule["fault"] for rule in CATALOG["rules"].values() if "fault" in rule}
+    assert named and named <= set(REPORT["faults"])
+    assert all(fault["rules"] or fault["said"] for fault in REPORT["faults"].values())
+
+
+def test_the_evidence_is_the_measure_that_the_conclusion_cites():
+    conclusions = CATALOG["conclusions"]
+    for key, places in REPORT["evidence"].items():
+        service, _, gpu = key.partition("/")
+        pieces = (conclusions["services"][service][gpu] if gpu else conclusions["lessons"][key])["evidence"]
+        assert len(places) == len(pieces) > 0, key
+        for piece, (its, place) in zip(pieces, places, strict=True):
+            row = CATALOG["measures"][its][place]
+            assert piece["recipe"] == row["recipe"] and piece["measure"] == f"{row['service']}/{row['metric']}", key
+
+
+def test_a_metric_has_one_unit():
+    """Its figures are in one chart. Of the real-time factor, which percentile it is; of the tasks solved, how many there were."""
+    units: dict[str, set] = {}
+    for row in (row for rows in CATALOG["measures"].values() for row in rows):
+        units.setdefault(row["metric"], set()).add(row["unit"])
+    assert {metric: its for metric, its in units.items() if len(its) > 1 and not all(unit.startswith(("RTF", "solved/", "% F1")) or unit == "%" for unit in its)} == {}
+
+
+def test_what_the_conclusions_choose_was_seen_to_work():
+    """The page marks it in the states: one that works, or slowly, with that engine, for each choice."""
+    for service, gpus in CATALOG["conclusions"]["services"].items():
+        for gpu, its in gpus.items():
+            for name in filter(None, (its.get("first"), its.get("public"))):
+                recipe, model = CATALOG["recipes"][gpu][name], name.split("/")[0]
+                assert any(state["model"] == model and state["state"] in ("works", "slow") and "choice" not in state
+                           and state.get("engine") == recipe["engine"] and len({state.get("format"), recipe.get("format")} - {None}) <= 1
+                           for state in CATALOG["states"][gpu]), (service, gpu, name)
+
+
+def test_each_rule_is_said_in_some_gpu():
+    assert {name for names in REPORT["rules"].values() for name in names} == set(CATALOG["rules"])
+
+
+def test_a_catalog_with_a_fault_is_not_published(monkeypatch):
+    wrong = copy.deepcopy(CATALOG)
+    wrong["measures"]["gb10"][0].pop("method")
+    monkeypatch.setitem(site["files"].__globals__["CATALOG"], "load", lambda root: wrong)
+    with pytest.raises(SystemExit, match="lacks method"):
+        site["files"]()

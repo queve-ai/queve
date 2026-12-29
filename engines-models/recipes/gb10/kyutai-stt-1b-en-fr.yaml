@@ -1,0 +1,4 @@
+moshi-bf16-voice-captions:
+  engine: moshi
+  format: bf16
+  gpus: 1

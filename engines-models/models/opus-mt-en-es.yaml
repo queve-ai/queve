@@ -1,0 +1,7 @@
+name: Opus-MT en-es / es-en (Marian)
+short: Opus-MT en-es
+kind: translation
+parameters_b: 0.078
+license: apache-2.0
+weights:
+- repository: Helsinki-NLP/opus-mt-en-es
