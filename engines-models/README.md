@@ -36,7 +36,7 @@ platform can offer them and start them: with the GPU of each one, and the servic
 | `model` | Its name, `kind` (one of those of `vocabulary.yaml`), license and parameters, and what it `can` do with these options (`reasoning`, `tools`) |
 | `gpu` | The GPU that it is for, with its memory, and how many |
 | `engine` | Its name, version, image, digest and platform |
-| `weights` | A list: each repository with its `role` (`model`, `draft`), revision, file, format, quantization and size, if they are known |
+| `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
 | `runs_code_of_the_model` | Whether it runs code of the repository of the model |
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
@@ -76,7 +76,8 @@ not the name that the model is served with, nor the key, nor the port, nor the p
 |---|---|
 | `engine`, `version` | The engine, and its version, or the tag of its image if it has no other |
 | `image`, `digest` | Its image, and which one exactly. A short digest is all that the source says |
-| `model`, `revision`, `file` | The repository of its weights in Hugging Face, its commit, and its file if it is one |
+| `model`, `revision`, `file`, `sha256` | The repository of its weights in Hugging Face, its commit, and its file if it is one, with its SHA-256 |
+| `parts` | Its other files, if it needs several: each one with its `role` (`text_encoder`, `vae`, `projector`, `draft`), `repository`, `revision`, `file` and `sha256` |
 | `published: false` | Nobody else can download those weights |
 | `image_published: false` | Nobody else can download its image |
 | `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |

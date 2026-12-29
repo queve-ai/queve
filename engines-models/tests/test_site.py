@@ -33,7 +33,7 @@ def test_it_is_built_whole_and_always_the_same(tmp_path, capsys):
     done = build(str(tmp_path / "made"))
     assert done.returncode == 0, done.stderr
     one = {path.relative_to(tmp_path / "made").as_posix(): path.read_bytes() for path in (tmp_path / "made").rglob("*") if path.is_file()}
-    its_recipes = {f"recipes/{gpu}/{name}.json" for gpu, names in REPORT["commands"].items() for name in names}
+    its_recipes = {f"recipes/{gpu}/{name}.json" for gpu, names in REPORT["recipe_files"].items() for name in names}
     assert one == site["files"]() and set(one) == {"index.html", "data.js", "LICENSE", "recipes.json", *its_recipes}
     script = one["data.js"].decode()
     made = json.loads(script.removeprefix("window.DATA = ").removesuffix(";\n"))
@@ -134,7 +134,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     made = site["files"]()
     listed = json.loads(made["recipes.json"])
-    assert listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["commands"].values()))
+    assert listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["recipe_files"].values()))
     for its in listed["recipes"]:
         one, name = json.loads(made[its["file"]]), its["file"].removeprefix(f"recipes/{its['gpu']}/").removesuffix(".json")
         recipe = CATALOG["recipes"][its["gpu"]][name]
@@ -147,7 +147,7 @@ def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
         assert (one["engine"]["image"], one["engine"]["digest"]) == (recipe["image"], recipe["digest"])
     first = {(gpu, its["first"]) for gpus in CATALOG["conclusions"]["services"].values() for gpu, its in gpus.items() if "first" in its}
     marked = {(its["gpu"], its["file"].split("/", 2)[2].removesuffix(".json")) for its in listed["recipes"] if "first" in its.get("chosen", {})}
-    assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["commands"][gpu]}
+    assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["recipe_files"][gpu]}
 
 
 def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
@@ -158,6 +158,18 @@ def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     assert one["limits"] == {"context": 131072} and one["engine"]["platform"] == "linux/arm64" and one["runs_code_of_the_model"]
     drafts = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
     assert drafts and all(its["role"] == "draft" and "/" in its["repository"] for its in drafts)
+
+
+def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
+    wrong = copy.deepcopy(CATALOG)
+    gpu, name = next((gpu, name) for gpu, names in REPORT["recipe_files"].items() for name in names)
+    part = {"role": "vae", "repository": "owner/vae", "revision": "a" * 40, "file": "vae.safetensors", "sha256": "b" * 64}
+    wrong["recipes"][gpu][name].update(parts=[part], sha256="c" * 64)
+    assert not site["CATALOG"]["problems"](wrong)
+    weights = site["recipe_file"](gpu, name, wrong)["weights"]
+    assert weights[0]["sha256"] == "c" * 64 and part in weights
+    part["role"] = "other"
+    assert any("parts 1: role" in problem for problem in site["CATALOG"]["problems"](wrong))
 
 
 def test_a_recipe_has_its_command_or_what_it_lacks():

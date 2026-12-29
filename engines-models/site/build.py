@@ -121,9 +121,9 @@ def _limits(engine: str, options: list[str]) -> dict:
 
 def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     """Each repository that the engine loads, with its role. The first one is the model."""
-    main = {"role": "model", "repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "format", "quantization") if key in recipe}}
+    main = {"role": "model", "repository": recipe["model"], **{key: recipe[key] for key in ("revision", "file", "sha256", "format", "quantization") if key in recipe}}
     size = next((its["size_gb"] for its in model.get("weights", []) if its["repository"] == recipe["model"] and "size_gb" in its), None)
-    found = [main if size is None or "file" in recipe else {**main, "size_gb": size}]
+    found = [main if size is None or "file" in recipe else {**main, "size_gb": size}, *recipe.get("parts", [])]
     speculative = _value(options, "--speculative-config")
     draft = json.loads(speculative).get("model") if speculative else _value(options, "--spec-draft-model", "--speculative-draft-model-path")
     return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
@@ -301,7 +301,8 @@ def report(catalog: dict, texts: dict) -> dict:
         "short": {gpu: SHORT.get(gpu, card["name"]) for gpu, card in catalog["gpus"].items()},
         "lacks": {gpu: {name: missing for name, missing in its.items() if missing} for gpu, its in recipes.items()},
         "commands": {gpu: {name: command(catalog["recipes"][gpu][name]) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
-        "recipe_files": {gpu: {name: recipe_file(gpu, name, catalog) for name, missing in its.items() if not missing} for gpu, its in recipes.items()},
+        "recipe_files": {gpu: {name: recipe_file(gpu, name, catalog) for name, missing in its.items() if set(missing) <= {"launch"}}
+                         for gpu, its in recipes.items()},
         "evidence": _evidence(catalog),
         "metrics": _metrics(catalog, texts),
         "faults": _faults(catalog),

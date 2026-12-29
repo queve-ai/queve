@@ -81,7 +81,7 @@ def test_with_what_command_a_model_is_started(opened, site):
     page.locator("main .command .btn").nth(1).click()
     assert json.loads(page.evaluate("getSelection().toString()")) == report["recipe_files"][gpu][name]
 
-    gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items())
+    gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items() if its != ["launch"])
     page = opened(f"recipes/{gpu}/{name}")
     expect(page.locator("main")).to_contain_text(report["texts"]["lacks"][missing])
     expect(page.locator("main pre")).to_have_count(0)
