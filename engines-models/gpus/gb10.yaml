@@ -9,8 +9,8 @@ to_know:
   start the largest one last
 - 'Leave 10 GB or more free once all has started: with use, the memory grows, and the kernel kills processes without a word in the log
   of the engine'
-- With vLLM, Qwen4 keeps a table of 33.5 GB pinned in the memory of the machine. It counts in --gpu-memory-utilization, and docker stats
-  does not show it (fault 28)
+- With vLLM, Qwen4 keeps a table of about 20 GB pinned in the memory of the machine (33.5 GB of shared memory in use with the model
+  loaded). It counts in --gpu-memory-utilization, and docker stats does not show it (fault 28)
 - 'nvidia-smi does not say how much memory of the GPU is in use: look at that of the machine'
 - The images must be for arm64. CTranslate2 has no packages for it with CUDA, so Speaches runs Whisper on the processor; vLLM runs it
   on the GPU
