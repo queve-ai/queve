@@ -375,19 +375,18 @@ services:
     tesla-v100s:
       first: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0
       others:
-      - {recipe: cohere-transcribe-2.0/transformers, when: the hours of stability measured matter more than the speed}
       - {recipe: whisper-large-v3-turbo/speaches, when: the marks of time of verbose_json are needed}
       why: >-
         The fewest errors, the same as in Transformers and much faster, in little memory and with an image that anyone can
-        download. It only takes WAV: any other format has to be converted before.
+        download. Nothing failed in 4 hours. It only takes WAV: any other format has to be converted before.
       evidence:
       - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/x_real_time, condition: 285 min}
+      - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/stability_failed_requests}
       - {recipe: cohere-transcribe-2.0/transformers, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/transformers, measure: stt/x_real_time}
       - {recipe: whisper-large-v3-turbo/speaches, measure: stt/wer_es}
       - {recipe: whisper-large-v3-turbo/speaches, measure: stt/x_real_time, condition: with 8 at once}
-      not_measured: Hours of stability in audio.cpp
       date: '2026-12-29'
   diarization:
     h100-nvl:
