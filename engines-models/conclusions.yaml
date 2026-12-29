@@ -1061,12 +1061,17 @@ services:
       not_measured: Hours of use of sd.cpp with videos
       date: '2026-12-29'
     tesla-v100s:
-      first: wan2.2-ti2v-5b/wan2.2-fp16
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
+      others:
+      - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, when: 'the 5 s of the model are wanted in one go: about the same speed, and it fills the GPU'}
       why: >-
-        The only one that fits, and slow: it is for videos that can wait. This GPU is better used for language.
+        The only model that fits, and slow: about 20 minutes for 3.4 s of video, for videos that can wait. This image can be
+        downloaded, and leaves part of the GPU free. By eye, on another GPU, its videos are rather bad: this machine is
+        better used for something else.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
       - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, measure: video/s_per_video_720p_121}
-      date: '2026-12-28'
+      date: '2026-12-29'
   music:
     h100-nvl:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
@@ -1131,19 +1136,23 @@ services:
       not_measured: 'By ear, ACE-Step in audio.cpp. Hours of use of it'
       date: '2026-12-29'
     tesla-v100s:
-      first: ace-step-1.5-xl-turbo/queve-music-fp32
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, when: 'the words have to be understood a little better: the same model, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is slower
-        than real time. By ear they were compared only on the RTX, and it was a draw. Its engine is the music service of
-        queve, whose image is not published.
+        than real time. By ear they were compared only on the RTX, and it was a draw. Its image can be
+        downloaded.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/s_per_audio_minute}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
-      date: '2026-12-28'
+      date: '2026-12-29'
   search:
     tesla-v100s:
       first: bge-m3/infinity-0.0.80-together
