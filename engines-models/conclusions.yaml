@@ -854,17 +854,18 @@ services:
       not_measured: The hours of stability with the official image; those of the evidence are of the one compiled here
       date: '2026-12-29'
     tesla-v100s:
-      first: ovisocr3/1cat-vllm-1.6.1-direct
+      first: ovisocr3/1cat-vllm-1.6.1-public-image-direct
       others:
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, when: 'the GPU is shared: it needs very little memory. Not in 1Cat, where its text comes out broken'}
       why: >-
         The fastest, and as right as the others, with each page straight to the engine and several at once.
       evidence:
-      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/f1_words}
-      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-public-image-direct, measure: ocr/f1_words}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-public-image-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/stability_failed_requests}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/f1_words}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/pages_per_min}
-      date: '2026-12-28'
+      date: '2026-12-29'
   classification:
     h100-nvl:
       first: clef-flash/sglang-dev-clef-bf16
