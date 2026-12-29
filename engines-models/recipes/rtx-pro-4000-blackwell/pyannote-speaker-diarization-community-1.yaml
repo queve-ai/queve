@@ -5,6 +5,7 @@ pyannote-4.2.0-bf16:
   revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
   format: bf16
   gpus: 1
+  note: Its weights are given on Hugging Face to who accepts their conditions, with a token
 pyannote-fp32-voice-diarization:
   engine: pyannote
   image_published: false
@@ -12,3 +13,4 @@ pyannote-fp32-voice-diarization:
   revision: 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee
   format: fp32
   gpus: 1
+  note: Its weights are given on Hugging Face to who accepts their conditions, with a token
