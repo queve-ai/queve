@@ -478,6 +478,9 @@ function viewRecipe(g, model, name) {
   const whole = Object.keys(D.commands[g] ?? {}).filter(n => n.startsWith(model + "/")), chosen = CONCLUSIONS.filter(c => c.gpu === g && [c.first, c.public, ...(c.others ?? []).map(o => o.recipe)].includes(key));
   const row = (label, html) => `<dt>${label}</dt><dd>${html}</dd>`, or = v => v === undefined ? `<span class="muted">${T("unknown")}</span>` : `<code>${esc(v)}</code>`;
   const asData = D.recipe_files[g][key] ? `<details><summary>${T("json_title")}</summary><p>${T("json_sub", { file: esc(`recipes/${g}/${key}.json`) })}</p><div class="command"><pre tabindex="0">${esc(JSON.stringify(D.recipe_files[g][key], null, 2))}</pre><button class="btn">${T("copy")}</button></div></details>` : "";
+  // A draft has no address: what it says still changes.
+  const address = D.recipe_files[g][key] && EDITION && !D.version.draft ? `<div class="card small" id="address"><p><b>${T("address_title")}.</b> ${T("address_sub")}</p>
+        <div class="command"><pre tabindex="0">${esc(`${D.version.site}${EDITION.version}/recipes/${g}/${key}.json`)}</pre><button class="btn">${T("copy")}</button></div></div>` : "";
   return `<div class="card gpu" style="--c:${color(g)}"><div class="small muted">${T("recipe_title")} · <a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a></div>
       <h2 style="margin:2px 0 8px"><a href="#models/${esc(model)}">${esc(modelName(model))}</a> · ${esc(name)}</h2>${marks(r)}
       <dl class="small facts">${row(T("engine"), esc(engineOf(r)))}${row(T("image"), or(r.image))}${row(T("digest"), or(r.digest))}
@@ -488,7 +491,7 @@ function viewRecipe(g, model, name) {
         ${r.request ? row(T("request"), `<code>${esc(JSON.stringify(r.request))}</code>`) : ""}
         ${r.note ? row(T("note"), said(r.note)) : ""}
         ${chosen.length ? row(T("chosen_for"), chosen.map(c => `<a href="#gpus/${esc(g)}/${esc(c.service)}">${esc(serviceName(c.service))}</a>`).join(", ")) : ""}</dl></div>
-    <h3>${T("how_start")}</h3>${cmd ? `<div class="card small"><p>${T("command_sub")}${r.note ? ` <b>${T("command_note")}</b>` : ""}</p>
+    <h3>${T("how_start")}</h3>${address}${cmd ? `<div class="card small"><p>${T("command_sub")}${r.note ? ` <b>${T("command_note")}</b>` : ""}</p>
         <div class="command"><pre tabindex="0" id="command">${esc(cmd)}</pre><button class="btn">${T("copy")}</button></div>
         ${r.engine === "llama.cpp" ? `<p>${T("command_llama", { file: esc(r.file), revision: esc(r.revision) })}</p>` : ""}${r.engine === "vllm-omni" ? `<p>${T("command_omni")}</p>` : ""}${/"model":/.test(r.options) ? `<p>${T("command_draft")}</p>` : ""}
         ${asData}</div>`

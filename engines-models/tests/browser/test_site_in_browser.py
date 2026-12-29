@@ -107,6 +107,22 @@ def test_the_names_in_the_charts_are_whole(opened, site, width):
         assert names.evaluate_all("all => all.filter(one => one.textContent.includes('…') || one.getBBox().x < 0).map(one => one.textContent)") == [], view
 
 
+@pytest.mark.parametrize("draft", [False, True])
+def test_a_published_recipe_has_an_address_to_give_to_a_platform(opened, site, draft):
+    gpu, name = next((gpu, name) for gpu, its in site["report"]["recipe_files"].items() for name in its)
+    page = opened()
+    page.add_init_script(f"""let data; Object.defineProperty(window, "DATA", {{ get: () => data, set: given => {{ data = given;
+        Object.assign(data.version, {{ draft: {str(draft).lower()}, editions: [{{ version: "1.1", date: "2027-01-31", changes: "New", digest: "0" }}] }}); }} }});""")
+    page.goto(page.url.split("#")[0] + f"#recipes/{gpu}/{name}")
+    page.reload()
+    address = page.locator("#address pre")
+    if draft:
+        expect(page.locator("main h3").first).to_be_visible()
+        expect(address).to_have_count(0)
+    else:
+        expect(address).to_have_text(f"https://queve-ai.github.io/queve/models/1.1/recipes/{gpu}/{name}.json")
+
+
 @pytest.mark.parametrize("draft, says", [(False, "Version 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since version 1.1")])
 def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page = opened()

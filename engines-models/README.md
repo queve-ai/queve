@@ -28,6 +28,9 @@ the data that it was made of, and `python3 engines-models/site/build.py --digest
 Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, and `recipes.json` is the list of all of them, so that any
 platform can offer them and start them: with the GPU of each one, and the services in which it is chosen (`chosen`).
 
+The page of a recipe gives its address, for a platform that takes it instead of the command. It is that of the published edition, in a
+folder of its own that never changes, so the same address always starts the same thing; a draft has none.
+
 | Field | What it is |
 |---|---|
 | `format` | `queve-recipe/1`; that of the list, `queve-recipes/1` |

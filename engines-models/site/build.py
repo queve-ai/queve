@@ -35,6 +35,8 @@ SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s"
 ARM = {"gb10"}
 # Who makes this report: a program that reads several lists says of whom each recipe is.
 PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
+# Where each published edition is, in a folder of its own that never changes: a recipe has an address for ever.
+ADDRESS = "https://queve-ai.github.io/queve/models/"
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
@@ -206,7 +208,7 @@ def version(catalog: dict) -> dict:
     """What the page says of itself: its edition, whether the data are still those of that edition, and its digest."""
     published, now = editions(), digest()
     return {"digest": now, "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows),
-            "editions": published, "draft": not published or published[0]["digest"] != now}
+            "editions": published, "draft": not published or published[0]["digest"] != now, "site": ADDRESS}
 
 
 def new_edition(number: str, changes: str, today: str) -> None:
