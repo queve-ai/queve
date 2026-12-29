@@ -154,6 +154,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "weights": _weights(recipe, model, options),
         "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        **({"request": recipe["request"]} if "request" in recipe else {}),
         "runs_code_of_the_model": "--trust-remote-code" in options,
         **({"limits": limits} if (limits := _limits(engine, options)) else {}),
         "measured": {"figures": len(rows), **({"date": max(row["date"] for row in rows)} if rows else {}),

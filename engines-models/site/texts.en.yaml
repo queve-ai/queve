@@ -215,6 +215,7 @@ ui:
   file: File
   gpus: GPUs
   environment: Variables
+  request: In each request
   quantization: Quantization
   version_of: Version
   no_options: None

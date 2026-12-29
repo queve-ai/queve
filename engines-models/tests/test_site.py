@@ -131,6 +131,16 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
 
 
+def test_a_program_reads_what_each_request_has_to_carry():
+    made = site["files"]()
+    for gpu, recipes in CATALOG["recipes"].items():
+        for name, recipe in recipes.items():
+            if f"recipes/{gpu}/{name}.json" in made:
+                assert json.loads(made[f"recipes/{gpu}/{name}.json"]).get("request") == recipe.get("request")
+    assert json.loads(made["recipes/rtx-pro-4000-blackwell/ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16.json"])["request"] == {
+        "options": {"shift": "3.0", "use_cot_caption": "false"}}
+
+
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     made = site["files"]()
     listed = json.loads(made["recipes.json"])

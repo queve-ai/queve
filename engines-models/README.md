@@ -38,6 +38,7 @@ platform can offer them and start them: with the GPU of each one, and the servic
 | `engine` | Its name, version, image, digest and platform |
 | `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
+| `request` | What each request has to carry, if anything: fields to add to its JSON body, with the values that were measured |
 | `runs_code_of_the_model` | Whether it runs code of the repository of the model |
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
 | `measured` | How many figures of it there are, of which date, and the most memory of the GPU |
@@ -86,6 +87,7 @@ not the name that the model is served with, nor the key, nor the port, nor the p
 | `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |
 | `gpus` | How many GPUs it uses at once |
 | `options`, `environment` | The options of the command line, and the variables. `partial: true`: it had more options, that are not known. `options: ''`: it has none |
+| `request` | The fields that the body of each request had when measured, if they are not the defaults of the engine and the result depends on them |
 | `note` | What it takes to use it or to read it |
 
 **A field that is not there is not known.** Most of the recipes of the study only say their engine and their format: they
