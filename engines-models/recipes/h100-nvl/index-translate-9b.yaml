@@ -11,3 +11,18 @@ vllm-0.35.0-bf16-voice-translation:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
   note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
+vllm-0.35.0-bf16-official-translation:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: IndexTeam/Index-Translate-9B
+  revision: 4e06279e62352dab96bbeb6fa0579bca5e822d75
+  format: bf16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 8192
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The official image with the options of the recipe of the voice tests, that had some audio packages more. Its quality
+    is measured there

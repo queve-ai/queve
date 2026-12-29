@@ -487,6 +487,7 @@ services:
       others:
       - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, when: 'speech has to start at once, as in a conversation'}
       - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, when: 'the GPU is shared and short sentences have to come at once. In Spanish it needs its phonemes corrected, in an image that is not published'}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, when: 'one request at a time is enough: as well understood, in a quarter of the memory, with an image that anyone can download. It makes no dialogues'}
       why: >-
         As well understood as any other, and faster than real time. It also makes dialogues with cloned voices, one turn
         at a time.
@@ -497,7 +498,9 @@ services:
       - {recipe: qwen3-tts-12hz-0.6b/vllm-omni-0.34.0-bf16-voice-tts, measure: tts/sessions_slo}
       - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/sentences_per_min, condition: 1 at once}
       - {recipe: kokoro-82m/speaches-0.8.3-onnx-spanish, measure: tts/wer_round_trip}
-      date: '2026-12-28'
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/wer_round_trip}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
+      date: '2026-12-29'
     tesla-v100s:
       first: voxcpm2/pytorch-fp16
       others:
@@ -563,30 +566,34 @@ services:
       date: '2026-12-28'
   translation:
     h100-nvl:
-      first: index-translate-9b/vllm-0.35.0-bf16-voice-translation
+      first: index-translate-9b/vllm-0.35.0-bf16-official-translation
       others:
       - {recipe: index-translate-2b/vllm-0.35.0-bf16-voice-translation, when: there is little memory left}
       why: >-
         The best translation from Spanish to English of those measured, and it holds as many people as the small ones.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: index-translate-9b/vllm-0.35.0-bf16-official-translation, measure: translation/tok_s_total}
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
       - {recipe: index-translate-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
       not_measured: Other pairs of languages with it
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: salamandrata-2b/vllm-0.35.0-bf16-voice-translation
+      first: salamandrata-2b/vllm-0.35.0-bf16-official-translation
       others:
       - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, when: it does not have to be live}
       why: >-
         It holds as many as the bench has, and it translates about as well as larger ones that do not keep up here.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: salamandrata-2b/vllm-0.35.0-bf16-official-translation, measure: translation/tok_s_total}
       - {recipe: salamandrata-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
       - {recipe: salamandrata-2b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
       - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, measure: translation/sessions_slo}
       - {recipe: salamandrata-7b/vllm-0.35.0-bf16-voice-translation, measure: translation/comet}
       not_measured: Other pairs of languages with it
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       others:
       - {recipe: index-translate-9b/vllm-0.35.0-bf16-voice-translation, when: it does not have to be live}
@@ -677,20 +684,22 @@ services:
       date: '2026-12-28'
   minutes:
     h100-nvl:
-      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-minutes
       others:
       - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, when: 'a judge that is not of its own family is wanted: it scored the same'}
       why: >-
         Faithful and complete minutes, and the fastest of the good ones. The model that scored the minutes is Qwen3.6
         itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-minutes, measure: minutes/tok_s_total}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/judge_coverage}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
       - {recipe: gemma-4-31b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time}
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes
       others:
@@ -707,20 +716,22 @@ services:
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes
+      first: gemma-4-e4b/vllm-0.35.0-bf16-official-minutes
       others:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, when: keeping the points matters more than the time}
       why: >-
         The best scored of those that fit, and the fastest. It keeps few of the points of the reference: Ministral keeps
         more, and it is much slower. The model that scored the minutes is Qwen3.6 itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-official-minutes, measure: minutes/tok_s_total}
       - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/judge_coverage}
       - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-e4b/vllm-0.35.0-bf16-voice-minutes, measure: minutes/reference_recall}
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/reference_recall}
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time, condition: AMI meetings}
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes
       others:
@@ -741,19 +752,21 @@ services:
       date: '2026-12-28'
   live_minutes:
     h100-nvl:
-      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes
+      first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-live-minutes
       others:
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, when: there are more meetings at once than Qwen3.6 holds}
       why: >-
         The most complete ones while the meeting goes on, for many meetings at once. The model that scored the minutes
         is Qwen3.6 itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-live-minutes, measure: live_minutes/tok_s_total}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_coverage}
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes
       why: >-
@@ -766,19 +779,21 @@ services:
       - {recipe: qwen3.6-35b-a3b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes
+      first: granite-4.2-8b/vllm-0.35.0-bf16-official-live-minutes
       others:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, when: 'covering more matters more than being faithful, with few meetings'}
       why: >-
         The most faithful, and it holds as many meetings as the bench has. The model that scored the minutes is Qwen3.6
         itself, and there were few meetings.
+        Its quality was measured with the same engine and options, and the image that anyone can download runs it.
       evidence:
+      - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-official-live-minutes, measure: live_minutes/tok_s_total}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: granite-4.2-8b/vllm-0.35.0-bf16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes
       why: >-
@@ -956,21 +971,21 @@ services:
       - {recipe: flux2-klein-4b/vllm-omni-0.34.0, measure: image/images_per_hour}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: z-image-turbo/diffusers-bf16
+      first: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, when: there are many images to make}
+      - {recipe: z-image-turbo/diffusers-bf16, when: 'there is less memory left, and time does not matter'}
       - {recipe: flux2-klein-4b/diffusers-bf16, when: speed matters and the image has no text}
       why: >-
-        The best text in the image, and it leaves memory free. In stable-diffusion.cpp it is twice as fast, with a
-        little worse text.
+        Twice as fast as in Diffusers, with an image that anyone can download. It writes the text of the posters about as
+        well: all of it in 14 of 30, against 15. A request to edit an image stops its server: do not send them to it.
       evidence:
       - {recipe: z-image-turbo/diffusers-bf16, measure: image/text_similarity}
       - {recipe: z-image-turbo/diffusers-bf16, measure: image/s_per_image}
-      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/text_similarity}
-      - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/s_per_image}
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/text_similarity}
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/text_similarity}
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
       first: z-image-turbo/sd.cpp-gguf-q8_0
       others:

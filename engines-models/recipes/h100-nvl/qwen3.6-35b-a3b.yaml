@@ -58,3 +58,33 @@ vllm-0.35.0-fp8-voice-live-minutes:
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
     VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
   note: Its image is vllm/vllm-openai:v0.35.0 with soundfile, librosa and soxr. It is not published
+vllm-0.35.0-fp8-official-minutes:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --kv-cache-dtype fp8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The official image with the options of the recipe of the voice tests, that had some audio packages more. Its quality
+    is measured there
+vllm-0.35.0-fp8-official-live-minutes:
+  engine: vllm
+  version: 0.35.0
+  image: vllm/vllm-openai:v0.35.0
+  digest: sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+  model: Qwen/Qwen3.6-35B-A3B-FP8
+  revision: c653bba46dfa06e9658dcc0b0dc87fe4685f14a2
+  format: fp8
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --kv-cache-dtype fp8
+  environment:
+    VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: '200'
+    VLLM_MAX_AUDIO_DECODE_DURATION_S: '7200'
+  note: The official image with the options of the recipe of the voice tests, that had some audio packages more. Its quality
+    is measured there
