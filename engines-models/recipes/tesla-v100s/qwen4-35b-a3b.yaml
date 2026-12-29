@@ -297,6 +297,6 @@ llama.cpp-b13099-gguf-q4_k_m-volta:
     16 --max-num-batched-tokens 4096 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder
     --speculative-config '{"method":"mtp","num_speculative_tokens":4}' --default-chat-template-kwargs '{"enable_thinking":true}'
     --scheduling-policy priority
-  note: 'It has no measures of its own: those with these weights are of version 1.6.0 of the engine, and those of the public
+  note: 'It was started with the published weights, downloaded again, and it answered in Spanish, with a call to a tool. It has no measures of its own: those with these weights are of version 1.6.0 of the engine, and those of the public
     image, with the weights of RadixArk. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
     Apache-2.0, merged in RadixArk/Qwen4-35B-A3B-NVFP4, revision b5e5f103d0413640b83981af5b9cb932fd0e6d53'

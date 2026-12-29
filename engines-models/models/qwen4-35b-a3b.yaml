@@ -4,6 +4,8 @@ parameters_b: 56.8
 active_b: 3
 license: apache-2.0
 note: >-
+  1Cat-vLLM reads its table of n-grams from its files while it answers: until they are in the memory of the machine it wrote more
+  than ten times slower, the first time after a download and with a slow disk. Reading the files once before avoids it.
   35 B nominal; its files declare 56.8 B because they include the tables of embeddings per layer. Mixture of experts.
   vLLM 0.35.0 does not have it: use its image qwen4. 1Cat-vLLM does not load a LoRA with it, so it is merged into the weights of queve-ai (fault 27).
   Its compatible tokenizer marks <think> and <tool_call> as special, and an engine that leaves the special ones out gives an empty
