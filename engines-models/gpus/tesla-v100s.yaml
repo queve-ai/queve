@@ -15,7 +15,7 @@ to_know:
 - What is published in BF16 goes in FP16 and, if it gives NaN (ACE-Step, Qwen3-TTS 0.6B), in FP32
 - 'The image queveai/vllm-volta:1.6.1 does not transcribe: the model starts, but each request fails with «Invalid or unsupported
   audio file», because it has no libraries for audio'
-- 'That image has 1Cat-vLLM 1.6.1, under Apache 2.0, and only does for Volta. From the 2.0 on, the project is another engine,
+- 'That image has 1Cat-vLLM 1.6.1, under Apache 2.0, and is only for Volta. From the 2.0 on, the project is another engine,
   1CatRT, whose license is not open source'
 - 'That image is 5.5 GB to download and 17 GB on the disk. The first start compiles its kernels: from 3 to 5 minutes with
   Qwen3.6, and from 6 to 10 with Qwen4. Keep /root/.cache/vllm in a volume'
