@@ -169,6 +169,14 @@ def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["recipe_files"][gpu]}
 
 
+@pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["commands"].items() for name in names])
+def test_the_file_of_a_recipe_asks_for_the_same_limits_of_the_container_as_its_command(gpu, name):
+    words, asked = shlex.split(REPORT["commands"][gpu][name].replace("\\\n", "")), REPORT["recipe_files"][gpu][name].get("container", {})
+    given = {option: words[words.index(option) + 1] for option in ("--ulimit", "--shm-size") if option in words}
+    assert given == {**({"--ulimit": f"memlock={asked['memlock']}"} if "memlock" in asked else {}),
+                     **({"--shm-size": f"{asked['shared_memory_gb']}g"} if "shared_memory_gb" in asked else {})}
+
+
 def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     file = lambda gpu, name: REPORT["recipe_files"][gpu][name]  # noqa: E731
     one = file("rtx-pro-4000-blackwell", "qwen4-35b-a3b/llama.cpp-b13642-gguf-ud-iq4_xs-multilingual")
