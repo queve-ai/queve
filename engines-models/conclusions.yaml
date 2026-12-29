@@ -365,15 +365,15 @@ services:
       first: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16
       others:
       - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, when: speed or memory matter more than the last errors}
-      - {recipe: whisper-large-v3-turbo/speaches-latest-cuda-6ec12ebf, when: a language that Cohere does not have is needed}
+      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-cuda, when: a language that Cohere does not have is needed}
       why: >-
         The fewest errors in Spanish and several times the speed of Whisper.
       evidence:
       - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/vllm-cohere-asr-v2-bf16, measure: stt/x_real_time}
       - {recipe: cohere-transcribe-2.0-nano/vllm-bf16, measure: stt/x_real_time}
-      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-ct2, measure: stt/wer_es}
-      - {recipe: whisper-large-v3-turbo/speaches-latest-cuda-6ec12ebf, measure: stt/x_real_time}
+      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-cuda, measure: stt/wer_es}
+      - {recipe: whisper-large-v3-turbo/speaches-0.8.3-cuda, measure: stt/x_real_time}
       date: '2026-12-29'
     tesla-v100s:
       first: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0
@@ -537,16 +537,16 @@ services:
     rtx-pro-4000-blackwell:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions
       others:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, when: 'more people speak at once, and errors are accepted'}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, when: 'more people speak at once, and errors are accepted'}
       why: >-
         It gets far fewer words wrong in Spanish than Nemotron, but it holds very few people who speak at once.
       evidence:
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/wer_es}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/wer_es, condition: 8 sessions}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms
       why: >-
