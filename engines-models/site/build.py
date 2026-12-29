@@ -133,7 +133,9 @@ def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     found = [main if size is None or "file" in recipe else {**main, "size_gb": size}, *recipe.get("parts", [])]
     speculative = _value(options, "--speculative-config")
     draft = json.loads(speculative).get("model") if speculative else _value(options, "--spec-draft-model", "--speculative-draft-model-path")
-    return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
+    if not draft or draft == recipe["model"] or any(part["role"] == "draft" for part in found):
+        return found
+    return [*found, {"role": "draft", "repository": draft}]
 
 
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:

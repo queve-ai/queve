@@ -142,6 +142,11 @@ def test_a_program_reads_what_each_request_has_to_carry():
         "options": {"shift": "3.0", "use_cot_caption": "false"}}
 
 
+def test_a_draft_in_its_own_file_is_said_once():
+    weights = json.loads(site["files"]()["recipes/tesla-v100s/qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official.json"])["weights"]
+    assert [its["role"] for its in weights] == ["model", "draft"] and weights[1]["file"] == "mtp-Qwen4-35B-A3B-Q8_0.gguf"
+
+
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     made = site["files"]()
     listed = json.loads(made["recipes.json"])

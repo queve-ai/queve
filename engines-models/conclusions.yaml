@@ -197,17 +197,17 @@ services:
     tesla-v100s:
       first: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-lora1.0-2gpu-public-image
       others:
-      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, when: there is only one GPU and one or two agents}
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official, when: there is only one GPU and one or two agents}
       why: >-
         The weights are those of Qwen4 with a language LoRA merged: far fewer words of other languages in Spanish, and
-        the same size. Two GPUs solve almost every task, up to eight agents at once. In one GPU its window is too
-        small with 1Cat, and with llama.cpp it does far fewer tasks per hour. The eight sessions on their own were
-        measured with the original weights; six batches, with both, and they solve the same. The public image was measured
-        for six hours with four agents and 16 people, with the original weights and without failures; the rest is of version
+        the same size. Two GPUs solve almost every task, up to eight agents at once. In one GPU its window is too small
+        with 1Cat, and with llama.cpp it does far fewer tasks per hour. The eight sessions on their own were measured
+        with the original weights; six batches, with both, and they solve the same. The public image was measured for
+        six hours with four agents and 16 people, with the original weights and without failures; the rest is of version
         1.6.0 of the engine.
       evidence:
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: 'scale 1.0'}
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: languages/leaks_es, condition: 'without reasoning'}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora-mtp4-2gpu, measure: languages/leaks_es, condition: scale 1.0}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: languages/leaks_es, condition: without reasoning}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-lora1.0-mtp4-2gpu, measure: agents/solved_6_seeds}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_6_seeds}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: agents/solved_8_sessions, condition: cap 120 min per task}
@@ -216,9 +216,8 @@ services:
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-priority-seed1, measure: chat/stability_failed_requests}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, measure: agents/solved_1_sessions}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp, measure: agents/tasks_per_hour}
-      not_measured: >-
-        Eight sessions on their own, and the tasks per hour with the pair full, with the merged weights; and the merged
-        weights in the public image
+      - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official, measure: agents/solved_2_sessions}
+      not_measured: 'Eight sessions on their own, and the tasks per hour with the pair full, with the merged weights; and the merged weights in the public image'
       date: '2026-12-29'
   documents:
     h100-nvl:
@@ -741,7 +740,7 @@ services:
     tesla-v100s:
       first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes
       others:
-      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, when: there are four GPUs}
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-public-image-minutes, when: there are four GPUs}
       why: >-
         Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. Nemotron Bolt E4B
         scored the same, and with the same jobs at once it is no faster. The model that scored the minutes is Qwen3.6
@@ -753,7 +752,7 @@ services:
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/reference_recall}
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/reference_recall}
-      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/x_real_time}
+      - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
       date: '2026-12-29'

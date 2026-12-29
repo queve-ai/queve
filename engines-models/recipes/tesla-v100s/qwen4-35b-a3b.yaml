@@ -1,3 +1,27 @@
+llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: ggml-org/Qwen4-35B-A3B-GGUF
+  revision: 06c1bf24df22f0045948928730f4ac8169a81f30
+  file: Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+  parts:
+  - role: draft
+    repository: ggml-org/Qwen4-35B-A3B-GGUF
+    revision: 06c1bf24df22f0045948928730f4ac8169a81f30
+    file: mtp-Qwen4-35B-A3B-Q8_0.gguf
+    sha256: 665a2bdff3350c3fece326cb27c93d181ef1a24eeaf7490cc07b9127714ab0e4
+  format: gguf
+  quantization: Q4_K_M; MTP
+  gpus: 1
+  options: -ngl 999 -fa on --jinja --metrics -c 524288 -np 4 -b 2048 -ub 512 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp
+    --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-draft-n-max 3
+  environment:
+    CUDA_CACHE_PATH: /cuda
+    CUDA_CACHE_MAXSIZE: '4294967296'
+  note: 'The official image has no kernels for Volta and compiles them when it starts: /cuda has to be a volume, so that it
+    does it only once'
 1cat-vllm-1.6.1-nvfp4-2gpu-public-image-vision:
   engine: 1cat-vllm
   version: 1.6.1
