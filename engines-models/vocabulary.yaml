@@ -203,6 +203,7 @@ metrics:
   solved_no_limit: Agent tasks solved without a time limit per task
   solved_round: Agent tasks solved in rounds of 20 with chat and RAG at the same time
   solved_window_Nk: Agent tasks solved with a window of N thousand tokens
+  songs_preferred: Songs with lyrics that one listener preferred by ear to those of another model, without knowing which was which
   stability_failed_requests: Requests that failed in a test of hours
   tasks_per_hour: Agent tasks solved per hour
   tasks_per_hour_no_limit: The same, without a time limit per task

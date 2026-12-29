@@ -363,6 +363,7 @@ metrics:
   solved_no_limit: Agent tasks solved without a time limit
   solved_round: Agent tasks solved per round
   solved_window_Nk: Agent tasks solved with a window of {n}K
+  songs_preferred: Songs preferred by ear
   stability_failed_requests: Failed requests in the test of stability
   tasks_per_hour: Agent tasks solved per hour
   tasks_per_hour_no_limit: Agent tasks per hour without a time limit

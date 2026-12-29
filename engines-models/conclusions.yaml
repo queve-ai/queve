@@ -1033,7 +1033,7 @@ services:
     h100-nvl:
       first: ace-step-1.5-xl-turbo/queve-music-bf16
       others:
-      - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         Seconds for each song, and stable for hours. HeartMuLa is much slower. Its engine is the music service of queve,
         whose image is not published.
@@ -1046,7 +1046,7 @@ services:
     gb10:
       first: ace-step-1.5-xl-turbo/queve-music-bf16
       others:
-      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       - {recipe: ace-step-1.5-turbo/queve-music-bf16, when: 'it is background music, and speed matters'}
       why: >-
         Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in the
@@ -1061,17 +1061,19 @@ services:
     rtx-pro-4000-blackwell:
       first: ace-step-1.5-xl-turbo/queve-music-bf16
       others:
-      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         For music without lyrics: seconds for each piece, no voice in any of them, and by ear it is liked as much as
-        HeartMuLa, which puts a voice in some. With lyrics, a transcriber understands it as well as HeartMuLa or better,
-        and nobody has compared them by ear yet. HeartMuLa in audio.cpp fits beside others. The engine of ACE-Step is the
-        music service of queve, whose image is not published.
+        HeartMuLa, which puts a voice in some. With lyrics, one listener who did not know the model understood both as well
+        in ten songs and preferred each in four, so the speed decides. HeartMuLa in audio.cpp fits beside others. The engine
+        of ACE-Step is the music service of queve, whose image is not published.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/pieces_without_voice, condition: by ear}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/pieces_without_voice, condition: 'without knowing the model; two'}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_piece}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/songs_preferred}
+      - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/songs_preferred}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
       - {recipe: heartmula-oss-3b/queve-music-original, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
       - {recipe: heartmula-oss-3b/audio.cpp-0.9.9-gguf-q8_0, measure: music/wer_lyrics_median, condition: 'take 1 of 3, transcribed by Whisper turbo Q8_0'}
@@ -1081,11 +1083,11 @@ services:
     tesla-v100s:
       first: ace-step-1.5-xl-turbo/queve-music-fp32
       others:
-      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: which of the two sings the lyrics better is being decided by ear'}
+      - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is slower
-        than real time. Nobody has compared them by ear yet. Its engine is the music service of queve, whose image
-        is not published.
+        than real time. By ear they were compared only on the RTX, and it was a draw. Its engine is the music service of
+        queve, whose image is not published.
       evidence:
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
