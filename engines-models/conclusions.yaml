@@ -325,17 +325,17 @@ services:
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision
       others:
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, when: there is already a pair with it}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-vision, when: there is already a pair with it}
       why: >-
         It is as right as Qwen4 and it needs half of the GPUs. Its image can be downloaded. Gemma 4 takes more people on
         one GPU, and it is less right; it was measured without a container image to download.
       evidence:
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/users_vision}
       - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/accuracy}
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/users_vision}
-      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/accuracy, condition: repetition with vision}
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/users_vision}
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/accuracy}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-vision, measure: vision/users_vision}
+      - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.1-nvfp4-2gpu-public-image-vision, measure: vision/accuracy}
       date: '2026-12-29'
   stt:
     h100-nvl:

@@ -54,8 +54,10 @@ docker run -d --gpus '"device=0,1"' --ipc=host --ulimit memlock=-1 --shm-size 8g
   --default-chat-template-kwargs '{"enable_thinking":true}'
 ```
 
-- **`--ulimit memlock=-1` is required** by 1.6.1: without it, some models keep part of their weights on disk instead of
-  in pinned memory, and the first long request is several times slower.
+- **`--ulimit memlock=-1` is required** by 1.6.1 (in Compose, `ulimits: {memlock: -1}`): without it, Qwen4 reads a table of its
+  weights from the disk instead of from pinned memory. Nothing fails: it is only several times slower, 32 tokens/s instead
+  of 178 for one person with an image, and 6.5 instead of 50 for each of eight. The log says which it is: `Enabled
+  full pinned-host PLE` is right, and `Enabled disk-mmap PLE` is the slow one.
 - Keep `/root/.cache/vllm` in a volume: the first start compiles kernels for some minutes; later starts reuse them.
 
 ### With queve-nano
