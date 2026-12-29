@@ -70,17 +70,21 @@ def test_what_can_be_put_on_a_gpu(opened, site):
 
 
 def test_with_what_command_a_model_is_started(opened, site):
-    """The second one: the model, its recipe and its command; and of one that is not whole, what it lacks."""
+    """The second one: the model, its recipe and its command; and of one that is not whole, what it lacks.
+
+    A dated edition shows before them the address of the recipe, which a draft does not have.
+    """
     report = site["report"]
     gpu, name = next((gpu, name) for gpu, names in report["commands"].items() for name in names)
     page = opened(f"models/{name.split('/')[0]}")
     link = page.locator(f'main a[href="#recipes/{gpu}/{name}"]').first
     page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
     link.click()
-    expect(page.locator("main pre").first).to_contain_text(report["commands"][gpu][name].splitlines()[0])
+    boxes = page.locator("main .command:not(#address .command)")
+    expect(boxes.locator("pre").first).to_contain_text(report["commands"][gpu][name].splitlines()[0])
     page.locator("main details").evaluate_all("all => all.forEach(one => one.open = true)")
-    assert json.loads(page.locator("main pre").nth(1).inner_text()) == report["recipe_files"][gpu][name]
-    page.locator("main .command .btn").nth(1).click()
+    assert json.loads(boxes.locator("pre").nth(1).inner_text()) == report["recipe_files"][gpu][name]
+    boxes.locator(".btn").nth(1).click()
     assert json.loads(page.evaluate("getSelection().toString()")) == report["recipe_files"][gpu][name]
 
     gpu, name, missing = next((gpu, name, its[0]) for gpu, names in report["lacks"].items() for name, its in names.items() if its != ["launch"])
