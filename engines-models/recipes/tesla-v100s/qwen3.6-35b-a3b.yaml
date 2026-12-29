@@ -1,3 +1,15 @@
+1cat-vllm-1.6.1-nvfp4-public-image-vision:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: nvidia/Qwen3.6-35B-A3B-NVFP4
+  revision: 1355db6a052410cfd62085d94b58866fd0f2c3c5
+  format: nvfp4
+  gpus: 1
+  options: --max-model-len 131072 --gpu-memory-utilization 0.95 --dtype half --trust-remote-code --tensor-parallel-size
+    1 --max-num-seqs 64 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3
+  note: 'With images: they need the vision, so it does not have --language-model-only'
 1cat-vllm-1.5.5b-nvfp4-nvidia:
   engine: 1cat-vllm
   version: 1.5.5b

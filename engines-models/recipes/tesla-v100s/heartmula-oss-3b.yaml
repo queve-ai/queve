@@ -9,7 +9,7 @@ audio.cpp-gguf-q8_0-nano:
   quantization: Q8_0
   gpus: 1
   options: ''
-  note: The package heartmula_q8_0 of audio.cpp
+  note: The package heartmula_q8_0 of audio.cpp. The style also goes in tags, in the options of each request
 queve-music:
   engine: queve-music
   image_published: false

@@ -1,0 +1,6 @@
+
+
+# Added by queveai/vllm-volta (not in 1Cat-vLLM): Transformers 5.27 asks the extractor for the audio, and this class cannot give it, so Voxtral
+# does not start. The audio is already here as an array: it is given back as it is.
+if not hasattr(MistralCommonFeatureExtractor, "fetch_audio"):
+    MistralCommonFeatureExtractor.fetch_audio = lambda self, audio, sampling_rate=None: audio

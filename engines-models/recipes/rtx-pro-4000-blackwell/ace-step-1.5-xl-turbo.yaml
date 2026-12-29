@@ -18,6 +18,10 @@ audio.cpp-0.9.9-gguf-bf16:
   quantization: BF16
   gpus: 1
   options: server --config server.json
+  request:
+    options:
+      shift: '3.0'
+      use_cot_caption: 'false'
   note: In server.json, threads 4 and a model of family ace_step, task gen and mode offline. POST /v1/audio/speech with the style in input
-    and, in options, lyrics, duration_seconds, seed, shift 3.0 and use_cot_caption false. Without the last two, that are not its
+    and, in options, lyrics, duration_seconds and seed, besides the two of request. Without those two, that are not its
     defaults, the lyrics are understood worse. Without lyrics, it is instrumental

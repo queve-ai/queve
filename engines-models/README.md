@@ -28,16 +28,21 @@ the data that it was made of, and `python3 engines-models/site/build.py --digest
 Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, and `recipes.json` is the list of all of them, so that any
 platform can offer them and start them: with the GPU of each one, and the services in which it is chosen (`chosen`).
 
+The page of a recipe gives its address, for a platform that takes it instead of the command. It is that of the published edition, in a
+folder of its own that never changes, so the same address always says the same thing; a draft has none. To start the same thing too, the
+platform has to ask for the image by its digest and for the weights by their revision.
+
 | Field | What it is |
 |---|---|
 | `format` | `queve-recipe/1`; that of the list, `queve-recipes/1` |
 | `id` | Its name, the same one in every edition |
 | `report` | Who publishes it (`publisher`), the edition, or nothing if it is a draft, and the digest of the data |
 | `model` | Its name, `kind` (one of those of `vocabulary.yaml`), license and parameters, and what it `can` do with these options (`reasoning`, `tools`) |
-| `gpu` | The GPU that it is for, with its memory, and how many |
+| `gpu` | The GPU that it is for, with its memory, its generation (`compute_capability`, as nvidia-smi says it: `12.0`), and how many |
 | `engine` | Its name, version, image, digest and platform |
 | `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
+| `request` | What each request has to carry, if anything: fields to add to its JSON body, with the values that were measured |
 | `runs_code_of_the_model` | Whether it runs code of the repository of the model |
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
 | `measured` | How many figures of it there are, of which date, and the most memory of the GPU |
@@ -67,7 +72,8 @@ python3 engines-models/site/build.py --edition 1.1 "What changes, in a sentence 
 
 The second number goes up with new models, engines or measures; the first one, when the way of measuring changes and the figures can no
 longer be compared with those of before. Once merged, it gets the tag `engines-models-v1.1` and a release in GitHub with the report as a
-file: so each version can always be read as it was. **A published version is never changed:** a correction is a new one.
+file: so each version can always be read as it was. It is also published in the site, in <https://queve-ai.github.io/engines-models/>, each
+version in a folder of its own: how, in the README of [its repository](https://github.com/queve-ai/queve-ai.github.io). **A published version is never changed:** a correction is a new one.
 
 ## A recipe
 
@@ -86,6 +92,7 @@ not the name that the model is served with, nor the key, nor the port, nor the p
 | `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |
 | `gpus` | How many GPUs it uses at once |
 | `options`, `environment` | The options of the command line, and the variables. `partial: true`: it had more options, that are not known. `options: ''`: it has none |
+| `request` | The fields that the body of each request had when measured, if they are not the defaults of the engine and the result depends on them |
 | `note` | What it takes to use it or to read it |
 
 **A field that is not there is not known.** Most of the recipes of the study only say their engine and their format: they

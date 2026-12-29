@@ -35,6 +35,8 @@ SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s"
 ARM = {"gb10"}
 # Who makes this report: a program that reads several lists says of whom each recipe is.
 PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
+# Where each published edition is, in a folder of its own that never changes: a recipe has an address for ever.
+ADDRESS = "https://queve-ai.github.io/engines-models/"
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
@@ -52,6 +54,8 @@ LAUNCH = {
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
                   ["--hf-repo {model}:{quantization}", "--host 0.0.0.0", "--port 8080"]),
     "infinity": (["-p 127.0.0.1:8000:7997", "-v models:/app/.cache"], ["v2", "--model-id {model}", "--revision {revision}"]),
+    "pyannote": (["-p 127.0.0.1:8000:8000", "-v models:/models", "-e HF_TOKEN", "-e MODEL={model}", "-e REVISION={revision}"], []),
+    "sherpa-onnx": (["-p 127.0.0.1:8000:8000", "-v models:/models", "-e MODEL={model}", "-e REVISION={revision}"], []),
 }
 
 
@@ -89,7 +93,7 @@ def command(recipe: dict) -> str:
     machine, and the volume of the weights."""
     before, after = LAUNCH[recipe["engine"]]
     image = f"{recipe['image']}@{recipe['digest']}"
-    lines = [f"docker run --gpus {recipe['gpus']}", *before,
+    lines = [f"docker run --gpus {recipe['gpus']}", *(line.format(**recipe) for line in before),
              *(f"-e {name}={shlex.quote(str(value))}" for name, value in recipe.get("environment", {}).items()),
              image, *(line.format(**{"quantization": "", **recipe}) for line in after), *_options(recipe["options"])]
     return " \\\n  ".join(lines)
@@ -133,6 +137,12 @@ def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
 
 
+def capability(card: dict) -> str:
+    """The generation of a GPU as nvidia-smi says it (compute_cap): sm_121 is 12.1."""
+    digits = card["sm"].removeprefix("sm_")
+    return f"{digits[:-1]}.{digits[-1]}"
+
+
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
     """A whole recipe with what a program needs to offer it and to start it, without reading anything else. What is not known is not in it."""
     recipe, model, card = catalog["recipes"][gpu][name], catalog["models"][name.split("/")[0]], catalog["gpus"][gpu]
@@ -148,12 +158,13 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "id": f"{gpu}/{name}",
         "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
         "model": {**{key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model}, **({"can": can} if can else {})},
-        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
+        "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "compute_capability": capability(card), "count": recipe["gpus"]},
         "engine": {"name": engine, **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe},
                    "platform": "linux/arm64" if gpu in ARM else "linux/amd64"},
         "weights": _weights(recipe, model, options),
         "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        **({"request": recipe["request"]} if "request" in recipe else {}),
         "runs_code_of_the_model": "--trust-remote-code" in options,
         **({"limits": limits} if (limits := _limits(engine, options)) else {}),
         "measured": {"figures": len(rows), **({"date": max(row["date"] for row in rows)} if rows else {}),
@@ -176,7 +187,8 @@ def index(whole: dict) -> dict:
         "format": "queve-recipes/1",
         "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"],
                    "date": None if said["draft"] else said["editions"][0]["date"], "digest": said["digest"]},
-        "gpus": {gpu: {key: card[key] for key in ("name", "memory_gb", "sm")} for gpu, card in whole["catalog"]["gpus"].items()},
+        "gpus": {gpu: {"name": card["name"], "memory_gb": card["memory_gb"], "compute_capability": capability(card)}
+                 for gpu, card in whole["catalog"]["gpus"].items()},
         "recipes": [{"id": one["id"], "file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],
                      "kind": one["model"]["kind"], "engine": one["engine"]["name"], "weights": one["weights"][0]["repository"],
                      **({"chosen": chosen[gpu, name]} if (gpu, name) in chosen else {})}
@@ -203,7 +215,7 @@ def version(catalog: dict) -> dict:
     """What the page says of itself: its edition, whether the data are still those of that edition, and its digest."""
     published, now = editions(), digest()
     return {"digest": now, "measured": max(row["date"] for rows in catalog["measures"].values() for row in rows),
-            "editions": published, "draft": not published or published[0]["digest"] != now}
+            "editions": published, "draft": not published or published[0]["digest"] != now, "site": ADDRESS}
 
 
 def new_edition(number: str, changes: str, today: str) -> None:

@@ -43,6 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN python3.12 -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 
+COPY NOTICE /usr/share/doc/vllm-volta/NOTICE
 COPY requirements.txt /tmp/requirements.txt
 RUN wheel="1cat_vllm-${ONECAT_VERSION}+cu128-cp312-cp312-linux_x86_64.whl" \
  && curl -fsSL -o "/tmp/$wheel" \
@@ -53,14 +54,20 @@ RUN wheel="1cat_vllm-${ONECAT_VERSION}+cu128-cp312-cp312-linux_x86_64.whl" \
  && pip check \
  && rm "/tmp/$wheel" /tmp/requirements.txt
 
+# The only change to the engine: three lines more, for Voxtral to start (why, in the file).
+COPY voxtral.py.append /tmp/
+RUN processor="$(python -c "import sysconfig; print(sysconfig.get_path('purelib'))")/vllm/transformers_utils/processors/voxtral.py" \
+ && cat /tmp/voxtral.py.append >> "$processor" \
+ && python -c "from vllm.transformers_utils.processors.voxtral import MistralCommonFeatureExtractor as its; assert its.fetch_audio" \
+ && rm /tmp/voxtral.py.append
+
 # No GPU at build time: check the install without importing CUDA modules.
 RUN python -c "import importlib.metadata as m; assert m.version('1cat-vllm') == '${ONECAT_VERSION}+cu128'" \
  && command -v vllm
 
 LABEL org.opencontainers.image.title="vllm-volta" \
       org.opencontainers.image.description="1Cat-vLLM ${ONECAT_VERSION} for NVIDIA Volta GPUs (SM70)" \
-      org.opencontainers.image.version="${ONECAT_VERSION}" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.version="${ONECAT_VERSION}"
 EXPOSE 8000
 ENTRYPOINT ["vllm", "serve"]
 

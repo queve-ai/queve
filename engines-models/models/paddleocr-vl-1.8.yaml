@@ -3,7 +3,9 @@ kind: ocr
 parameters_b: 0.9
 active_b: 0.9
 license: apache-2.0
-note: The recognizer; it also needs the layout model PP-DocLayoutV4
+note: >-
+  The recognizer; it also needs the layout model PP-DocLayoutV4. The image goes in a message of the chat, with the text «OCR:», and
+  temperature 0
 weights:
 - repository: PaddlePaddle/PaddleOCR-VL-1.8
   revision: 104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5

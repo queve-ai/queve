@@ -323,14 +323,14 @@ services:
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-mmproj-gpu, measure: vision/accuracy}
       date: '2026-12-28'
     tesla-v100s:
-      first: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia
+      first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision
       others:
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, when: 'more people with images on one GPU matter more than right answers, and there is no chat on it'}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, when: there is already a pair with it}
-      why: It is as right as Qwen4 and it needs half of the GPUs. The public image has not been tried with images.
+      why: It is as right as Qwen4 and it needs half of the GPUs. Its image can be downloaded.
       evidence:
-      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/users_vision}
-      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.0-nvfp4-nvidia, measure: vision/accuracy}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/users_vision}
+      - {recipe: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-vision, measure: vision/accuracy}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/users_vision}
       - {recipe: qwen4-35b-a3b/1cat-vllm-1.6.0-nvfp4-radixark-mtp4-2gpu, measure: vision/accuracy, condition: repetition with vision}
       - {recipe: gemma-4-26b-a4b-it/1cat-vllm-1.6.1-nvfp4-redhat, measure: vision/users_vision}
@@ -375,85 +375,84 @@ services:
     tesla-v100s:
       first: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0
       others:
-      - {recipe: cohere-transcribe-2.0/transformers, when: the hours of stability measured matter more than the speed}
       - {recipe: whisper-large-v3-turbo/speaches, when: the marks of time of verbose_json are needed}
       why: >-
         The fewest errors, the same as in Transformers and much faster, in little memory and with an image that anyone can
-        download. It only takes WAV: any other format has to be converted before.
+        download. Nothing failed in 4 hours. It only takes WAV: any other format has to be converted before.
       evidence:
       - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/x_real_time, condition: 285 min}
+      - {recipe: cohere-transcribe-2.0/audio.cpp-0.9.9-gguf-q8_0, measure: stt/stability_failed_requests}
       - {recipe: cohere-transcribe-2.0/transformers, measure: stt/wer_es}
       - {recipe: cohere-transcribe-2.0/transformers, measure: stt/x_real_time}
       - {recipe: whisper-large-v3-turbo/speaches, measure: stt/wer_es}
       - {recipe: whisper-large-v3-turbo/speaches, measure: stt/x_real_time, condition: with 8 at once}
-      not_measured: Hours of stability in audio.cpp
       date: '2026-12-29'
   diarization:
     h100-nvl:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-bf16, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo-bf16, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
-      first: pyannote-speaker-diarization-community-1/pyannote
+      first: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public
       others:
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, when: 'the errors matter more than the time, after a trial with your own recordings'}
       why: >-
         The one proven with real meetings, with half the errors of Nemotron 3 and in little memory. DiariZen made fewer
         errors than it, but only with one kind of synthetic meeting, and it is slower.
       evidence:
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/der}
-      - {recipe: pyannote-speaker-diarization-community-1/pyannote, measure: diarization/x_real_time}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/der}
+      - {recipe: pyannote-speaker-diarization-community-1/pyannote-4.2.0-public, measure: diarization/x_real_time}
       - {recipe: nemotron-3-diarization/nemo, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/der}
       - {recipe: pyannote-speaker-diarization-community-1/pyannote-fp32-voice-diarization, measure: diarization/der}
       - {recipe: diarizen-meeting-base/diarizen-fp32-voice-diarization, measure: diarization/x_real_time}
       not_measured: DiariZen with real meetings
-      date: '2026-12-28'
+      date: '2026-12-29'
   tts:
     h100-nvl:
       first: voxcpm2/vllm-omni-bf16
@@ -502,20 +501,22 @@ services:
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
       date: '2026-12-29'
     tesla-v100s:
-      first: voxcpm2/pytorch-fp16
+      first: voxcpm2/audio.cpp-0.9.9-gguf-q8_0
       others:
-      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, when: 'it has to be faster than real time, or with an image that anyone can download'}
+      - {recipe: voxcpm2/pytorch-fp16, when: 'dialogues, which have not been tried in audio.cpp. Slower than real time'}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, when: 'dialogues of two voices, with the whole GPU for it'}
       why: >-
-        Clear voices in little memory, but in PyTorch a little slower than real time: it is for speech that can wait. In
-        audio.cpp the same model is several times faster than real time, and its quality is only checked with a few sentences.
+        Clear voices in little memory, more than four times faster than real time, with an image that anyone can download.
+        In PyTorch the same model is slower than real time and gets more words wrong.
       evidence:
       - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/rtf}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/wer_round_trip}
+      - {recipe: voxcpm2/audio.cpp-0.9.9-gguf-q8_0, measure: tts/characters_per_s_capacity}
       - {recipe: voxcpm2/pytorch-fp16, measure: tts/wer_round_trip}
       - {recipe: voxcpm2/pytorch-fp16, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16-codec-fp32, measure: tts/rtf}
       - {recipe: moss-ttsd-v1.0/pytorch-fp16, measure: tts/wer_round_trip_dialogue}
-      not_measured: 'In audio.cpp, the bench of quality, how long it takes to start to speak, and hours of stability'
+      not_measured: 'In audio.cpp, dialogues, what people think of the voice, and hours of stability'
       date: '2026-12-29'
   captions:
     h100-nvl:
@@ -545,25 +546,28 @@ services:
       not_measured: 'More than a few minutes of clean, read speech'
       date: '2026-12-28'
     gb10:
-      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms
       why: >-
         The only one that holds several people here. It gets more words wrong than Voxtral, that does not keep up on
         this GPU.
       evidence:
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/sessions_slo}
-      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-int8-voice-captions-560ms, measure: captions/wer_es}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-int8-560ms, measure: captions/wer_es, condition: 8 sessions}
       - {recipe: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-captions, measure: captions/sessions_slo}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
     tesla-v100s:
-      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms
+      first: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms
       why: >-
         The only one that keeps up with several people, with many words wrong.
       evidence:
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/sessions_slo}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/caption_stable_p95, condition: 4 sessions}
+      - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-2.0.4-fp32-80ms, measure: captions/wer_es}
       - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/sessions_slo, condition: streams of 18 min}
       - {recipe: nemotron-3.5-asr-streaming-0.6b/sherpa-onnx-fp32-voice-captions-80ms, measure: captions/wer_es, condition: streams of 18 min}
       not_measured: 'More than a few minutes of clean, read speech'
-      date: '2026-12-28'
+      date: '2026-12-29'
   translation:
     h100-nvl:
       first: index-translate-9b/vllm-0.35.0-bf16-official-translation
@@ -608,19 +612,19 @@ services:
       - {recipe: opus-mt-en-es/transformers-fp32-voice-translation, measure: translation/comet}
       date: '2026-12-28'
     tesla-v100s:
-      first: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation
+      first: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation
       others:
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, when: it does not have to be live}
       why: >-
         The good one that holds the most people live, together with HY-MT3 1.8B, that has about the same quality.
       evidence:
-      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
+      - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-public-image-translation, measure: translation/sessions_slo}
       - {recipe: salamandrata-2b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
       - {recipe: hy-mt3-1.8b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo, condition: each sentence when it ends}
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/comet}
       - {recipe: index-translate-9b/1cat-vllm-1.6.1-bf16-voice-translation, measure: translation/sessions_slo}
       not_measured: Other pairs of languages with it
-      date: '2026-12-28'
+      date: '2026-12-29'
   translated_captions:
     h100-nvl:
       first: voxtral-mini-4b-realtime/vllm-0.35.0-bf16-voice-translated-captions
@@ -735,7 +739,7 @@ services:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-minutes, measure: minutes/x_real_time, condition: AMI meetings}
       date: '2026-12-29'
     tesla-v100s:
-      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes
       others:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, when: there are four GPUs}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, when: 'speed matters: it scored the same, and it is several times as fast'}
@@ -743,6 +747,7 @@ services:
         Well scored on one GPU. With four, Gemma 4 31B keeps many more of the points of the reference. The model that
         scored the minutes is Qwen3.6 itself, and there were few meetings.
       evidence:
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-minutes, measure: minutes/x_real_time}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_coverage}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/reference_recall}
@@ -751,7 +756,7 @@ services:
       - {recipe: gemma-4-31b/1cat-vllm-1.6.1-fp16-4gpu-voice-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/x_real_time}
       - {recipe: bolt-e4b/1cat-vllm-1.6.1-fp16-voice-minutes, measure: minutes/judge_faithfulness}
-      date: '2026-12-28'
+      date: '2026-12-29'
   live_minutes:
     h100-nvl:
       first: qwen3.6-35b-a3b/vllm-0.35.0-fp8-official-live-minutes
@@ -799,16 +804,16 @@ services:
       - {recipe: ministral-3-14b/vllm-0.35.0-fp8-voice-live-minutes, measure: live_minutes/judge_coverage}
       date: '2026-12-29'
     tesla-v100s:
-      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes
+      first: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-live-minutes
       why: >-
         As good as any of the others here, on one GPU. None of them is very faithful: somebody has to read them. The
         model that scored the minutes is Qwen3.6 itself, and there were few meetings.
       evidence:
-      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/sessions_slo}
+      - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-public-image-live-minutes, measure: live_minutes/sessions_slo}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
       - {recipe: gemma-4-e4b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_coverage}
       - {recipe: granite-4.2-8b/1cat-vllm-1.6.1-fp16-voice-live-minutes, measure: live_minutes/judge_faithfulness}
-      date: '2026-12-28'
+      date: '2026-12-29'
   ocr:
     h100-nvl:
       first: ovisocr3/vllm-0.35.0-bf16
@@ -852,17 +857,18 @@ services:
       not_measured: The hours of stability with the official image; those of the evidence are of the one compiled here
       date: '2026-12-29'
     tesla-v100s:
-      first: ovisocr3/1cat-vllm-1.6.1-direct
+      first: ovisocr3/1cat-vllm-1.6.1-public-image-direct
       others:
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, when: 'the GPU is shared: it needs very little memory. Not in 1Cat, where its text comes out broken'}
       why: >-
         The fastest, and as right as the others, with each page straight to the engine and several at once.
       evidence:
-      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/f1_words}
-      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-public-image-direct, measure: ocr/f1_words}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-public-image-direct, measure: ocr/pages_per_min_straight}
+      - {recipe: ovisocr3/1cat-vllm-1.6.1-direct, measure: ocr/stability_failed_requests}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/f1_words}
       - {recipe: paddleocr-vl-1.8/llama.cpp-gguf, measure: ocr/pages_per_min}
-      date: '2026-12-28'
+      date: '2026-12-29'
   classification:
     h100-nvl:
       first: clef-flash/sglang-dev-clef-bf16
@@ -945,14 +951,14 @@ services:
       - {recipe: nuextract3/llama.cpp-v1.1.1-gguf-q8_0, measure: extraction/memory_gb}
       date: '2026-12-28'
     tesla-v100s:
-      first: nuextract3/1cat-vllm-1.6.1
+      first: nuextract3/1cat-vllm-1.6.1-public
       why: >-
-        Many times as fast as the GGUF in llama.cpp.
+        Many times as fast as the GGUF in llama.cpp, with an image that anyone can download.
       evidence:
-      - {recipe: nuextract3/1cat-vllm-1.6.1, measure: extraction/documents_per_min}
+      - {recipe: nuextract3/1cat-vllm-1.6.1-public, measure: extraction/documents_per_min}
       - {recipe: nuextract3/llama.cpp-gguf, measure: extraction/documents_per_min}
       not_measured: Its right answers on this GPU with 1Cat
-      date: '2026-12-28'
+      date: '2026-12-29'
   image:
     h100-nvl:
       first: z-image-turbo/vllm-omni-0.34.0-bf16
@@ -992,89 +998,118 @@ services:
       - {recipe: flux2-klein-4b/diffusers-bf16, measure: image/s_per_image}
       date: '2026-12-29'
     tesla-v100s:
-      first: z-image-turbo/sd.cpp-gguf-q8_0
+      first: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official
       others:
       - {recipe: flux2-klein-4b/diffusers-fp16, when: speed matters and the image has no text}
       why: >-
-        The best text in the image, and stable for hours. In Diffusers its images come out black on this GPU.
+        The best text in the image, with an image that anyone can download. The same engine compiled apart was stable for hours.
+        In Diffusers its images come out black on this GPU.
       evidence:
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/text_similarity}
+      - {recipe: z-image-turbo/sd.cpp-400a530-gguf-q8_0-official, measure: image/s_per_image}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/text_similarity}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/s_per_image}
       - {recipe: z-image-turbo/sd.cpp-gguf-q8_0, measure: image/stability_failed_requests}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/text_similarity}
       - {recipe: flux2-klein-4b/diffusers-fp16, measure: image/s_per_image}
-      date: '2026-12-28'
+      date: '2026-12-29'
   video:
     h100-nvl:
-      first: wan2.2-ti2v-5b/queve-video-bf16
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: 'the time matters: the same model, in half of it, in an image that is not published'}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official-tiles, when: 'the GPU is shared: half of the memory, for a little more time'}
       - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'a larger model is wanted, at 480p, with an image that anyone can download'}
       - {recipe: wan2.2-i2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, when: 'the same, from an image'}
       why: >-
-        The fastest, and at 720p. Its engine is the video service of queve, whose image is not published.
+        At 720p, with an image that anyone can download. The video service of queve has the same model and makes twice as much,
+        but its image is not published, and videos can wait. On another GPU, one viewer who did not know which was which
+        found the videos of both about equal, and rather bad.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/video_s_per_hour}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official-tiles, measure: video/memory_gb}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/video_s_per_hour, condition: '81 frames at 1280×704, without offload'}
       - {recipe: wan2.2-t2v-a14b/vllm-omni-0.34.0-nvfp4-autoround, measure: video/video_s_per_hour_480p}
       not_measured: Which one makes better videos
-      date: '2026-12-28'
+      date: '2026-12-29'
     gb10:
       first: wan2.2-ti2v-5b/diffusers
       why: >-
         The only one with a time that can be accepted, and only for videos that can wait. The model of 14 B takes an
-        hour for each one.
+        hour for each one. There is no image to download for it: that of sd.cpp, used on the other GPUs, has no version for Arm
+        with CUDA. By eye, on another GPU, the videos of this model are rather bad: this machine is better used for something
+        else.
       evidence:
       - {recipe: wan2.2-ti2v-5b/diffusers, measure: video/video_s_per_hour}
       - {recipe: wan2.2-i2v-a14b/wan2.2-bf16-offload, measure: video/video_s_per_hour_480p}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
-      first: wan2.2-ti2v-5b/queve-video-bf16-offload
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
       others:
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, when: '480p is enough: it is faster and takes less memory'}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, when: 'the original weights are wanted: the same model, about as fast, in an image that is not published'}
       why: >-
-        The only one that fits, at the limit of the memory of the GPU and with much of the RAM. It takes minutes for
-        each few seconds: it is for videos that can wait. Its engine is the video service of queve, whose image is not
-        published.
+        Two engines with the same model. One viewer who did not know which was which found their videos about equal, and
+        rather bad, and preferred that of the official image of sd.cpp in four of five. So what decides is that it is no
+        slower, that it takes less memory and that anyone can download it. It takes minutes for each few seconds: it is for
+        videos that can wait.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81, condition: 50 steps}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/s_per_video_720p_81}
-      - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/s_per_video_480p}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/videos_preferred}
+      - {recipe: wan2.2-ti2v-5b/queve-video-bf16-offload, measure: video/videos_preferred}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_480p}
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/memory_gb}
       - {recipe: wan2.2-ti2v-5b/queve-video-bf16, measure: video/memory_gb}
-      date: '2026-12-28'
+      not_measured: Hours of use of sd.cpp with videos
+      date: '2026-12-29'
     tesla-v100s:
-      first: wan2.2-ti2v-5b/wan2.2-fp16
+      first: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official
+      others:
+      - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, when: 'the 5 s of the model are wanted in one go: about the same speed, and it fills the GPU'}
       why: >-
-        The only one that fits, and slow: it is for videos that can wait. This GPU is better used for language.
+        The only model that fits, and slow: about 20 minutes for 3.4 s of video, for videos that can wait. This image can be
+        downloaded, and leaves part of the GPU free. By eye, on another GPU, its videos are rather bad: this machine is
+        better used for something else.
       evidence:
+      - {recipe: wan2.2-ti2v-5b/sd.cpp-400a530-gguf-q8_0-official, measure: video/s_per_video_720p_81}
       - {recipe: wan2.2-ti2v-5b/wan2.2-fp16, measure: video/s_per_video_720p_121}
-      date: '2026-12-28'
+      date: '2026-12-29'
   music:
     h100-nvl:
-      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'a little less time matters: the same model, proven for hours, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music-bf16, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
-        Seconds for each song, and stable for hours. HeartMuLa is much slower. Its engine is the music service of queve,
-        whose image is not published.
+        Seconds for each song, with an image that anyone can download, and almost as fast as the music service of queve, that
+        has the same model in an image that is not published. HeartMuLa is much slower.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/s_per_audio_minute}
-      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/stability_failed_requests}
       - {recipe: heartmula-oss-3b/queve-music-bf16, measure: music/s_per_audio_minute}
-      not_measured: 'The lyrics with these recipes on this GPU: the reason comes from the others'
-      date: '2026-12-28'
+      not_measured: By ear, ACE-Step in audio.cpp. Hours of use of it
+      date: '2026-12-29'
     gb10:
-      first: ace-step-1.5-xl-turbo/queve-music-bf16
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, when: 'the time matters: the same model, in about half of it, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       - {recipe: ace-step-1.5-turbo/queve-music-bf16, when: 'it is background music, and speed matters'}
       why: >-
         Its lyrics are better understood than those of the small one, also on the other GPUs without a voice filter in the
-        transcriber, and it is fast. HeartMuLa is much slower. Its engine is the music service of queve, whose image is not
-        published.
+        transcriber, and it takes seconds for each song, with an image that anyone can download. HeartMuLa is much slower.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
       - {recipe: ace-step-1.5-turbo/queve-music-bf16, measure: music/wer_lyrics_8_songs}
       - {recipe: ace-step-1.5-xl-turbo/queve-music, measure: music/music_s_per_hour}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/music_s_per_hour}
-      date: '2026-12-28'
+      date: '2026-12-29'
     rtx-pro-4000-blackwell:
       first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
@@ -1104,19 +1139,23 @@ services:
       not_measured: 'By ear, ACE-Step in audio.cpp. Hours of use of it'
       date: '2026-12-29'
     tesla-v100s:
-      first: ace-step-1.5-xl-turbo/queve-music-fp32
+      first: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16
       others:
+      - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, when: 'the words have to be understood a little better: the same model, in an image that is not published'}
       - {recipe: heartmula-oss-3b/queve-music, when: 'somebody prefers how it sings: by ear, ten songs of each ended in a draw'}
       why: >-
         Far faster than real time, and a transcriber understands its lyrics as well as those of HeartMuLa, which is slower
-        than real time. By ear they were compared only on the RTX, and it was a draw. Its engine is the music service of
-        queve, whose image is not published.
+        than real time. By ear they were compared only on the RTX, and it was a draw. Its image can be
+        downloaded.
       evidence:
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/s_per_audio_minute}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/wer_lyrics_median}
+      - {recipe: ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16, measure: music/pieces_without_voice}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/s_per_audio_minute}
       - {recipe: ace-step-1.5-xl-turbo/queve-music-fp32, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/s_per_audio_minute}
       - {recipe: heartmula-oss-3b/queve-music, measure: music/wer_lyrics_median, condition: by Whisper turbo Q8_0}
-      date: '2026-12-28'
+      date: '2026-12-29'
   search:
     tesla-v100s:
       first: bge-m3/infinity-0.0.80-together
@@ -1352,6 +1391,7 @@ lessons:
     lesson: >-
       If people and batch work share an engine, it needs priorities. llama.cpp has none, and a person waits for what is in the
       queue; with vLLM and 1Cat-vLLM, that person goes before the queue, and only waits for what is already running.
+      SGLang has priorities too; vLLM-Omni, audio.cpp and sd.cpp have none.
     evidence:
     - {gpu: rtx-pro-4000-blackwell, recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-nano, measure: chat/priority_wait}
     - {gpu: rtx-pro-4000-blackwell, recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-nano, measure: chat/priority_wait}

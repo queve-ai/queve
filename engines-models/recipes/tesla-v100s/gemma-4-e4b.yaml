@@ -1,3 +1,23 @@
+1cat-vllm-1.6.1-fp16-public-image-live-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 32768 --limit-mm-per-prompt '{"image":0,"audio":0}' --dtype half
+1cat-vllm-1.6.1-fp16-public-image-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --limit-mm-per-prompt '{"image":0,"audio":0}' --dtype half
 1cat-vllm-1.6.1-fp16-voice-minutes:
   engine: 1cat-vllm
   version: 1.6.1

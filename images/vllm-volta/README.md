@@ -4,7 +4,8 @@ A ready-made container image of [1Cat-vLLM](https://github.com/1CatAI/1CatRT) **
 (V100 and V100S, compute capability 7.0), which the official images of vLLM no longer support.
 
 1Cat-vLLM is a fork of vLLM for Volta by 1CatAI, under the Apache License 2.0. Its project publishes the wheel and a
-Dockerfile, but no image. This folder only builds and tests that image: it does not change the code of the engine.
+Dockerfile, but no image. This folder only builds and tests that image. The code of the engine is that of
+its authors, except for three lines in the tag with audio (below).
 
 ```
 docker pull queveai/vllm-volta:1.6.1
@@ -12,7 +13,8 @@ docker pull queveai/vllm-volta:1.6.1
 
 The image of the tests below is `queveai/vllm-volta:1.6.1@sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3`
 (linux/amd64, 5.5 GB compressed, 17.4 GB on disk). Pin that digest if you need exactly what was tested.
-The next tag, `1.6.1-audio`, is the same with the libraries that read audio: av, soundfile, soxr and scipy.
+The next tag, `1.6.1-audio`, is the same with the libraries that read audio (av, soundfile, soxr and scipy) and with
+[three lines](voxtral.py.append) that Voxtral needs to start with this version of Transformers.
 
 ## Why 1.6.1, and not 2.x
 
@@ -67,7 +69,7 @@ In [queve-nano](https://github.com/queve-ai/queve-nano), pass the image with `--
 
 ### Known problems of the engine, and how to avoid them
 
-They are avoided with options; the code is not changed.
+They are avoided with options.
 
 | Problem | What to do |
 |---|---|
@@ -143,3 +145,4 @@ packages). By using the image you accept them.
 
 The tag with audio adds the wheels of PyPI, without changes: av (BSD-3-Clause), whose FFmpeg (LGPL-3.0-or-later) comes with x264 and x265
 (GPL-2.0-or-later); soundfile (BSD-3-Clause), with libsndfile (LGPL-2.1-or-later); soxr (LGPL-2.1-or-later) and scipy (BSD-3-Clause).
+Where the source code of each one is: [`NOTICE`](NOTICE), also in the image, in `/usr/share/doc/vllm-volta/`.

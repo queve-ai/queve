@@ -236,6 +236,7 @@ metrics:
   users_screening: Users at once within the SLO, in the screening profile (2,000 tokens in, 500 out)
   users_slo: Users at once, without pauses, at 20 tok/s or more each and with the first token in time
   users_vision: Users at once within the SLO, who send images
+  videos_preferred: Videos that one viewer preferred to those of another recipe, without knowing which was which
   video_s_per_hour: Seconds of video made per hour at 1280x704
   video_s_per_hour_480p: Seconds of video made per hour at 832x480
   voice_start_p95: Time from when a person starts a phrase to when its translated voice starts, p95

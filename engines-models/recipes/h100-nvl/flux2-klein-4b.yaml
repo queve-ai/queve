@@ -21,3 +21,6 @@ vllm-omni-0.34.0-bf16:
   format: bf16
   gpus: 1
   options: --omni
+  request:
+    num_inference_steps: 4
+    guidance_scale: 1.0

@@ -19,6 +19,7 @@ ui:
   edition: 'Version {version}, published on {date}.'
   edition_draft: 'Draft: the data have changed since version {version}, of {date}.'
   edition_none: 'Draft: no version has been published yet.'
+  edition_newer: 'There is a newer edition, {version}, of {date}. <a href="{url}">See it</a>'
   edition_more: Versions and how to cite it
   edition_date: Published on
   edition_changes: What changes
@@ -204,6 +205,9 @@ ui:
   command_omni: vLLM-Omni takes the latest weights of the repository, although it is asked for a revision.
   command_draft: The options name a draft model, and its revision is not known.
   command_note: Read its note before.
+  address_title: For a platform that reads recipes
+  address_sub: 'This address says everything that starts this model: give it to your platform, instead of the command. It is that of this
+    edition, and what it says never changes.'
   json_title: As data, in JSON
   json_sub: The same recipe for a program to read it. In the folder of the report it is the file <code>{file}</code>.
   no_command: 'It cannot be repeated as it was. What is not known, or nobody else can download:'
@@ -215,6 +219,7 @@ ui:
   file: File
   gpus: GPUs
   environment: Variables
+  request: In each request
   quantization: Quantization
   version_of: Version
   no_options: None
@@ -393,6 +398,7 @@ metrics:
   users_screening: Users of screening
   users_slo: Users at once that are in time
   users_vision: Users with images
+  videos_preferred: Videos preferred by eye
   video_s_per_hour: Seconds of video per hour, 720p
   video_s_per_hour_480p: Seconds of video per hour, 480p
   voice_start_p95: Start of the translated voice, p95

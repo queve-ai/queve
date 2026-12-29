@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import runpy
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 import pytest
 from playwright.sync_api import Browser, Page, expect
@@ -107,6 +109,22 @@ def test_the_names_in_the_charts_are_whole(opened, site, width):
         assert names.evaluate_all("all => all.filter(one => one.textContent.includes('…') || one.getBBox().x < 0).map(one => one.textContent)") == [], view
 
 
+@pytest.mark.parametrize("draft", [False, True])
+def test_a_published_recipe_has_an_address_to_give_to_a_platform(opened, site, draft):
+    gpu, name = next((gpu, name) for gpu, its in site["report"]["recipe_files"].items() for name in its)
+    page = opened()
+    page.add_init_script(f"""let data; Object.defineProperty(window, "DATA", {{ get: () => data, set: given => {{ data = given;
+        Object.assign(data.version, {{ draft: {str(draft).lower()}, editions: [{{ version: "1.1", date: "2027-01-31", changes: "New", digest: "0" }}] }}); }} }});""")
+    page.goto(page.url.split("#")[0] + f"#recipes/{gpu}/{name}")
+    page.reload()
+    address = page.locator("#address pre")
+    if draft:
+        expect(page.locator("main h3").first).to_be_visible()
+        expect(address).to_have_count(0)
+    else:
+        expect(address).to_have_text(f"https://queve-ai.github.io/engines-models/1.1/recipes/{gpu}/{name}.json")
+
+
 @pytest.mark.parametrize("draft, says", [(False, "Version 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since version 1.1")])
 def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page = opened()
@@ -119,6 +137,37 @@ def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page.locator("#edition a").click()
     main = page.locator("main")
     expect(page.locator("#version")).to_be_focused()
-    expect(main).to_contain_text("Models on the GPUs, version 1.1, 2027-01-31. https://github.com/queve-ai/queve/releases/tag/engines-models-v1.1")
+    expect(main).to_contain_text("Models on the GPUs, version 1.1, 2027-01-31. https://queve-ai.github.io/engines-models/1.1/")
     expect(main.get_by_role("cell", name="New <models>")).to_be_visible()
-    expect(main.get_by_role("link", name="1.0", exact=True)).to_have_attribute("href", "https://github.com/queve-ai/queve/releases/tag/engines-models-v1.0")
+    expect(main.get_by_role("link", name="1.0", exact=True)).to_have_attribute("href", "https://queve-ai.github.io/engines-models/1.0/")
+
+
+@pytest.mark.parametrize("last, newer", [("1.0", False), ("1.1", True)])
+def test_an_old_edition_says_that_there_is_a_newer_one(browser, site, last, newer):
+    """In the site, which here is answered from the folder: nothing leaves the machine."""
+    address = "https://queve-ai.github.io/engines-models/"
+    folder = Path(url2pathname(urlsplit(site["url"]).path)).parent
+
+    def answer(route):
+        name = route.request.url.removeprefix(address).split("#")[0]
+        if name == "editions.json":
+            route.fulfill(json={"editions": [{"version": last, "date": "2027-01-31"}]})
+        elif name.startswith("1.0/"):
+            route.fulfill(path=folder / (name.removeprefix("1.0/") or "index.html"))
+        else:
+            route.abort()
+
+    context = browser.new_context()
+    context.route("**/*", answer)
+    context.add_init_script("""let data; Object.defineProperty(window, "DATA", { get: () => data, set: given => { data = given;
+        Object.assign(data.version, { draft: false, editions: [{ version: "1.0", date: "2026-12-29", changes: "The first", digest: "0" }] }); } });""")
+    page = context.new_page()
+    with page.expect_response(f"{address}editions.json"):
+        page.goto(f"{address}1.0/")
+    if newer:
+        expect(page.get_by_role("status")).to_have_text("There is a newer edition, 1.1, of 2027-01-31. See it")
+        expect(page.locator(".newer a")).to_have_attribute("href", address)
+    else:
+        page.wait_for_timeout(300)
+        expect(page.locator(".newer")).to_have_count(0)
+    context.close()

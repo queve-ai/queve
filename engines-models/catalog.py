@@ -30,7 +30,7 @@ SHORT = 20      # The letters of a name that fits beside a bar of a chart
 WEIGHTS = ({}, {"repository": TEXT, "revision": TEXT, "format": TEXT, "variant": TEXT, "official": YES, "size_gb": NUMBER})
 RECIPE = ({"engine": TEXT, "gpus": WHOLE},
           {"version": TEXT, "image": TEXT, "digest": TEXT, "model": TEXT, "revision": TEXT, "file": TEXT, "sha256": TEXT, "parts": list, "published": YES,
-           "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict, "note": TEXT})
+           "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict, "request": dict, "note": TEXT})
 PART = ({"role": TEXT, "repository": TEXT, "revision": TEXT, "file": TEXT}, {"sha256": TEXT, "format": TEXT})
 MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "unit": TEXT, "condition": TEXT,
             "method": TEXT, "date": TEXT, "source": TEXT}, {"bound": TEXT, "best": YES, "note": TEXT})

@@ -27,8 +27,9 @@ llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k:
   format: gguf
   quantization: UD-IQ4_XS, with a language LoRA merged, output.weight in Q6_K
   gpus: 1
-  note: 'The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0,
-    merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c. Measured with these same weights before they were published'
+  note: The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0,
+    merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c. Measured with these same weights
+    before they were published. With these weights it does not see images
 llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k-service:
   engine: llama.cpp
   version: b13099
@@ -42,8 +43,9 @@ llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k-service:
   gpus: 1
   options: -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
   note: 'The options to serve it. It has no measures of its own: those of the study do not say their exact options. Its image
-    is compiled for sm_120, and it is not published. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA,
-    revision b34eb577a3a488f593a992c8f7a2f82cbf940a67, Apache-2.0, merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c'
+    is compiled for sm_120, and it is not published. The LoRA is LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA, revision b34eb577a3a488f593a992c8f7a2f82cbf940a67,
+    Apache-2.0, merged in unsloth/Qwen4-35B-A3B-GGUF, revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c. With these weights
+    it does not see images'
 llama.cpp-b13099-gguf-ud-iq4_xs-mmproj:
   engine: llama.cpp
   version: b13099
@@ -203,6 +205,6 @@ llama.cpp-b13642-gguf-ud-iq4_xs-multilingual:
   quantization: UD-IQ4_XS
   gpus: 1
   options: --jinja -ngl 999 -fa on -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
-  note: The whole order for the published weights, with a language LoRA merged and the official image. It was started with them,
-    downloaded again, and it answered in Spanish, with a call to a tool; it has no measures of its own, and those of
-    b13099-…-merged-q6_k are of another image
+  note: The whole order for the published weights, with a language LoRA merged and the official image. It was started with
+    them, downloaded again, and it answered in Spanish, with a call to a tool; it has no measures of its own, and those of
+    b13099-…-merged-q6_k are of another image. With these weights it does not see images

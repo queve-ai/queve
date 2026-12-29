@@ -43,7 +43,8 @@ gemma-4-long-context:
   when: {model: gemma-4-26b-a4b-it, engine: vllm}
   option: max-model-len
   max: 32768
-  reason: Gemma 4 26B with vLLM degenerates with a long context. A window of 32,768 at most, or llama.cpp
+  reason: Gemma 4 26B with vLLM degenerates with a long context. A window of 32,768 at most, or llama.cpp.
+    Seen on the RTX PRO 4000; on the H100 NVL and the GB10 it has not been checked
 qwen4-llama-cpp-mtp:
   type: limit
   fault: 6

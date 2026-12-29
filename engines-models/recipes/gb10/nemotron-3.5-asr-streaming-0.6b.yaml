@@ -1,3 +1,15 @@
+sherpa-onnx-2.0.4-int8-560ms:
+  engine: sherpa-onnx
+  version: 2.0.4
+  image: queveai/sherpa-onnx:2.0.4
+  digest: sha256:8a291dad8700f611a5193c8f6abedfa6953b42a44fb0001e2ce9cc3cf439b7d5
+  model: csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11
+  revision: ab43d895f5985b1bbab8b6eac8607fcdc05343f3
+  format: onnx
+  quantization: ONNX in INT8
+  gpus: 1
+  options: ''
+  note: A WebSocket for each person who speaks
 sherpa-onnx-fp32-voice-translated-captions:
   engine: sherpa-onnx
   image_published: false

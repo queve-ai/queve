@@ -51,9 +51,12 @@ def test_it_is_not_left_beside_its_sources():
 
 
 def test_it_asks_nothing_of_other_sites():
-    """The only addresses are links that a person follows: to the weights of a model and to its license."""
+    """The only addresses are links that a person follows: to the weights of a model and to its license. An edition that is read in the
+    site asks it, and nobody else, for the list of editions; as a file, it asks nothing (tests/browser/)."""
+    own = "fetch(`${D.version.site}editions.json`)"
+    assert PAGE.count(own) == 1
     assert re.findall(r"""<(?:script|img|iframe|source|video|audio)[^>]+src=["']([^"']+)""", PAGE) == ["data.js"]
-    assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE)
+    assert not re.search(r"<link\b[^>]*href=(?![\"']?data:)|@import|@font-face|url\((?!#|[\"']?data:)|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(", PAGE.replace(own, ""))
     assert {re.match(r"https?://[^/\"'`$]+", found)[0] for found in re.findall(r"https?://\S+", PAGE)} <= {"https://huggingface.co", "https://github.com", "http://www.w3.org"}
 
 
@@ -127,8 +130,18 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[:2] == ["docker", "run"] and f"{recipe['image']}@{recipe['digest']}" in words
     options = shlex.split(recipe["options"])
     assert words[len(words) - len(options):] == options
-    assert any(word.split(":")[0] == recipe["model"] for word in words)
+    assert any(word.removeprefix("MODEL=").split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+
+
+def test_a_program_reads_what_each_request_has_to_carry():
+    made = site["files"]()
+    for gpu, recipes in CATALOG["recipes"].items():
+        for name, recipe in recipes.items():
+            if f"recipes/{gpu}/{name}.json" in made:
+                assert json.loads(made[f"recipes/{gpu}/{name}.json"]).get("request") == recipe.get("request")
+    assert json.loads(made["recipes/rtx-pro-4000-blackwell/ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16.json"])["request"] == {
+        "options": {"shift": "3.0", "use_cot_caption": "false"}}
 
 
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
@@ -158,6 +171,13 @@ def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     assert one["limits"] == {"context": 131072} and one["engine"]["platform"] == "linux/arm64" and one["runs_code_of_the_model"]
     others = [its for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"][1:]]
     assert {its["role"] for its in others} >= {"draft", "text_encoder", "vae"} and all("/" in its["repository"] for its in others)
+
+
+def test_a_program_compares_its_gpu_with_that_of_a_recipe():
+    listed = site["index"](REPORT)["gpus"]
+    said = {gpu: its["compute_capability"] for gpu, its in listed.items()}
+    assert said["tesla-v100s"] == "7.0" and said["gb10"] == "12.1" and said["rtx-pro-4000-blackwell"] == "12.0"
+    assert all(one["gpu"]["compute_capability"] == said[gpu] for gpu, names in REPORT["recipe_files"].items() for one in names.values())
 
 
 def test_a_recipe_of_several_files_gives_them_all_with_their_roles():
