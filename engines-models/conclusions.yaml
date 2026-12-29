@@ -867,13 +867,14 @@ services:
       - {recipe: d3-flash/llama.cpp-v1.1.1-gguf, measure: classification/decisions_per_s}
       date: '2026-12-28'
     rtx-pro-4000-blackwell:
-      first: clef-flash/llama.cpp-v1.1.1-gguf-q8_0
+      first: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official
       why: >-
-        Right, with probabilities that can be trusted, and it leaves room for another model.
+        Right, with probabilities that can be trusted, and it leaves room for another model. The official image has the same right answers and speed as
+        the one compiled here.
       evidence:
-      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/accuracy}
-      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0, measure: classification/decisions_per_s}
-      date: '2026-12-28'
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/accuracy}
+      - {recipe: clef-flash/llama.cpp-v1.1.1-gguf-q8_0-official, measure: classification/decisions_per_s}
+      date: '2026-12-29'
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
       others:
