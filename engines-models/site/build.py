@@ -32,6 +32,8 @@ CATALOG = runpy.run_path(str(ENGINES / "catalog.py"))
 # The order of the GPUs in every view, with their short names; the color of each one is that of its place. Another one goes after them.
 SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s": "V100S", "h100-nvl": "H100"}
 ARM = {"gb10"}
+# Who makes this report: a program that reads several lists says of whom each recipe is.
+PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")
 FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
@@ -142,7 +144,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
     return {
         "format": "queve-recipe/1",
         "id": f"{gpu}/{name}",
-        "report": {"edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
+        "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"], "digest": said["digest"]},
         "model": {**{key: model[key] for key in ("name", "kind", "license", "parameters_b", "active_b") if key in model}, **({"can": can} if can else {})},
         "gpu": {"id": gpu, "name": card["name"], "memory_gb": card["memory_gb"], "count": recipe["gpus"]},
         "engine": {"name": engine, **{key: recipe[key] for key in ("version", "image", "digest") if key in recipe},
@@ -170,7 +172,7 @@ def index(whole: dict) -> dict:
     said = whole["version"]
     return {
         "format": "queve-recipes/1",
-        "report": {"edition": None if said["draft"] else said["editions"][0]["version"],
+        "report": {"publisher": PUBLISHER, "edition": None if said["draft"] else said["editions"][0]["version"],
                    "date": None if said["draft"] else said["editions"][0]["date"], "digest": said["digest"]},
         "gpus": {gpu: {key: card[key] for key in ("name", "memory_gb", "sm")} for gpu, card in whole["catalog"]["gpus"].items()},
         "recipes": [{"id": one["id"], "file": f"recipes/{gpu}/{name}.json", "gpu": gpu, "gpus": one["gpu"]["count"], "model": one["model"]["name"],

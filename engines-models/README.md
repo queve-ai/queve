@@ -32,7 +32,7 @@ platform can offer them and start them: with the GPU of each one, and the servic
 |---|---|
 | `format` | `queve-recipe/1`; that of the list, `queve-recipes/1` |
 | `id` | Its name, the same one in every edition |
-| `report` | The edition, or nothing if it is a draft, and the digest of the data |
+| `report` | Who publishes it (`publisher`), the edition, or nothing if it is a draft, and the digest of the data |
 | `model` | Its name, `kind` (one of those of `vocabulary.yaml`), license and parameters, and what it `can` do with these options (`reasoning`, `tools`) |
 | `gpu` | The GPU that it is for, with its memory, and how many |
 | `engine` | Its name, version, image, digest and platform |
@@ -42,6 +42,9 @@ platform can offer them and start them: with the GPU of each one, and the servic
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
 | `measured` | How many figures of it there are, of which date, and the most memory of the GPU |
 | `note` | What to know before |
+
+Anybody can publish a list of their own in this format, with their name in `publisher`, with each `file` relative to the list: a platform should let its
+administrator choose which ones to trust.
 
 It has no port, no key and no name to serve it with, and nothing of any platform: whoever starts it gives them. **What is not known is
 not there.** Whoever reads it leaves out the fields that it does not know: more of them can come within `/1`, and a change that breaks

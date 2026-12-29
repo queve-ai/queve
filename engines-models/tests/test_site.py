@@ -134,7 +134,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     made = site["files"]()
     listed = json.loads(made["recipes.json"])
-    assert listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["recipe_files"].values()))
+    assert listed["report"]["publisher"]["name"] and listed["format"] == "queve-recipes/1" and len({one["file"] for one in listed["recipes"]}) == sum(map(len, REPORT["recipe_files"].values()))
     for its in listed["recipes"]:
         one, name = json.loads(made[its["file"]]), its["file"].removeprefix(f"recipes/{its['gpu']}/").removesuffix(".json")
         recipe = CATALOG["recipes"][its["gpu"]][name]
