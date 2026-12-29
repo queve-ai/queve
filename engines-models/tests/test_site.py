@@ -129,6 +129,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[len(words) - len(options):] == options
     assert any(word.removeprefix("MODEL=").split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+    assert ("memlock=-1" in words[:words.index(f"{recipe['image']}@{recipe['digest']}")]) == (recipe["engine"] == "1cat-vllm")
 
 
 def test_a_program_reads_what_each_request_has_to_carry():

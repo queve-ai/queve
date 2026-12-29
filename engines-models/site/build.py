@@ -46,7 +46,8 @@ FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
 VLLM = (["--shm-size 8g", "-p 127.0.0.1:8000:8000", "-v models:/root/.cache/huggingface", "--entrypoint vllm"],
         ["serve", "--model {model}", "--revision {revision}"])
 LAUNCH = {
-    "vllm": VLLM, "1cat-vllm": VLLM, "vllm-omni": VLLM,
+    # Without memlock, 1Cat reads some tables of the weights from the disk, and it is several times slower.
+    "vllm": VLLM, "1cat-vllm": (["--ulimit memlock=-1", *VLLM[0]], VLLM[1]), "vllm-omni": VLLM,
     "sglang": ([*VLLM[0][:-1], "--entrypoint python3"],
                ["-m sglang.launch_server", "--model-path {model}", "--revision {revision}", "--host 0.0.0.0", "--port 8000"]),
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
