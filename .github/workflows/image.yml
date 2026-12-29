@@ -1,5 +1,5 @@
 # Builds one image of images/ and publishes it in Docker Hub. By hand: Actions > image > Run workflow, on main.
-# The environment "dockerhub" holds DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, and only main can use it.
+# It needs two secrets of the repository: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN. It does nothing on another branch.
 name: image
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ env:
   IMAGE: queveai/${{ inputs.image }}
 jobs:
   plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -37,7 +38,6 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.builds) }}
     runs-on: ${{ matrix.runner }}
-    environment: dockerhub
     timeout-minutes: 120
     steps:
       # These images take up to 30 GB unpacked.
@@ -76,7 +76,6 @@ jobs:
   publish:
     needs: [plan, build]
     runs-on: ubuntu-24.04
-    environment: dockerhub
     timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
