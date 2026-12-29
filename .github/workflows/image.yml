@@ -5,22 +5,22 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: A folder of images/
+        description: One of images/images.yaml
         required: true
         type: choice
-        options: [vllm-audio, vllm-omni-voxcpm, vllm-volta]
+        options: [diarization, diarization-volta, vllm-audio, vllm-omni-voxcpm, vllm-volta]
 permissions:
   contents: read
 concurrency:
   group: image-${{ inputs.image }}
-env:
-  IMAGE: queveai/${{ inputs.image }}
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
+      image: ${{ steps.plan.outputs.image }}
+      args: ${{ steps.plan.outputs.args }}
       tag: ${{ steps.plan.outputs.tag }}
       builds: ${{ steps.plan.outputs.builds }}
     steps:
@@ -57,10 +57,11 @@ jobs:
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: images/${{ inputs.image }}
+          context: images/${{ needs.plan.outputs.image }}
+          build-args: ${{ needs.plan.outputs.args }}
           platforms: ${{ matrix.platform }}
           provenance: false
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=queveai/${{ needs.plan.outputs.image }},push-by-digest=true,name-canonical=true,push=true
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -90,6 +91,7 @@ jobs:
       - name: Put the tag
         working-directory: digests
         env:
+          IMAGE: queveai/${{ needs.plan.outputs.image }}
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
           docker buildx imagetools create -t "$IMAGE:$TAG" $(printf "$IMAGE@sha256:%s " *)

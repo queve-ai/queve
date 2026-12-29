@@ -1,0 +1,2 @@
+# pyannote reads files with it, and needs FFmpeg for that. The server gives pyannote the sound, already read.
+torchcodec ; sys_platform == "never"
