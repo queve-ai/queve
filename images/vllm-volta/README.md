@@ -10,6 +10,10 @@ Dockerfile, but no image. This folder only builds and tests that image: it does 
 docker pull queveai/vllm-volta:1.6.1
 ```
 
+The image of the tests below is `queveai/vllm-volta:1.6.1@sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3`
+(linux/amd64, 5.5 GB compressed, 17.4 GB on disk). Pin that digest if you need exactly what was tested.
+The next tag, `1.6.1-audio`, is the same with the libraries that read audio: av, soundfile, soxr and scipy.
+
 ## Why 1.6.1, and not 2.x
 
 From 2.0.0 (December 2026), the upstream repository holds a different engine, 1CatRT, under a licence that is not open
@@ -72,11 +76,12 @@ They are avoided with options; the code is not changed.
 | On two GPUs, it sometimes fails to start with `CUDA error: invalid argument` | Start it again (a restart policy does it) |
 | Qwen3.5 9B hangs | `-e VLLM_1CAT_DISABLE_SM70_MTP_DEFAULTS=1` |
 | No LoRA adapters on MoE models | Merge the adapter into the weights |
+| The tag `1.6.1` cannot transcribe: Whisper starts, but answers 400 «Invalid or unsupported audio file», because the audio libraries are missing | Use the tag `1.6.1-audio` |
 
 ## Build
 
 ```bash
-docker build -t vllm-volta:1.6.1 images/vllm-volta
+docker build -t vllm-volta:1.6.1-audio images/vllm-volta
 ```
 
 The workflow [`image`](../../.github/workflows/image.yml) builds it on GitHub Actions and pushes it to Docker Hub.
@@ -97,6 +102,29 @@ with the two models that its guide recommends: Qwen3.6 35B NVFP4 on one GPU and 
 | Writing speed, one request | 122 tokens/s | 118 tokens/s |
 | Start until healthy (first start, compiling) | 190–280 s | 370–600 s |
 
+### Long test: 6 hours of agents and chat at the same time
+
+The published image, pulled by its digest, ran Qwen4 35B on two V100S for 6 hours and 2 minutes, with
+`--scheduling-policy priority`. At the same time it served:
+
+- four coding-agent sessions (opencode), which worked through 36 programming tasks six times over (216 sessions);
+- 16 simulated people chatting and asking questions about a document, in one-hour blocks.
+
+The test was planned for 8 hours, but the harness stops the engine when the last agent session ends, and that came
+after 6 hours.
+
+| Result | Value |
+|---|---|
+| Engine restarts, engine errors, preemptions | 0, 0, 0 |
+| Agent sessions solved | 207 of 216 (95.8 %); 31 of the 36 tasks solved all six times; median 260 s per session |
+| Chat, each hour: time to first token p90, writing speed p10 | 1.0–1.4 s, 38.7–51.1 tokens/s (target: at most 3 s and at least 20 tokens/s): met in all 6 hours |
+| Document questions, each hour: time to first token p90 | 2.1–2.8 s |
+| Failed chat requests while the engine was running | 0 (about 2,200 chat and 900 document requests) |
+| GPU memory | 29.6 GB after loading, at most 32.1 GB, flat after the first 40 minutes |
+
+The longest pause without new tokens was about 30–45 s: one long agent context being read, with a few requests
+waiting behind it. That is where the worst times to first token (p99 7–14 s) come from.
+
 ### Without the CUDA compiler
 
 Unlike the upstream Dockerfile, the image does not install the CUDA compiler (`cuda-nvcc`, a developer tool that the
@@ -112,3 +140,6 @@ This folder is under the Apache License 2.0, like 1Cat-vLLM. The image also cont
 licences, among them NVIDIA libraries and tools under the NVIDIA CUDA Toolkit End User License Agreement and other
 NVIDIA licences (their texts are in the image, in `/usr/share/doc/` and in the `*.dist-info` folders of the Python
 packages). By using the image you accept them.
+
+The tag with audio adds the wheels of PyPI, without changes: av (BSD-3-Clause), whose FFmpeg (LGPL-3.0-or-later) comes with x264 and x265
+(GPL-2.0-or-later); soundfile (BSD-3-Clause), with libsndfile (LGPL-2.1-or-later); soxr (LGPL-2.1-or-later) and scipy (BSD-3-Clause).

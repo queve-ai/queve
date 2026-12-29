@@ -7,7 +7,7 @@ needs it and nobody else does: an official image, with the packages that it lack
 |---|---|---|---|
 | `queveai/vllm-audio:0.35.0` | `vllm/vllm-openai:v0.35.0` | librosa, soundfile and soxr, to read audio | amd64, arm64 |
 | `queveai/vllm-omni-voxcpm:0.34.0` | `vllm/vllm-omni:v0.34.0` | voxcpm 2.0.3 and librosa, for VoxCPM2 | amd64, arm64 |
-| [`queveai/vllm-volta:1.6.1`](vllm-volta/README.md) | `ubuntu:24.04` | 1Cat-vLLM 1.6.1, for V100 and V100S, that has no image of its own | amd64 |
+| [`queveai/vllm-volta:1.6.1-audio`](vllm-volta/README.md) | `ubuntu:24.04` | 1Cat-vLLM 1.6.1, for V100 and V100S, that has no image of its own, and what it needs to read audio | amd64 |
 
 In the first two, nothing that the official image already has changes its version, and they start as it does, with its options. The base is fixed by its
 digest. To make one:
