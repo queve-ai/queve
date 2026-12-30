@@ -18,7 +18,7 @@ was given to start it, and what does not work and why. It does not need queve: i
 
 ## The report
 
-`python3 engines-models/site/build.py [<folder>]` makes of these data a page to look at them by GPU, by model or by service, with the
+`python3 engines-models/site/build.py [<folder>]` makes of these data a page to look at them by GPU, by model or by type of model, with the
 command of each recipe that is whole, what does not work and why, and the conclusions with their figures. It opens as a file, without
 a server, and the folder can be copied anywhere, alone. It is not kept here: only its sources, in `site/`. The page says the digest of
 the data that it was made of, and `python3 engines-models/site/build.py --digest` says that of these.
@@ -131,7 +131,7 @@ problems of others that the study keeps.
 
 ## A conclusion
 
-`conclusions.yaml` says which model to choose. In `services`, one for each service and GPU:
+`conclusions.yaml` says which model to choose. In `services`, one for each type of model (`service` in the data) and GPU:
 
 | Field | What it is |
 |---|---|

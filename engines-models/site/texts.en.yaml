@@ -4,8 +4,8 @@ ui:
   eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
-  nav_conclusions: Conclusions
-  nav_services: By service
+  nav_types: By model type
+  nav_lessons: Lessons
   nav_models: By model
   nav_gpus: By GPU
   nav_matrix: Matrix
@@ -29,10 +29,10 @@ ui:
   all: All
   'yes': 'yes'
   model: Model
-  kind: Type
+  kind: Kind
   state: State
   gpu: GPU
-  service: Service
+  service: Model type
   metric: Metric
   value: Value
   unit: Unit
@@ -70,7 +70,6 @@ ui:
   summary_intro: 'Measures of open models on {gpus} GPUs: {measures} figures, {recipes} recipes and {models} models. They were taken
     in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one measures</a>.'
   the_gpus: The GPUs
-  first_for: First choice
   what_decides: What decides the performance, besides the memory
   memory_bandwidth: Memory and bandwidth of each GPU
   memory_bandwidth_sub: The memory says what fits; the bandwidth, how fast it writes.
@@ -87,8 +86,8 @@ ui:
   decides_software: <b>Software:</b> which engine serves the model on that generation (vLLM, 1Cat, llama.cpp), and with what faults.
   direct: 'Direct comparison: the same model on the GPUs'
   direct_sub: With the measure that represents the model on each GPU. Each bar leads to its recipe.
-  which_model: Which model for what
-  which_model_sub: The recipe to start with for each service. Choose a service to see why, with its figures.
+  which_model: Which model to choose
+  which_model_sub: The one to start with, for each model type and GPU. The type leads to why, with its figures; the model, to its recipe.
   none_enough: None good enough
   not_concluded: No conclusion
   first: To start with
@@ -100,6 +99,7 @@ ui:
   evidence: The figures that say so
   evidence_mixed: 'These figures are of different methods: they are not compared one with another.'
   lessons: Lessons
+  lessons_sub: What the measures taught, whatever the model.
   lessons_common: Common lessons
   lessons_of: Lessons with figures of this GPU
   to_know: What to know before running anything
@@ -127,7 +127,7 @@ ui:
   limits: What limits, and rules
   stability: Stability
   faults: Faults with a number
-  proposed: To start with, by service
+  proposed: To start with, by model type
   tried_on: Models tried on {gpu}
   comparison_on: Comparison of models on {gpu}
   comparison_sub: 'Of each model, the measure that represents it or, if none is marked, its best value. Conditions differ: they are
@@ -136,7 +136,7 @@ ui:
   matrix_sub: Each cell is the best that was reached. The rest of what was tried is in the window of the cell and in the page of the
     model.
   and_more: and {n} more
-  services_title: 'By AI service: quality against speed or capacity'
+  quality_against: Quality against speed or capacity
   axis_x: Horizontal axis
   axis_y: Vertical axis
   no_quality: Without quality
@@ -153,7 +153,7 @@ ui:
   two_models: Two models
   two_gpus: Two GPUs
   against: against
-  every_service: Every service
+  every_service: Every model type
   filled: filled
   striped: striped
   color_is: 'The color is the GPU:'

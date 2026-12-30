@@ -14,7 +14,7 @@ from playwright.sync_api import Browser, Page, expect
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 
-VIEWS = ("summary", "conclusions", "conclusions/chat", "services", "services/translation", "models", "models/qwen4-35b-a3b", "gpus/gb10",
+VIEWS = ("summary", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
          "gpus/tesla-v100s/chat", "matrix", "compare", "environments", "problems", "sources")
 NOWHERE = ("recipes/gb10/none/none", "nothing")
 
@@ -59,15 +59,21 @@ def test_every_view_opens_and_fits(opened, site, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), view
 
 
-def test_the_first_choice_of_each_gpu_says_for_what_before_the_model(opened, site):
-    """The same uses in the same order in every card, to compare them."""
-    services = [site["report"]["texts"]["services"][name] for name in site["report"]["catalog"]["conclusions"]["services"]]
-    cards = opened().locator("main a.card.gpu")
-    assert cards.count() == len(site["report"]["catalog"]["gpus"])
-    for card in cards.all():
-        uses = [one.removesuffix(":") for one in card.locator("li b").all_inner_texts()]
-        assert len(uses) == card.locator("li").count() > 5
-        assert uses == [name for name in services if name in uses]
+def test_the_summary_says_what_to_choose_for_each_type_of_model(opened, site):
+    """Every type in one table, all its rows in sight, and each leads to a page of its own, which can be chosen there too."""
+    chosen, names = site["report"]["catalog"]["conclusions"]["services"], site["report"]["texts"]["services"]
+    page = opened()
+    rows = page.locator("#choice tbody tr")
+    assert rows.locator("th").all_inner_texts() == [names[one] for one in chosen]
+    assert page.locator("#choice").evaluate("t => { const box = t.parentElement; return box.scrollHeight <= box.clientHeight + 1; }")
+    for row, its in zip(rows.all(), chosen.values(), strict=True):
+        assert row.locator("td a").count() == sum("first" in one for one in its.values())
+    for one in chosen:
+        page.goto(f"{site['url']}#types/{one}")
+        expect(page.locator("main h2").first).to_have_text(names[one])
+        expect(page.locator(f'main .filters a[href="#types/{one}"]')).to_have_attribute("aria-current", "true")
+        expect(page.locator("main .grid .card.gpu")).to_have_count(len(chosen[one]))
+        expect(page.locator("main")).not_to_contain_text("bLEU")
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):
@@ -117,7 +123,7 @@ def test_what_does_not_work_and_why(opened, site):
 def test_the_names_in_the_charts_are_whole(opened, site, width):
     """The names beside the bars fit: none is cut, neither with «…» nor by the edge. That no two are the same, engines-models/catalog.py."""
     page = opened(width=width)
-    for view in ("gpus/gb10", "gpus/tesla-v100s", "gpus/h100-nvl", "gpus/rtx-pro-4000-blackwell", "services/chat", "compare"):
+    for view in ("gpus/gb10", "gpus/tesla-v100s", "gpus/h100-nvl", "gpus/rtx-pro-4000-blackwell", "types/chat", "compare"):
         page.goto(f"{site['url']}#{view}")
         names = page.locator("main svg text.label[text-anchor=end]")
         assert names.count() > 0, view
