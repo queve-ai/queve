@@ -681,7 +681,7 @@ function viewTypes(key) {
     return { x, y, lent };
   });
   const both = points.filter(p => p.y), alone = points.filter(p => !p.y);
-  const select = (id, list, chosen, none) => `<select id="${id}" class="btn">${none ? `<option value="">${none}</option>` : ""}${list.map(([k, x]) => `<option value="${esc(k)}" ${k === chosen ? "selected" : ""}>${esc((V.x.length > 1 ? serviceName(x.service) + " · " : "") + [metricName(x.metric), x.unit, x.test].filter(Boolean).join(" · "))}</option>`).join("")}</select>`;
+  const select = (id, list, chosen, none) => `<select id="${id}" class="btn">${none ? `<option value="">${none}</option>` : ""}${list.map(([k, x]) => `<option value="${esc(k)}" ${k === chosen ? "selected" : ""}>${esc((V.x.length > 1 && !metricName(x.metric).startsWith(serviceName(x.service)) ? serviceName(x.service) + " · " : "") + [metricName(x.metric), x.unit, x.test].filter(Boolean).join(" · "))}</option>`).join("")}</select>`;
   const table = points.length ? scroll(`<table>${heads([T("model"), T("gpu"), esc(metricName(first.metric)), esc(other ? metricName(other.metric) : T("quality")), T("memory"), T("recipe"), T("condition")])}<tbody>${points.sort((a, b) => byValue(a.x, b.x)).map(p => {
       const mem = rep.find(q => q.model === p.x.model && q.gpu === p.x.gpu && ["memory_gb", "host_memory_gb"].includes(q.metric) && V.x.includes(q.service));
       return `<tr><td><a href="#models/${esc(p.x.model)}">${esc(modelName(p.x.model))}</a></td><td><span class="sw" style="--c:${color(p.x.gpu)}"></span> ${esc(short(p.x.gpu))}</td>

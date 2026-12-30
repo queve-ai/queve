@@ -155,9 +155,9 @@ metrics:
   knowledge_es: 'Quality bench: knowledge, asked in Spanish'
   kv_cache_tokens: Tokens that fit in the KV cache
   leaks_en: Answers in English with words of another language
-  leaks_en_reasoning: The same, with reasoning
+  leaks_en_reasoning: Answers in English with words of another language, with reasoning
   leaks_es: Answers in Spanish with words of another language
-  leaks_es_reasoning: The same, with reasoning
+  leaks_es_reasoning: Answers in Spanish with words of another language, with reasoning
   materials_per_hour: Study materials (quizzes, flashcards) made per hour, in batch
   median_task_N_sessions: Median time of an agent task, with N sessions at once
   median_task_mixed: Median time of an agent task with other uses at the same time
@@ -176,7 +176,7 @@ metrics:
   prefill_tok_s: Tokens of the input read per second
   priority_wait: Time that an interactive request takes when the engine is full of flexible ones
   questions_per_min: Questions per minute of a chat that has the whole documents in its prompt, without reasoning
-  questions_per_min_reasoning: The same, with reasoning
+  questions_per_min_reasoning: Questions per minute of a chat that has the whole documents in its prompt, with reasoning
   reasoning: 'Quality bench: reasoning'
   reference_recall: Items of the minutes written by a person that are in these
   rtf: 'Real-time factor: seconds of work per second of audio; less than 1 is faster than real time'
@@ -189,7 +189,7 @@ metrics:
   s_per_video_720p_81: Seconds per video of 81 frames at 1280x704
   s_per_video_720p_121: Seconds per video of 121 frames at 1280x704
   says_missing: Answers that say that the passage they need is not there, with reasoning
-  says_missing_no_reasoning: The same, without reasoning
+  says_missing_no_reasoning: Answers that say that the passage they need is not there, without reasoning
   reranks_per_min: Requests to a reranker per minute; how many passages each one has, its condition says
   searches_per_min: Searches of passages per minute; what each one does, its condition says
   searches_per_min_shared: Searches per minute with other services on the GPU
@@ -200,8 +200,8 @@ metrics:
   solved_6_seeds: Agent tasks solved in six passes with different seeds
   solved_8_tasks: Agent tasks solved of a set of eight small ones
   solved_N_sessions: Agent tasks solved with N sessions at once
-  solved_N_sessions_no_limit: The same, without a time limit per task
-  solved_N_sessions_no_reasoning: The same, with the reasoning off
+  solved_N_sessions_no_limit: Agent tasks solved with N sessions at once, without a time limit per task
+  solved_N_sessions_no_reasoning: Agent tasks solved with N sessions at once, with the reasoning off
   solved_mixed: Agent tasks solved with chat at the same time
   solved_no_limit: Agent tasks solved without a time limit per task
   solved_round: Agent tasks solved in rounds of 20 with chat and RAG at the same time
@@ -209,8 +209,8 @@ metrics:
   songs_preferred: Songs with lyrics that one listener preferred by ear to those of another model, without knowing which was which
   stability_failed_requests: Requests that failed in a test of hours
   tasks_per_hour: Agent tasks solved per hour
-  tasks_per_hour_no_limit: The same, without a time limit per task
-  tasks_per_hour_whole_batch: The same, counting until the last task of the batch ends
+  tasks_per_hour_no_limit: Agent tasks solved per hour, without a time limit per task
+  tasks_per_hour_whole_batch: Agent tasks solved per hour, counting until the last task of the batch ends
   text_read: Tokens of the longest text that a test read
   text_similarity: How alike the text of an image is to the one asked for
   tok_s_1: Tokens per second with one user
@@ -226,7 +226,7 @@ metrics:
   ttft_Nk_1: Time to the first token of a new document of N thousand tokens, one user
   ttft_p90_with_agents: Time to the first token of the chat, p90, with agents running
   unsupported: Answers that state something without support that misleads, with reasoning
-  unsupported_no_reasoning: The same, without reasoning
+  unsupported_no_reasoning: Answers that state something without support that misleads, without reasoning
   users_follow_up_Nk: Users at once who go on asking about a document of N thousand tokens, within the SLO
   users_new_document_Nk: Users at once who paste a new document of N thousand tokens and get the first token in time
   users_screening: Users at once within the SLO, in the screening profile (2,000 tokens in, 500 out)
@@ -239,8 +239,8 @@ metrics:
   wer_en: Word error rate in English
   wer_es: Word error rate in Spanish
   wer_lyrics: Word error rate of the lyrics sung in the songs, transcribed again
-  wer_lyrics_8_songs: The same, in only 8 of the songs
-  wer_lyrics_median: The same, of the song in the middle, so that one song that the transcriber spoils does not decide
+  wer_lyrics_8_songs: Word error rate of the lyrics sung in the songs, transcribed again, in only 8 of the songs
+  wer_lyrics_median: Word error rate of the lyrics sung, transcribed again, of the song in the middle, so that one song that the transcriber spoils does not decide
   weights_gb: Memory that only the weights take, without the cache nor the rest of the service
   wer_round_trip: Word error rate of the speech made from sentences, transcribed again
   wer_round_trip_dialogue: Word error rate of the speech made from dialogues, transcribed again

@@ -465,12 +465,12 @@ metrics:
   judge_coverage: 'Minutes: how much they tell'
   judge_faithfulness: 'Minutes: how true they are'
   knowledge: 'Quality: knowledge'
-  knowledge_es: Knowledge in Spanish
+  knowledge_es: 'Quality: knowledge, asked in Spanish'
   kv_cache_tokens: KV cache
   leaks_en: Answers in English with words of another language
-  leaks_en_reasoning: The same in English, with reasoning
+  leaks_en_reasoning: Answers in English with words of another language, with reasoning
   leaks_es: Answers in Spanish with words of another language
-  leaks_es_reasoning: 'The same in Spanish, reasoning'
+  leaks_es_reasoning: Answers in Spanish with words of another language, with reasoning
   materials_per_hour: Study materials per hour
   median_task_N_sessions: 'Median of an agent task, sessions at once: {n}'
   median_task_mixed: 'Median of an agent task, with other uses'
@@ -502,7 +502,7 @@ metrics:
   s_per_video_720p_81: Seconds per video, 720p, 81 frames
   s_per_video_720p_121: Seconds per video, 720p, 121 frames
   says_missing: Answers that say that the passage is missing
-  says_missing_no_reasoning: Answers that say it is missing, without reasoning
+  says_missing_no_reasoning: Answers that say that the passage is missing, without reasoning
   reranks_per_min: Requests to the reranker per minute
   searches_per_min: Searches per minute
   searches_per_min_shared: Searches per minute, sharing the GPU
@@ -539,10 +539,10 @@ metrics:
   ttft_Nk_1: First token, document of {n}K, 1 user
   ttft_p90_with_agents: First token p90 with agents running
   unsupported: Answers without support that mislead
-  unsupported_no_reasoning: Misleading answers, without reasoning
-  users_follow_up_Nk: Users going on about {n}K
+  unsupported_no_reasoning: Answers without support that mislead, without reasoning
+  users_follow_up_Nk: Users who ask again about a document of {n}K
   users_new_document_Nk: Users with a new document of {n}K
-  users_screening: Users of screening
+  users_screening: Users at once that are in time, first quick test
   users_slo: Users at once that are in time
   users_vision: Users with images
   videos_preferred: Videos preferred by eye

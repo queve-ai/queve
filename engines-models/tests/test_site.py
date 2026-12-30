@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "engines-models" / "site"
@@ -279,3 +280,11 @@ def test_a_catalog_with_a_fault_is_not_published(monkeypatch):
     monkeypatch.setitem(site["files"].__globals__["CATALOG"], "load", lambda root: wrong)
     with pytest.raises(SystemExit, match="lacks method"):
         site["files"]()
+
+
+def test_the_name_of_a_measure_is_understood_alone():
+    """In a list of axes or over a chart there is nothing before it that says what "the same" is."""
+    here = Path(__file__).resolve().parents[1]
+    names = yaml.safe_load((here / "site/texts.en.yaml").read_text())["metrics"]
+    explained = yaml.safe_load((here / "vocabulary.yaml").read_text())["metrics"]
+    assert [name for name, text in [*names.items(), *explained.items()] if str(text).lower().startswith("the same")] == []
