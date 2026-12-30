@@ -118,6 +118,15 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
         expect(page.locator("main .empty")).to_have_count(0)
 
 
+def test_the_introduction_names_the_views_in_the_order_of_the_menu(opened, site):
+    """What is seen at a glance goes before the detail."""
+    page = opened("introduction")
+    menu = page.locator("nav.views a").evaluate_all("all => all.map(one => one.getAttribute('href'))")
+    assert menu[:3] == ["#summary", "#introduction", "#matrix"]
+    listed = page.locator("main ul", has=page.locator('a[href="#sources"]')).locator("li > a:first-child")
+    assert listed.evaluate_all("all => all.map(one => one.getAttribute('href'))") == menu[2:]
+
+
 def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
     """The model, its weights, the engine, its image and the options are parts of a recipe; and the page of a GPU leads there."""
     page = opened(f"gpus/{site['report']['order'][0]}")

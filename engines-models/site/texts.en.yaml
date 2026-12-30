@@ -144,10 +144,11 @@ ui:
   about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried <a href="#matrix">every model</a>.
     Many figures come from a single test, so a small difference does not decide anything. <a href="#sources">How we measured</a>.'
   about_read: How to read it
-  read_gpus: what each GPU can run, and with what to start.
+  read_gpus: what each GPU can run, with what to start, and how to run it.
   read_types: which model to choose for each use, with the charts and the reasons.
   read_models: where each model works, and how it was started.
   read_matrix: all the models and all the GPUs, at a glance.
+  read_compare: two models, or two GPUs, face to face.
   read_lessons: what we have learned, whatever the model.
   read_problems: what we tried and did not work, and why.
   read_sources: how it was measured, and the editions.

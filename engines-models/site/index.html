@@ -203,10 +203,10 @@ select.btn { max-width: 100%; } .axis-choice { display: flex; align-items: cente
     <nav class="views">
       <a href="#summary" data-t="nav_summary"></a>
       <a href="#introduction" data-t="nav_introduction"></a>
+      <a href="#matrix" data-t="nav_matrix"></a>
       <a href="#gpus" data-t="nav_gpus"></a>
       <a href="#types" data-t="nav_types"></a>
       <a href="#models" data-t="nav_models"></a>
-      <a href="#matrix" data-t="nav_matrix"></a>
       <a href="#compare" data-t="nav_compare"></a>
       <a href="#lessons" data-t="nav_lessons"></a>
       <a href="#problems" data-t="nav_problems"></a>
@@ -505,7 +505,7 @@ function viewIntroduction() {
   const part = (k, html) => `<section class="card"><h3 style="margin-top:0">${T("about_" + k)}</h3>${html}</section>`;
   const parts = names => names.map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("");
   return `<h2>${T("about_title")}</h2><div class="grid g2">${parts(["why", "what"])}</div><div class="grid after">${piecesCard()}${typesCard()}</div><div class="grid g2 after">${parts(["choice", "again", "limits"])}
-    ${part("read", `<ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
+    ${part("read", `<ul class="compact">${["matrix", "gpus", "types", "models", "compare", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
 }
 function memoryChart() {
   const W = narrow.matches ? 340 : 520, H = 300, L = 56, R = 20, TOP = 14, B = 44;
