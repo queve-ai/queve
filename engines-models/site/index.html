@@ -83,9 +83,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; }
 .gpu { position: relative; overflow: hidden; }
 .gpu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--c); }
 .gpu h3 { margin: 4px 0 2px; }
+.gpu .fact { display: contents; } .strip .fact { display: block; }
 .gpu dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0; font-size: .88rem; }
 .gpu dt { color: var(--muted); }
 .gpu dd { margin: 0; }
+.strip { padding: 16px 20px 12px; } .strip h2 { margin: 0; } .strip p { margin: 6px 0 0; }
+.strip dl { display: flex; flex-wrap: wrap; gap: 10px 32px; } .strip .fact { min-width: 0; } .strip dt { font-size: .8rem; } .strip dd { font-weight: 600; }
+.choices { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; } .after { margin-top: 16px; }
+.choices li { break-inside: avoid; display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 900px) { .choices { columns: 1; } .choices li { grid-template-columns: 6.5em minmax(0, 1fr); } }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font-size: .8rem; color: var(--ink); border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
 .chip[aria-pressed="true"] { background: var(--nav-active-bg); color: var(--nav-active-ink); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; flex: none; }
@@ -396,9 +402,9 @@ const editions = () => D.version.editions.length ? `<p class="small"><b>${T("cit
 const architectureOf = q => `${esc(q.architecture)} (${q.architecture_year})`;
 const releasedOf = q => { const years = +D.version.measured.slice(0, 4) - q.released; return `${q.released} (${T(years === 1 ? "year_old" : "years_old", { n: years })})`; };
 const factsOf = g => { const q = C.gpus[g], lacking = D.rules[g].filter(n => C.rules[n].type === "format").map(n => C.rules[n].format.toUpperCase());
-  return `<dt>${T("architecture")}</dt><dd>${architectureOf(q)}</dd><dt>${T("released")}</dt><dd class="num">${releasedOf(q)}</dd>${q.support ? `<dt>${T("support")}</dt><dd>${said(q.support)}</dd>` : ""}
-    <dt>${T("memory")}</dt><dd class="num">${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}</dd><dt>${T("bandwidth")}</dt><dd class="num">${fmt(q.bandwidth_gb_s / 1000)} TB/s</dd>
-    <dt>${T("generation")}</dt><dd>${esc(q.sm)}</dd><dt>${T("formats")}</dt><dd>${lacking.length ? esc(lacking.join(", ")) : T("formats_none")}</dd>`; };
+  return [["architecture", architectureOf(q)], ["released", releasedOf(q)], ["memory", `${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}`], ["bandwidth", `${fmt(q.bandwidth_gb_s / 1000)} TB/s`],
+    ["generation", esc(q.sm)], ["formats", lacking.length ? esc(lacking.join(", ")) : T("formats_none")]]
+    .map(([name, value]) => `<div class="fact"><dt>${T(name)}</dt><dd class="num">${value}</dd></div>`).join(""); };
 /* First why there is a study, then the GPUs, which decide all the rest, and then what to choose for each one */
 const COUNTS = { gpus: GPUS.length, measures: fmt(MEASURES.length), recipes: RECIPES.length, models: MODELS.length, methods: Object.keys(C.vocabulary.methods).length };
 function viewSummary() {
@@ -523,9 +529,12 @@ function viewRecipe(g, model, name) {
 /* ---------- View: by GPU ---------- */
 const enginesOf = g => { const l = RECIPES.filter(r => r.gpu === g), by = [...groupBy(l, r => r.engine)].sort((a, b) => b[1].length - a[1].length);
   return `<ul class="compact">${by.map(([e, its]) => `<li><b>${esc(e)}</b> ${esc([...new Set(its.map(r => r.version).filter(Boolean))].join(", "))} <span class="muted">(${its.length === 1 ? T("one_recipe") : T("n_recipes", { n: its.length })})</span></li>`).join("")}</ul>`; };
-const rulesOf = g => `<ul class="compact">${D.rules[g].map(n => `<li>${said(C.rules[n].reason)}${C.rules[n].fault ? ` (<a href="#problems/${C.rules[n].fault}">${T("fault_n", { n: C.rules[n].fault })}</a>)` : ""}</li>`).join("")}</ul>`;
-const faultsOf = g => { const l = Object.entries(D.faults).filter(([, f]) => f.said.some(s => s.gpu === g));
-  return l.length ? `<ul class="compact">${l.map(([n, f]) => `<li><a href="#problems/${n}"><b>${T("fault_n", { n })}</b></a>: ${said(f.rules.length ? C.rules[f.rules[0]].reason : f.said.find(s => s.gpu === g).text)}</li>`).join("")}</ul>` : `<p class="empty">—</p>`; };
+const ruleItems = g => D.rules[g].map(n => `<li>${said(C.rules[n].reason)}${C.rules[n].fault ? ` (<a href="#problems/${C.rules[n].fault}">${T("fault_n", { n: C.rules[n].fault })}</a>)` : ""}</li>`).join("");
+const rulesOf = g => `<ul class="compact">${ruleItems(g)}</ul>`;
+/* With the faults of the GPU itself: those of one model are said where that model is */
+const limitsOf = g => `<ul class="compact">${ruleItems(g)}${[...new Set(Object.values(D.faults).filter(f => !f.rules.length).flatMap(f => f.said.filter(s => s.gpu === g && !s.model).map(s => s.text)))].map(x => `<li>${said(x)}</li>`).join("")}</ul>`;
+/* What the GPU is, in a strip: what follows is seen without moving the page */
+const stripOf = (g, last = "") => `<div class="card gpu strip" style="--c:${color(g)}"><h2>${esc(C.gpus[g].name)}</h2><dl>${factsOf(g)}</dl>${C.gpus[g].support ? `<p class="small">${said(C.gpus[g].support)}</p>` : ""}${last}</div>`;
 const stabilityOf = g => { const l = MEASURES.filter(x => x.gpu === g && x.metric === "stability_failed_requests");
   return l.length ? `<p class="muted">${esc(metricName("stability_failed_requests"))}</p><ul class="compact">${l.map(x => `<li>${recipeLink(g, x.recipe, true)}: <b class="num">${figure(x)} ${esc(x.unit)}</b> <span class="muted">(${said(x.condition)}; ${esc(x.date)})</span></li>`).join("")}</ul>` : `<p class="empty">${T("no_measures")}</p>`; };
 function statesTable(list, { gpu = false } = {}) {
@@ -546,11 +555,14 @@ function viewGpus(g, service) {
   const all = folded(T("all_measures", { name: esc([short(g), service && serviceName(service)].filter(Boolean).join(" · ")), n: measures.length }), () => measuresTable(measures, { gpu: false }));
   if (service) return `${gpuTabs("gpus", g).replace(/href="#gpus\/([^"]+)"/g, (h, other) => conclusionOf(service, other) || MEASURES.some(x => x.gpu === other && x.service === service) ? `href="#gpus/${other}/${service}"` : h)}
     <h2>${T("comparison_on", { gpu: esc(short(g)) })}</h2>${chips}<p class="small muted">${T("comparison_sub")}</p>${ofService(service)}${all}`;
-  const card = `<div class="grid g2">
-    <div class="card gpu" style="--c:${color(g)}"><span class="small muted">${esc(q.sm)}</span><h3>${esc(q.name)}</h3><dl>${factsOf(g)}</dl>${q.note ? `<p class="small">${said(q.note)}</p>` : ""}</div>
-    <div class="card small"><h4>${T("engines")}</h4>${enginesOf(g)}</div>
-    <div class="card small"><h4>${T("proposed")}</h4><ul class="compact">${services.map(s => [s, conclusionOf(s, g)]).filter(([, c]) => c).map(([s, c]) => `<li><b><a href="#gpus/${esc(g)}/${esc(s)}">${esc(serviceName(s))}</a>:</b> ${c.first ? recipeLink(g, c.first, true) : T("none_enough")}</li>`).join("")}</ul></div>
-    <div class="card small"><h4>${T("limits")}</h4>${rulesOf(g)}<h4>${T("stability")}</h4>${stabilityOf(g)}<h4>${T("faults")}</h4>${faultsOf(g)}</div></div>`;
+  const engines = [...groupBy(RECIPES.filter(r => r.gpu === g), r => r.engine)].sort((a, b) => b[1].length - a[1].length).map(([e]) => `<b>${esc(e)}</b>`);
+  const card = `${stripOf(g, `<p class="small muted">${T("engines_most")}: ${engines.slice(0, 5).join(", ")}. <a href="#environments/${esc(g)}">${T("engines_all", { n: engines.length })}</a></p>`)}
+    <h2>${T("proposed")}</h2>
+    <div class="card"><ul class="choices">${services.map(s => [s, conclusionOf(s, g)]).filter(([, c]) => c).map(([s, c]) => `<li><a class="use" href="#gpus/${esc(g)}/${esc(s)}">${esc(serviceName(s))}</a><span>${c.first
+      ? `<a href="${esc(recipeUrl(g, c.first))}"><b>${esc(modelName(c.first.split("/")[0]))}</b></a>${marks(recipeOf(g, c.first))} <span class="small muted">${esc(inShort({ ...recipeOf(g, c.first), gpus: recipeOf(g, c.first).gpus > 1 && recipeOf(g, c.first).gpus }))}</span>` : `<span class="muted">${T("none_enough")}</span>`}</span></li>`).join("")}</ul></div>
+    <div class="grid g2 after">
+      <div class="card small"><h4>${T("limits")}</h4>${limitsOf(g)}</div>
+      <div class="card small"><h4>${T("stability")}</h4>${stabilityOf(g)}</div></div>`;
   return `${gpuTabs("gpus", g)}${card}
     <h2>${T("tried_on", { gpu: esc(short(g)) })}</h2>${statesTable(STATES.filter(s => s.gpu === g).sort(byState))}
     <h2>${T("comparison_on", { gpu: esc(short(g)) })}</h2>${chips}<p class="small muted">${T("comparison_sub")}</p>${services.map(ofService).join("")}${all}`;
@@ -716,12 +728,11 @@ function viewEnvironments(g) {
       <h3>${T("lessons_common")}</h3><div class="card small">${lessonsOf(LESSONS)}</div>`;
   }
   const states = STATES.filter(s => s.gpu === g).sort(byState), start = RECIPES.filter(r => r.gpu === g && r.options !== undefined).sort((a, b) => wholeFirst(a, b) || a.name.localeCompare(b.name));
-  return `${head}<div class="grid g2">
-      <div class="card gpu" style="--c:${color(g)}"><span class="small muted">${esc(C.gpus[g].sm)}</span><h3>${esc(C.gpus[g].name)}</h3><dl>${factsOf(g)}</dl>${C.gpus[g].note ? `<p class="small">${said(C.gpus[g].note)}</p>` : ""}</div>
-      <div class="card small"><h4>${T("lessons_of")}</h4>${lessonsOf(LESSONS.filter(([name]) => CITED[name].some(x => x.gpu === g)))}</div>
-      ${C.gpus[g].to_know ? `<div class="card small"><h4>${T("to_know")}</h4><ul class="compact">${C.gpus[g].to_know.map(x => `<li>${said(x)}</li>`).join("")}</ul></div>` : ""}
+  return `${head}${stripOf(g)}<div class="grid g2 after">
+      <div class="card small"><h4>${T("limits")}</h4>${rulesOf(g)}</div>
       <div class="card small"><h4>${T("engines")}</h4>${enginesOf(g)}</div>
-      <div class="card small"><h4>${T("limits")}</h4>${rulesOf(g)}<h4>${T("faults")}</h4>${faultsOf(g)}</div></div>
+      ${C.gpus[g].to_know ? `<div class="card small"><h4>${T("to_know")}</h4><ul class="compact">${C.gpus[g].to_know.map(x => `<li>${said(x)}</li>`).join("")}</ul></div>` : ""}
+      <div class="card small"><h4>${T("lessons_of")}</h4>${lessonsOf(LESSONS.filter(([name]) => CITED[name].some(x => x.gpu === g)))}</div></div>
     <h3>${T("options_known", { n: start.length })}</h3>${recipesTable(start, { model: true })}
     <h3>${T("models_run", { n: states.length })}</h3>${statesTable(states)}`;
 }

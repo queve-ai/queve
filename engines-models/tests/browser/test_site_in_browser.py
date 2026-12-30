@@ -117,6 +117,17 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
         expect(page.locator("main .empty")).to_have_count(0)
 
 
+def test_the_page_of_a_gpu_shows_the_models_at_once(opened, site):
+    """What the GPU is, in little space, and then with which model to start: seen without moving the page. The engines, in a line."""
+    for gpu in site["report"]["order"]:
+        page = opened(f"gpus/{gpu}")
+        choices = page.locator("main .choices li")
+        wanted = [its for its in site["report"]["catalog"]["conclusions"]["services"].values() if gpu in its]
+        expect(choices).to_have_count(len(wanted))
+        assert choices.nth(2).bounding_box()["y"] < 600
+        expect(page.locator(f'main .strip a[href="#environments/{gpu}"]')).to_be_visible()
+
+
 def test_what_can_be_put_on_a_gpu(opened, site):
     """The first question, with the conclusion beside the figures, and each method in a part of its own."""
     page = opened("gpus/gb10/chat")

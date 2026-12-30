@@ -161,6 +161,8 @@ ui:
   measures_n: Measures
   all_measures: All the measures of {name} ({n})
   engines: Engines
+  engines_most: Engines with the most recipes here
+  engines_all: The {n} engines, with their versions
   n_recipes: '{n} recipes'
   one_recipe: 1 recipe
   limits: What limits, and rules
