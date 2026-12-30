@@ -70,6 +70,7 @@ ui:
   formats: Formats that it lacks
   formats_none: None known
   less: less is better
+  more: more is better
   better: better
   log: logarithmic scale
   no_measures: Without measures.

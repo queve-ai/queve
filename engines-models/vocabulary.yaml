@@ -305,3 +305,4 @@ less_is_better:
 - wer_lyrics_median
 - wer_round_trip
 - wer_round_trip_dialogue
+- weights_gb

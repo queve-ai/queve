@@ -252,6 +252,10 @@ def test_without_both_measures_the_quality_can_be_ignored(opened, site):
     expect(quality).to_be_focused()
     assert speed.input_value() == chosen
     assert page.locator("main .chart a.mark").count() > 0
+    # The bars say below what they are, with its unit and which end is better
+    name = speed.locator("option:checked").text_content().split(" · ")
+    expect(page.locator("main .chart .axis-name")).to_contain_text(f"{name[1]} ({name[2]})")
+    expect(page.locator("main .chart .axis-name")).to_contain_text("is better")
 
 
 def test_a_chart_compares_two_or_more(opened, site):

@@ -2,5 +2,5 @@
 # An edition is never changed: a correction is a new one. The digest is that of its data.
 - version: '1.0'
   date: '2026-12-30'
-  digest: 67f12c1504cfe0e1396ec5eb954300bcab0c74d23db5ee58cd03ee4c1812e3bb
+  digest: f3f6dd7c81ad764d1f4f02c1c04e175fa64ec7ba5f319012e3414be7d542f50f
   changes: 'The first edition: which engine and which model for each use case, on four GPUs, with a recipe that anyone can start'

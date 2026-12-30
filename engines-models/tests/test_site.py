@@ -288,3 +288,11 @@ def test_the_name_of_a_measure_is_understood_alone():
     names = yaml.safe_load((here / "site/texts.en.yaml").read_text())["metrics"]
     explained = yaml.safe_load((here / "vocabulary.yaml").read_text())["metrics"]
     assert [name for name, text in [*names.items(), *explained.items()] if str(text).lower().startswith("the same")] == []
+
+
+def test_no_memory_nor_time_is_better_for_being_more():
+    """The charts say which end is better: what a model takes, in GB, seconds or minutes, is better if it is less."""
+    here = Path(__file__).resolve().parents[1]
+    less = yaml.safe_load((here / "vocabulary.yaml").read_text())["less_is_better"]
+    measures = [json.loads(line) for file in (here / "measures").glob("*.jsonl") for line in file.read_text().splitlines()]
+    assert {re.sub(r"_\d+(k?)(?=_)", r"_N\1", one["metric"]) for one in measures if one["unit"] in ("GB", "s", "min", "ms")} - set(less) == set()
