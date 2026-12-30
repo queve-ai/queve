@@ -232,7 +232,7 @@ def test_a_quality_is_that_of_the_same_recordings(opened, site):
     for name in names:
         page.locator("#sx").select_option(label=name)
         test = name.split(" · ", 2)[2]
-        assert all(other.endswith(test) for other in page.locator("#sy option").all_text_contents()[1:]), name
+        assert all(other.rsplit(" (", 1)[0].endswith(test) for other in page.locator("#sy option").all_text_contents()[1:]), name
 
 
 def test_without_both_measures_the_quality_can_be_ignored(opened, site):
@@ -252,6 +252,28 @@ def test_without_both_measures_the_quality_can_be_ignored(opened, site):
     expect(quality).to_be_focused()
     assert speed.input_value() == chosen
     assert page.locator("main .chart a.mark").count() > 0
+
+
+def test_a_chart_compares_two_or_more(opened, site):
+    """A model alone is said in a sentence, the list says how many models each quality has, and the marks of an axis are all different."""
+    page = opened("types/chat")
+    seen = page.evaluate("""() => {
+      const choose = (id, i) => { const s = document.querySelector(id); s.selectedIndex = i; s.onchange(); }, all = what => [...document.querySelectorAll(what)], seen = [];
+      for (let x = 0; x < document.querySelector("#sx").length; x++) { choose("#sx", x);
+        for (let y = 1; y < document.querySelector("#sy").length; y++) { choose("#sy", y);
+          seen.push({ x, name: document.querySelector("#sy").selectedOptions[0].textContent, points: all("main .chart svg a.mark").length, button: all("#ignore-quality").length,
+            alone: document.querySelector("main .chart").textContent.includes("Only "), marks: all("main .chart svg text.label").map(m => m.textContent) }); } }
+      return seen; }""")
+    assert len(seen) > 100
+    before = None
+    for one in seen:
+        models = int(re.search(r"\((\d+) models?\)$", one["name"])[1])
+        assert before is None or before[0] != one["x"] or before[1] >= models, one["name"]
+        before = (one["x"], models)
+        assert one["points"] >= models if models > 1 else one["points"] != 1, one["name"]
+        assert one["button"] == (one["points"] == 0), one["name"]
+        assert not one["points"] or len(set(one["marks"][:5])) == len(set(one["marks"][5:10])) == 5, one["name"]
+    assert any(one["alone"] for one in seen)
 
 
 def test_with_what_command_a_model_is_started(opened, site):

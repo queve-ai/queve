@@ -231,6 +231,9 @@ ui:
   borrowed_mark: quality of another GPU
   no_selection: Without measures for this selection.
   without_quality: 'Without a quality measured: {models}.'
+  only_one: 'Only {model} has both measures: {x} and {y}. There is nothing to compare it with.'
+  one_model: 1 model
+  n_models: '{n} models'
   no_both: No model has both this quality and this speed or capacity measured on the GPUs chosen.
   off_scale: 'Off the scale, drawn at the bottom: {points}.'
   up_right: Up and to the right, better. The metrics in which less is better are drawn inverted.
