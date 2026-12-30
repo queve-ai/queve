@@ -11,7 +11,6 @@ ui:
   nav_gpus: By GPU
   nav_matrix: Matrix
   nav_compare: Compare
-  nav_environments: Environments
   nav_problems: What fails
   nav_sources: Sources
   theme: Theme
@@ -182,7 +181,6 @@ ui:
   figures_all: Figures
   lessons: Lessons
   lessons_sub: What the measures taught, whatever the model.
-  lessons_common: Common lessons
   lessons_of: Lessons with figures of this GPU
   to_know: What to know before running anything
   search_model: Search a model
@@ -251,13 +249,13 @@ ui:
   no_common: There are no measures in common with this selection.
   first_one: First
   second_one: Second
-  environments_title: Environments
-  environments_all: All of them
-  environments_sub: 'What to know to run something on each GPU: what it is, what was learned, and with what options its models start.'
+  gpus_all: All of them
+  gpus_all_sub: What each GPU is and what limits it. Choose one to see which model to put on it and how to run it.
+  part_which: Which model
+  part_run: How to run it
   models_with: Models with measures
   options_known: Options to start, when they are known ({n})
   engine_image: Engine and image
-  models_run: Models run ({n})
   fails_title: What does not work, and why
   rules: Rules
   rules_sub: What is known without measuring it each time.

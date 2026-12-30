@@ -16,7 +16,7 @@ from playwright.sync_api import Browser, Page, expect
 SITE = Path(__file__).resolve().parents[2] / "site"
 
 VIEWS = ("summary", "introduction", "introduction/pieces", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
-         "gpus/tesla-v100s/chat", "matrix", "compare", "environments", "problems", "sources")
+         "gpus/tesla-v100s/chat", "gpus", "gpus/gb10/run", "matrix", "compare", "problems", "sources")
 NOWHERE = ("recipes/gb10/none/none", "nothing")
 
 
@@ -120,7 +120,7 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
 
 def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
     """The model, its weights, the engine, its image and the options are parts of a recipe; and the page of a GPU leads there."""
-    page = opened("gpus")
+    page = opened(f"gpus/{site['report']['order'][0]}")
     page.locator('main .strip a[href="#introduction/pieces"]').click()
     pieces = page.locator("#pieces")
     expect(pieces).to_be_focused()
@@ -200,7 +200,30 @@ def test_the_page_of_a_gpu_shows_the_models_at_once(opened, site):
         wanted = [its for its in site["report"]["catalog"]["conclusions"]["services"].values() if gpu in its]
         expect(choices).to_have_count(len(wanted))
         assert choices.nth(2).bounding_box()["y"] < 600
-        expect(page.locator(f'main .strip a[href="#environments/{gpu}"]')).to_be_visible()
+        expect(page.locator(f'main .strip a[href="#gpus/{gpu}/run"]')).to_be_visible()
+
+
+def test_how_to_run_something_on_a_gpu(opened, site):
+    """All that is of a GPU is in its page, in two parts, and what the two would say is only in one."""
+    page = opened("gpus")
+    order, gpus = site["report"]["order"], site["report"]["catalog"]["gpus"]
+    expect(page.locator("main table.four thead th")).to_have_text([re.compile(re.escape(gpus[gpu]["name"])) for gpu in order])
+    page.locator(f'main table.four a[href="#gpus/{order[0]}"]').click()
+    for gpu in order:
+        page.locator(f'.tabs a[href^="#gpus/{gpu}"]').click()
+        page.locator(".halves").get_by_text("How to run it").click()
+        expect(page.locator("main h4").first).to_have_text("What limits, and rules")
+        titles = page.locator("main :is(h2, h4)").all_text_contents()
+        for title in ("What limits, and rules", "Engines", "Lessons with figures of this GPU"):
+            assert titles.count(title) == 1, (gpu, title)
+        said = page.locator("main .card li").all_text_contents()
+        assert len(set(said)) == len(said), gpu
+        for known in gpus[gpu].get("to_know", []):
+            assert known.split(" (")[0][:40] in page.locator("main").inner_text(), known
+        expect(page.locator("main table").last.locator("tbody tr").first).to_be_visible()
+        page.locator(".halves").get_by_text("Which model").click()
+        expect(page.locator("main .choices")).to_be_visible()
+        assert not {"What limits, and rules", "Engines"} & set(page.locator("main :is(h2, h4)").all_text_contents())
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):
