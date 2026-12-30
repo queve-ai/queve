@@ -395,10 +395,7 @@ function viewSummary() {
   <div class="grid g2">
     <div class="card"><div class="chart"><div class="title">${T("memory_bandwidth")}</div><div class="sub">${T("memory_bandwidth_sub")}</div>${memoryChart()}</div></div>
     <div class="card small"><ul class="compact">${["bandwidth", "formats", "reading", "slots", "software"].map(k => `<li>${T("decides_" + k)}</li>`).join("")}</ul></div>
-  </div>
-  <h2>${T("direct")}</h2><p class="small muted">${T("direct_sub")}</p>
-  ${gpuLegend()}
-  <div class="grid g2">${directComparison()}</div>`;
+  </div>`;
 }
 function memoryChart() {
   const W = narrow.matches ? 340 : 520, H = 300, L = 56, R = 20, TOP = 14, B = 44;
@@ -413,12 +410,6 @@ function memoryChart() {
     return `<g data-tip="${esc(`<b>${esc(C.gpus[q].name)}</b><br>${fmt(mem(q))} GB<br>${fmt(tbs(q))} TB/s`)}"><circle cx="${X(mem(q))}" cy="${Y(tbs(q))}" r="8" fill="${color(q)}" stroke="var(--surface)" stroke-width="2"/>
       <text x="${X(mem(q)) + (right ? -12 : 12)}" y="${Y(tbs(q)) + 4}" text-anchor="${right ? "end" : "start"}" style="font-size:12px;font-weight:600">${esc(short(q))}</text></g>`; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${T("memory_bandwidth")}: ${GPUS.map(q => `${esc(short(q))}, ${fmt(mem(q))} GB, ${fmt(tbs(q))} TB/s`).join("; ")}">${g}<line class="axis" x1="${L}" x2="${L}" y1="${TOP}" y2="${H - B}"/><line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>${points}</svg>`;
-}
-/* The metrics in which the same model has a measure that represents it on three GPUs or more */
-function directComparison() {
-  const chosen = [...groupBy(REP.filter(x => x.best), x => x.model + "|" + keyOf(x)).values()].filter(l => l.length >= 3).sort((a, b) => b.length - a.length).slice(0, 8);
-  return chosen.map(l => `<div class="card chart"><div class="title">${esc(modelName(l[0].model))} · ${esc(serviceName(l[0].service))}</div>
-      <div class="sub">${esc(metricName(l[0].metric))} · ${under(l[0])}</div>${bars(l.sort(byGpu).map(gpuRow))}</div>`).join("") || `<p class="empty">${T("no_measures")}</p>`;
 }
 
 /* ---------- View: by model ---------- */

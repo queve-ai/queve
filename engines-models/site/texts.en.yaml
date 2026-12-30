@@ -84,8 +84,6 @@ ui:
   decides_slots: '<b>How many requests at once:</b> the slots of llama.cpp, and the KV cache and the limit of requests in vLLM and 1Cat.
     Agents and long documents fill the cache, and then the others wait.'
   decides_software: <b>Software:</b> which engine serves the model on that generation (vLLM, 1Cat, llama.cpp), and with what faults.
-  direct: 'Direct comparison: the same model on the GPUs'
-  direct_sub: With the measure that represents the model on each GPU. Each bar leads to its recipe.
   which_model: Which model to choose
   which_model_sub: The one to start with, for each model type and GPU. The type leads to why, with its figures; the model, to its recipe.
   none_enough: None good enough
