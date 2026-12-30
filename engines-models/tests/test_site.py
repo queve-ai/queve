@@ -72,6 +72,7 @@ def test_every_word_of_the_data_has_its_name():
     assert used <= set(TEXTS["services"])
     # And what each one is, for whoever does not know the word.
     assert set(CATALOG["conclusions"]["services"]) == set(TEXTS["uses_say"]) == set(TEXTS["uses_more"])
+    assert set(TEXTS["uses_say"]) | set(TEXTS["tests_say"]) == set(TEXTS["services"])
     assert {model["kind"] for model in CATALOG["models"].values()} <= set(TEXTS["kinds"])
     assert {row.get(field) for rows in CATALOG["states"].values() for row in rows for field in ("state", "choice")} - {None} <= set(TEXTS["states"])
     assert {missing for recipes in REPORT["lacks"].values() for its in recipes.values() for missing in its} <= set(TEXTS["lacks"])

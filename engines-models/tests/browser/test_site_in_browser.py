@@ -156,6 +156,15 @@ def test_the_types_of_model_are_the_same_in_every_view(opened, site):
     page = opened("types")
     types = page.locator("main .filters").first.locator(".chip").all_text_contents()
     assert "Chat" in types
+    # In a GPU, only those that were measured on it, also with the use cases below
+    uses = page.locator("#uses .chip").all_text_contents()
+    page.goto(f"{site['url']}#gpus/h100-nvl/chat")
+    its = page.locator("main .filters").first.locator(".chip").all_text_contents()
+    assert its == ["All", *(name for name in types if name in its)] and len(its) > 10
+    assert page.locator("#uses .chip").all_text_contents() == uses
+    page.locator("#tests").get_by_text("Quality", exact=True).click()
+    expect(page.locator(".about-use")).to_contain_text("Chat · Quality.")
+    expect(page.locator('main .filters .chip[aria-current="true"]')).to_have_text(["Chat", "Quality"])
     for view in ("models", "matrix"):
         page.goto(f"{site['url']}#{view}")
         chips = page.locator("main .filters").first.get_by_role("button")

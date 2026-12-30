@@ -415,11 +415,22 @@ const lessonCard = ([name, l], i) => `<div class="card small" id="lesson-${esc(n
 const viewLessons = () => `<h2>${T("lessons")}</h2><p class="small muted">${T("lessons_sub")}</p><div class="grid g2">${LESSONS.map(lessonCard).join("")}</div>`;
 /* A type of model may have several use cases, and the best model is not the same for all of them. A type that is not here has one, itself */
 const USES_OF = { chat: ["chat", "rag", "agents", "documents", "vision", "minutes", "live_minutes"], stt: ["stt", "captions"], translation: ["translation", "translated_captions", "voice_translation"] };
-const typeOf = use => Object.keys(USES_OF).find(t => USES_OF[t].includes(use)) ?? use;
+/* General tests of a type of model, that are of no use case */
+const TESTS_OF = { chat: ["quality", "languages", "text"] };
+const typeOf = use => Object.keys(USES_OF).find(t => USES_OF[t].includes(use) || TESTS_OF[t]?.includes(use)) ?? use;
 // The use cases with a conclusion, by their type, in the order of the conclusions; and all of them, with those measured without one.
-const TYPES = groupBy(Object.keys(C.conclusions.services), typeOf), USES = [...TYPES.values()].flat(), MEASURED = [...new Set([...USES, ...Object.keys(D.texts.services)])];
+const TYPES = groupBy(Object.keys(C.conclusions.services), typeOf), USES = [...TYPES.values()].flat(), MEASURED = [...new Set([...[...TYPES].flatMap(([type, uses]) => [...uses, ...(TESTS_OF[type] ?? [])]), ...Object.keys(D.texts.services)])];
 // The first use case of a type has its name: beside the others, what it is.
 const useName = use => USES_OF[use] ? T("use_" + use) : serviceName(use);
+const wholeName = use => { const type = typeOf(use); return type !== use || TYPES.get(type)?.length > 1 ? `${serviceName(type)} · ${useName(use)}` : serviceName(use); };
+/* The types of model and, below, the use cases of the one that is open and its general tests: the same in every view that has them */
+function typeChips(uses, current, to, before = "") {
+  const type = current && typeOf(current), its = uses.filter(u => typeOf(u) === type), tests = its.filter(u => TESTS_OF[type]?.includes(u)), cases = its.filter(u => !tests.includes(u));
+  const chip = (use, name, on) => `<a class="chip" href="${esc(to(use))}" ${on ? 'aria-current="true"' : ""}>${esc(name)}</a>`;
+  const row = (id, name, list) => list.length ? `<div class="filters" id="${id}"><span class="small muted">${name}</span>${list.map(u => chip(u, useName(u), u === current)).join("")}</div>` : "";
+  return `<div class="filters">${before}${[...groupBy(uses, typeOf)].map(([t, l]) => chip(l[0], serviceName(t), t === type)).join("")}</div>
+    ${row("uses", T("service"), its.length > 1 ? cases : [])}${row("tests", T("general_tests"), tests)}`;
+}
 /* What to choose: a row for each use case, all in sight, and a column for each GPU */
 function choiceTable() {
   const cell = (t, g) => { const c = conclusionOf(t, g), name = c?.first && modelName(c.first.split("/")[0]);
@@ -479,7 +490,8 @@ function piecesCard() {
 }
 /* What a use case is, where it is chosen: in a sentence, and the rest for whoever asks for it */
 const aboutUse = use => { const type = typeOf(use);
-  return D.texts.uses_say[use] ? `<div class="about-use"><p><b>${esc(TYPES.get(type)?.length > 1 ? `${serviceName(type)} · ${useName(use)}` : serviceName(use))}.</b> ${word("uses_say", use)}</p>
+  if (D.texts.tests_say[use]) return `<div class="about-use"><p><b>${esc(wholeName(use))}.</b> ${word("tests_say", use)}</p></div>`;
+  return D.texts.uses_say[use] ? `<div class="about-use"><p><b>${esc(wholeName(use))}.</b> ${word("uses_say", use)}</p>
     <details><summary>${T("learn_more")}</summary><p>${word("uses_more", use)}</p>${D.texts.types_say[type] ? `<p>${word("types_say", type)}</p>` : ""}<p><a href="#introduction/kinds">${T("kinds_more")}</a></p></details></div>` : ""; };
 /* What each type of model does, and each of its use cases: all of those that the tables name */
 const typesCard = () => `<section class="card" id="kinds" tabindex="-1"><h3 style="margin-top:0">${T("kinds_title")}</h3><p>${T("kinds_text")}</p>
@@ -613,8 +625,8 @@ function viewGpus(g, service) {
   const q = C.gpus[g], rep = groupBy(REP.filter(x => x.gpu === g), x => x.service), measures = MEASURES.filter(x => x.gpu === g && (!service || x.service === service));
   const services = MEASURED.filter(s => rep.has(s) || conclusionOf(s, g));
   if (service && !services.includes(service)) return gpuTabs("gpus", g) + `<p class="empty">${T("not_here")}</p>`;
-  const ofService = s => `<h3><a href="#gpus/${esc(g)}/${esc(s)}">${esc(serviceName(s))}</a></h3>${conclusionOf(s, g) ? conclusionCard(conclusionOf(s, g), `${T("which_model")}: ${esc(serviceName(s))}`) : ""}${chartsOf(rep.get(s) ?? [], byValue, modelRow)}`;
-  const chips = `<div class="filters"><a class="chip" href="#gpus/${esc(g)}" ${service ? "" : 'aria-current="true"'}>${T("all")}</a>${services.map(s => `<a class="chip" href="#gpus/${esc(g)}/${esc(s)}" ${s === service ? 'aria-current="true"' : ""}>${esc(serviceName(s))}</a>`).join("")}</div>`;
+  const ofService = s => `<h3><a href="#gpus/${esc(g)}/${esc(s)}">${esc(wholeName(s))}</a></h3>${conclusionOf(s, g) ? conclusionCard(conclusionOf(s, g), `${T("which_model")}: ${esc(serviceName(s))}`) : ""}${chartsOf(rep.get(s) ?? [], byValue, modelRow)}`;
+  const chips = typeChips(services, service, s => `#gpus/${g}/${s}`, `<a class="chip" href="#gpus/${esc(g)}" ${service ? "" : 'aria-current="true"'}>${T("all")}</a>`);
   const all = folded(T("all_measures", { name: esc([short(g), service && serviceName(service)].filter(Boolean).join(" · ")), n: measures.length }), () => measuresTable(measures, { gpu: false }));
   if (service) return `${gpuTabs("gpus", g).replace(/href="#gpus\/([^"]+)"/g, (h, other) => conclusionOf(service, other) || MEASURES.some(x => x.gpu === other && x.service === service) ? `href="#gpus/${other}/${service}"` : h)}
     <h2>${T("comparison_on", { gpu: esc(short(g)) })}</h2>${chips}${aboutUse(service)}<p class="small muted">${T("comparison_sub")}</p>${ofService(service)}${all}`;
@@ -649,8 +661,8 @@ function viewMatrix() {
 /* ---------- View: by type of model (quality against speed or capacity) ---------- */
 /* Of which services of the measures come the capacity (x) and the quality (y) of each one, and what is drawn first: with which test, if the one with the most models is not that of the conclusions */
 const SERVICES = {
-  rag: { y: ["quality", "languages", "rag", "tools"], dx: "rag|users_slo", dy: "quality|reasoning" },
-  chat: { x: ["chat", "text"], y: ["quality", "languages", "rag", "tools"], dx: "chat|users_slo", dy: "quality|reasoning" },
+  rag: { y: ["quality", "languages", "rag"], dx: "rag|users_slo", dy: "quality|reasoning" },
+  chat: { x: ["chat", "text"], y: ["quality", "languages", "rag"], dx: "chat|users_slo", dy: "quality|reasoning" },
   agents: { dx: "agents|tasks_per_hour", dy: "agents|solved_4_sessions" }, documents: { dx: "documents|users_follow_up_128k", dy: "documents|document_right_128k" },
   vision: { dx: "vision|users_vision", dy: "vision|accuracy" }, stt: { dx: "stt|x_real_time", dy: "stt|wer_es" }, diarization: { dx: "diarization|x_real_time", dy: "diarization|der" },
   tts: { dx: "tts|rtf", test: "test_tts", dy: "tts|wer_round_trip" }, captions: { dx: "captions|sessions_slo", dy: "captions|wer_es" }, translation: { dx: "translation|sessions_slo", dy: "translation|comet" },
@@ -696,10 +708,9 @@ function viewTypes(key) {
       <td class="n" ${mem ? `data-v="${mem.value}"` : ""}>${mem ? fmt(mem.value) + " GB" : "—"}</td><td class="small">${recipeLink(p.x.gpu, p.x.recipe)}</td><td class="small">${conditionOf(p.x)} <span class="muted">(${esc(p.x.date)})</span></td></tr>`; }).join("")}</tbody></table>`, serviceName(key))
       + (points.some(p => p.lent) ? `<p class="small muted">${T("borrowed")}</p>` : "") : `<p class="empty">${T("no_selection")}</p>`;
   const chosen = GPUS.map(g => conclusionOf(key, g)).filter(Boolean);
-  const type = typeOf(key), uses = TYPES.get(type), chip = (use, name, current) => `<a class="chip" href="#types/${use}" ${current ? 'aria-current="true"' : ""}>${esc(name)}</a>`;
-  return `<h2>${esc(serviceName(type))}${uses.length > 1 ? ` · ${esc(useName(key))}` : ""}</h2>
-    <div class="filters">${[...TYPES.keys()].map(t => chip(t, serviceName(t), t === type)).join("")}</div>
-    ${uses.length > 1 ? `<div class="filters" id="uses"><span class="small muted">${T("service")}</span>${uses.map(u => chip(u, useName(u), u === key)).join("")}</div>` : ""}
+  const type = typeOf(key);
+  return `<h2>${esc(wholeName(key))}</h2>
+    ${typeChips(USES, key, use => `#types/${use}`)}
     ${aboutUse(key)}
     <h3>${T("quality_against")}</h3>
     <div class="filters"><span class="axis-choice"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}</span><span class="axis-choice"><label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T(oy.length ? "no_quality" : "no_measure"), modelsOf)}</span></div>
@@ -777,7 +788,7 @@ function viewCompare() {
     <div class="filters">
       <button class="chip" data-cmode="models" aria-pressed="${models}">${T("two_models")}</button><button class="chip" data-cmode="gpus" aria-pressed="${!models}">${T("two_gpus")}</button>
       ${models ? select("ca", T("first_one"), optionsM(cmp.a)) + T("against") + select("cb", T("second_one"), optionsM(cmp.b)) : select("cga", T("first_one"), optionsG(cmp.ga)) + T("against") + select("cgb", T("second_one"), optionsG(cmp.gb))}
-      ${select("cs", T("service"), `<option value="all">${T("every_service")}</option>${Object.keys(D.texts.services).filter(s => MEASURES.some(x => x.service === s)).map(s => `<option value="${esc(s)}" ${s === cmp.service ? "selected" : ""}>${esc(serviceName(s))}</option>`).join("")}`)}
+      ${select("cs", T("service"), `<option value="all">${T("every_service")}</option>${MEASURED.filter(s => MEASURES.some(x => x.service === s)).map(s => `<option value="${esc(s)}" ${s === cmp.service ? "selected" : ""}>${esc(wholeName(s))}</option>`).join("")}`)}
     </div>
     <div class="legend"><span>${sample(false)} <b>${esc(names[0])}</b> (${T("filled")})</span><span>${sample(true)} <b>${esc(names[1])}</b> (${T("striped")})</span>
       ${models ? `<span class="muted">${T("color_is")}</span>${GPUS.map(g => `<span><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</span>`).join("")}` : ""}</div>

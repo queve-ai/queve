@@ -81,7 +81,6 @@ services:
 - search
 - stt
 - text
-- tools
 - translated_captions
 - translation
 - tts
