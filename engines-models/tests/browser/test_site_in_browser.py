@@ -59,6 +59,17 @@ def test_every_view_opens_and_fits(opened, site, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), view
 
 
+def test_the_first_choice_of_each_gpu_says_for_what_before_the_model(opened, site):
+    """The same uses in the same order in every card, to compare them."""
+    services = [site["report"]["texts"]["services"][name] for name in site["report"]["catalog"]["conclusions"]["services"]]
+    cards = opened().locator("main a.card.gpu")
+    assert cards.count() == len(site["report"]["catalog"]["gpus"])
+    for card in cards.all():
+        uses = [one.removesuffix(":") for one in card.locator("li b").all_inner_texts()]
+        assert len(uses) == card.locator("li").count() > 5
+        assert uses == [name for name in services if name in uses]
+
+
 def test_what_can_be_put_on_a_gpu(opened, site):
     """The first question, with the conclusion beside the figures, and each method in a part of its own."""
     page = opened("gpus/gb10/chat")

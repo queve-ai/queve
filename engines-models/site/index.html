@@ -382,11 +382,14 @@ const editions = () => D.version.editions.length ? `<p class="small"><b>${T("cit
 const factsOf = g => { const q = C.gpus[g], lacking = D.rules[g].filter(n => C.rules[n].type === "format").map(n => C.rules[n].format.toUpperCase());
   return `<dt>${T("memory")}</dt><dd class="num">${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}</dd><dt>${T("bandwidth")}</dt><dd class="num">${fmt(q.bandwidth_gb_s / 1000)} TB/s</dd>
     <dt>${T("generation")}</dt><dd>${esc(q.sm)}</dd><dt>${T("formats")}</dt><dd>${lacking.length ? esc(lacking.join(", ")) : T("formats_none")}</dd>`; };
-const firstsOf = g => [...groupBy(CONCLUSIONS.filter(c => c.gpu === g && c.first), c => c.first.split("/")[0])].sort((a, b) => b[1].length - a[1].length);
+// The uses in the order of the conclusions, and then those without one.
+const USES = [...new Set([...Object.keys(C.conclusions.services), ...Object.keys(D.texts.services)])];
+// For what, and then the model: the same uses in the same order in every card, so that they can be compared.
+const firstsOf = g => USES.map(s => [s, conclusionOf(s, g)?.first]).filter(([, first]) => first);
 function viewSummary() {
   const cards = GPUS.map(g => `<a class="card gpu" style="--c:${color(g)};text-decoration:none;color:inherit" href="#gpus/${esc(g)}">
       <span class="small muted">${esc(short(g))}</span><h3>${esc(C.gpus[g].name)}</h3><dl>${factsOf(g)}</dl>${C.gpus[g].note ? `<p class="small">${esc(C.gpus[g].note)}</p>` : ""}
-      <p class="small"><b>${T("first_for")}:</b></p><ul class="compact small">${firstsOf(g).map(([m, l]) => `<li>${esc(modelName(m))}: <span class="muted">${esc(l.map(c => serviceName(c.service)).join(", "))}</span></li>`).join("")}</ul></a>`).join("");
+      <p class="small"><b>${T("first_for")}:</b></p><ul class="compact small">${firstsOf(g).map(([s, first]) => `<li><b>${esc(serviceName(s))}:</b> ${esc(modelName(first.split("/")[0]))}</li>`).join("")}</ul></a>`).join("");
   return `<p class="small" id="edition"><b>${editionLine()}</b> <a href="#sources/version">${T("edition_more")}</a></p>
   <div class="notice small">${T("summary_intro", { gpus: GPUS.length, measures: fmt(MEASURES.length), recipes: RECIPES.length, models: MODELS.length, methods: Object.keys(C.vocabulary.methods).length })}</div>
   <div class="tabs"><a href="#gpus" style="--c:var(--accent)">${T("have_gpu")}</a><a href="#models" style="--c:var(--accent)">${T("want_model")}</a><a href="#problems" style="--c:var(--accent)">${T("what_fails")}</a></div>
@@ -521,7 +524,7 @@ function viewGpus(g, service) {
   if (g && !GPUS.includes(g)) return gpuTabs("gpus") + `<p class="empty">${T("not_here")}</p>`;
   g ??= GPUS[0];
   const q = C.gpus[g], rep = groupBy(REP.filter(x => x.gpu === g), x => x.service), measures = MEASURES.filter(x => x.gpu === g && (!service || x.service === service));
-  const services = Object.keys(D.texts.services).filter(s => rep.has(s) || conclusionOf(s, g));
+  const services = USES.filter(s => rep.has(s) || conclusionOf(s, g));
   if (service && !services.includes(service)) return gpuTabs("gpus", g) + `<p class="empty">${T("not_here")}</p>`;
   const ofService = s => `<h3><a href="#gpus/${esc(g)}/${esc(s)}">${esc(serviceName(s))}</a></h3>${conclusionOf(s, g) ? conclusionCard(conclusionOf(s, g), `${T("which_model")}: ${esc(serviceName(s))}`) : ""}${chartsOf(rep.get(s) ?? [], byValue, modelRow)}`;
   const chips = `<div class="filters"><a class="chip" href="#gpus/${esc(g)}" ${service ? "" : 'aria-current="true"'}>${T("all")}</a>${services.map(s => `<a class="chip" href="#gpus/${esc(g)}/${esc(s)}" ${s === service ? 'aria-current="true"' : ""}>${esc(serviceName(s))}</a>`).join("")}</div>`;
