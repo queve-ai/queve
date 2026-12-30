@@ -59,21 +59,24 @@ def test_every_view_opens_and_fits(opened, site, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), view
 
 
-def test_the_summary_says_what_to_choose_for_each_type_of_model(opened, site):
-    """Every type in one table, all its rows in sight, and each leads to a page of its own, which can be chosen there too."""
-    chosen, names = site["report"]["catalog"]["conclusions"]["services"], site["report"]["texts"]["services"]
+def test_the_summary_says_what_to_choose_for_each_use_case(opened, site):
+    """Every use case in one table, by its type of model, with all its rows in sight; and each has a page of its own, where it can be chosen."""
+    chosen = site["report"]["catalog"]["conclusions"]["services"]
     page = opened()
-    rows = page.locator("#choice tbody tr")
-    assert rows.locator("th").all_inner_texts() == [names[one] for one in chosen]
-    assert page.locator("#choice").evaluate("t => { const box = t.parentElement; return box.scrollHeight <= box.clientHeight + 1; }")
-    for row, its in zip(rows.all(), chosen.values(), strict=True):
-        assert row.locator("td a").count() == sum("first" in one for one in its.values())
-    for one in chosen:
+    table = page.locator("#choice")
+    assert table.evaluate("t => { const box = t.parentElement; return box.scrollHeight <= box.clientHeight + 1; }")
+    chat = table.locator("tbody").first
+    assert chat.locator("th").all_inner_texts()[:4] == ["Chat", "Conversation", "RAG", "Agents"]
+    for one, its in chosen.items():
+        page.goto(f"{site['url']}#summary")
+        row = table.locator("tr", has=page.locator(f'a[href="#types/{one}"]'))
+        assert row.locator('td a[href^="#recipes/"]').count() == sum("first" in on_a_gpu for on_a_gpu in its.values()), one
         page.goto(f"{site['url']}#types/{one}")
-        expect(page.locator("main h2").first).to_have_text(names[one])
-        expect(page.locator(f'main .filters a[href="#types/{one}"]')).to_have_attribute("aria-current", "true")
-        expect(page.locator("main .grid .card.gpu")).to_have_count(len(chosen[one]))
+        expect(page.locator(f'main .filters a[href="#types/{one}"][aria-current="true"]').first).to_be_visible()
+        expect(page.locator("main .grid .card.gpu")).to_have_count(len(its))
         expect(page.locator("main")).not_to_contain_text("bLEU")
+    assert page.evaluate("""() => { const [chart, card, table] = [".chart", ".card.gpu", "table"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
+        return chart < card && card < table; }""")
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):

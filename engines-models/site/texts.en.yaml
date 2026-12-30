@@ -32,7 +32,11 @@ ui:
   kind: Kind
   state: State
   gpu: GPU
-  service: Model type
+  type: Model type
+  service: Use case
+  use_chat: Conversation
+  use_stt: Recordings
+  use_translation: Text
   metric: Metric
   value: Value
   unit: Unit
@@ -85,7 +89,7 @@ ui:
     Agents and long documents fill the cache, and then the others wait.'
   decides_software: <b>Software:</b> which engine serves the model on that generation (vLLM, 1Cat, llama.cpp), and with what faults.
   which_model: Which model to choose
-  which_model_sub: The one to start with, for each model type and GPU. The type leads to why, with its figures; the model, to its recipe.
+  which_model_sub: The one to start with, for each use case and GPU. The use case leads to why, with its figures; the model, to its recipe.
   none_enough: None good enough
   not_concluded: No conclusion
   first: To start with
@@ -125,7 +129,7 @@ ui:
   limits: What limits, and rules
   stability: Stability
   faults: Faults with a number
-  proposed: To start with, by model type
+  proposed: To start with, by use case
   tried_on: Models tried on {gpu}
   comparison_on: Comparison of models on {gpu}
   comparison_sub: 'Of each model, the measure that represents it or, if none is marked, its best value. Conditions differ: they are
@@ -135,6 +139,7 @@ ui:
     model.
   and_more: and {n} more
   quality_against: Quality against speed or capacity
+  figures: The figures of the chart
   axis_x: Horizontal axis
   axis_y: Vertical axis
   no_quality: Without quality
@@ -151,7 +156,7 @@ ui:
   two_models: Two models
   two_gpus: Two GPUs
   against: against
-  every_service: Every model type
+  every_service: Every use case
   filled: filled
   striped: striped
   color_is: 'The color is the GPU:'

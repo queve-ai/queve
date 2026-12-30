@@ -157,6 +157,7 @@ a.chip { text-decoration: none; } a.chip[aria-current="true"] { background: var(
 .lesson { font-size: .95rem; margin-top: 2px; overflow-wrap: anywhere; }
 .command { position: relative; } .command pre { background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px 16px; overflow-x: auto; margin: 0; } .command .btn { position: absolute; right: 10px; top: 10px; }
 .wide-table { padding: 0; overflow-x: auto; } .wide-table table { min-width: 640px; } table.four { min-width: 900px; } table.four th { cursor: default; position: static; } table.four ul { padding-left: 14px; }
+#choice tbody th { vertical-align: top; } #choice tbody th[scope=row] { font-weight: 400; }
 tbody th { background: none; position: static; cursor: default; } tbody th:hover { text-decoration: none; }
 .tip hr { border: 0; border-top: 1px solid var(--line); } td code { overflow-wrap: anywhere; } .table-scroll td { min-width: 60px; }
 .cell { text-decoration: none; }
@@ -360,15 +361,21 @@ const conclusionOf = (service, g) => CONCLUSIONS.find(c => c.service === service
 const lessonCard = ([name, l], i) => `<div class="card small" id="lesson-${esc(name)}"><div class="muted">${i + 1}</div><p class="lesson">${said(l.lesson)}</p>
   <details><summary>${T("evidence")}</summary>${evidence(CITED[name], true)}</details></div>`;
 const viewLessons = () => `<h2>${T("lessons")}</h2><p class="small muted">${T("lessons_sub")}</p><div class="grid g2">${LESSONS.map(lessonCard).join("")}</div>`;
-// The types of model in the order of the conclusions, and then what is measured of them without a conclusion.
-const TYPES = Object.keys(C.conclusions.services), MEASURED = [...new Set([...TYPES, ...Object.keys(D.texts.services)])];
-/* What to choose: a row for each type of model, all in sight, and a column for each GPU */
+/* A type of model may have several use cases, and the best model is not the same for all of them. A type that is not here has one, itself */
+const USES_OF = { chat: ["chat", "rag", "agents", "documents", "vision", "minutes", "live_minutes"], stt: ["stt", "captions"], translation: ["translation", "translated_captions", "voice_translation"] };
+const typeOf = use => Object.keys(USES_OF).find(t => USES_OF[t].includes(use)) ?? use;
+// The use cases with a conclusion, by their type, in the order of the conclusions; and all of them, with those measured without one.
+const TYPES = groupBy(Object.keys(C.conclusions.services), typeOf), USES = [...TYPES.values()].flat(), MEASURED = [...new Set([...USES, ...Object.keys(D.texts.services)])];
+// The first use case of a type has its name: beside the others, what it is.
+const useName = use => USES_OF[use] ? T("use_" + use) : serviceName(use);
+/* What to choose: a row for each use case, all in sight, and a column for each GPU */
 function choiceTable() {
   const cell = (t, g) => { const c = conclusionOf(t, g), name = c?.first && modelName(c.first.split("/")[0]);
     return `<td>${name ? `<a href="${esc(recipeUrl(g, c.first))}">${esc(name)}</a>` : `<span class="muted">${T(c ? "none_enough" : "not_concluded")}</span>`}</td>`; };
-  return `<div class="card wide-table" tabindex="0" role="region" aria-label="${T("which_model")}"><table class="four" id="choice"><thead><tr><th scope="col">${T("service")}</th>${GPUS.map(g =>
+  return `<div class="card wide-table" tabindex="0" role="region" aria-label="${T("which_model")}"><table class="four" id="choice"><thead><tr><th scope="col">${T("type")}</th><th scope="col">${T("service")}</th>${GPUS.map(g =>
       `<th scope="col"><span class="sw" style="--c:${color(g)}"></span> <a href="#gpus/${esc(g)}">${esc(short(g))}</a></th>`).join("")}</tr></thead>
-    <tbody>${TYPES.map(t => `<tr><th scope="row"><a href="#types/${esc(t)}">${esc(serviceName(t))}</a></th>${GPUS.map(g => cell(t, g)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    ${[...TYPES].map(([type, uses]) => `<tbody>${uses.map((use, i) => `<tr>${i ? "" : `<th scope="rowgroup" rowspan="${uses.length}"><a href="#types/${esc(type)}">${esc(serviceName(type))}</a></th>`}
+      ${uses.length > 1 ? `<th scope="row"><a href="#types/${esc(use)}">${esc(useName(use))}</a></th>` : "<td></td>"}${GPUS.map(g => cell(use, g)).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
 }
 
 /* ---------- The edition: what to cite ---------- */
@@ -591,16 +598,19 @@ function viewTypes(key) {
       <td class="n" ${mem ? `data-v="${mem.value}"` : ""}>${mem ? fmt(mem.value) + " GB" : "—"}</td><td class="small">${recipeLink(p.x.gpu, p.x.recipe)}</td><td class="small">${said(p.x.condition)} <span class="muted">(${esc(p.x.date)})</span></td></tr>`; }).join("")}</tbody></table>`, serviceName(key))
       + (points.some(p => p.lent) ? `<p class="small muted">${T("borrowed")}</p>` : "") : `<p class="empty">${T("no_selection")}</p>`;
   const chosen = GPUS.map(g => conclusionOf(key, g)).filter(Boolean);
-  return `<h2>${esc(serviceName(key))}</h2>
-    <div class="filters">${TYPES.map(k => `<a class="chip" href="#types/${k}" ${k === key ? 'aria-current="true"' : ""}>${esc(serviceName(k))}${k === "chat" ? " (LLM)" : ""}</a>`).join("")}</div>
-    ${chosen.length ? `<h3>${T("which_model")}</h3><div class="grid g2">${chosen.map(c => conclusionCard(c, `<a href="#gpus/${esc(c.gpu)}/${esc(key)}">${esc(short(c.gpu))}</a>`)).join("")}</div>` : ""}
+  const type = typeOf(key), uses = TYPES.get(type), chip = (use, name, current) => `<a class="chip" href="#types/${use}" ${current ? 'aria-current="true"' : ""}>${esc(name)}</a>`;
+  return `<h2>${esc(serviceName(type))}${uses.length > 1 ? ` · ${esc(useName(key))}` : ""}</h2>
+    <div class="filters">${[...TYPES.keys()].map(t => chip(t, serviceName(t), t === type)).join("")}</div>
+    ${uses.length > 1 ? `<div class="filters" id="uses"><span class="small muted">${T("service")}</span>${uses.map(u => chip(u, useName(u), u === key)).join("")}</div>` : ""}
     <h3>${T("quality_against")}</h3>
     <div class="filters"><span class="small muted">${T("method")}</span>${methods.map(m => `<button class="chip" data-smethod="${esc(m)}" aria-pressed="${m === kept.method}">${esc(methodName(m))}</button>`).join("")}</div>
     <div class="filters"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}<label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T("no_quality"))}</div>
     <div class="filters">${GPUS.map(g => `<button class="chip" data-sgpu="${esc(g)}" aria-pressed="${kept.gpus.includes(g)}"><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</button>`).join("")}<label class="small"><input type="checkbox" id="borrow" ${kept.borrow ? "checked" : ""}> ${T("borrow")}</label></div>
     <div class="grid"><div class="card chart">${varies(vx)}${other ? varies(vy) : ""}${other ? qualityChart(both, first, other) : bars(vx.sort(byValue).map(x => ({ label: shortName(x.model), sub: [short(x.gpu), several(x)].filter(Boolean).join(" · "), x, color: color(x.gpu) })))}
       ${alone.length && other ? `<p class="small muted">${T("without_quality", { models: alone.map(p => esc(`${modelName(p.x.model)} (${short(p.x.gpu)})`)).join(", ") })}</p>` : ""}</div>
-      <div>${table}</div></div>`;
+    </div>
+    ${chosen.length ? `<h3>${T("which_model")}</h3><div class="grid g2">${chosen.map(c => conclusionCard(c, `<a href="#gpus/${esc(c.gpu)}/${esc(key)}">${esc(short(c.gpu))}</a>`)).join("")}</div>` : ""}
+    <h3>${T("figures")}</h3>${table}`;
 }
 function qualityChart(points, mx, my) {
   if (!points.length) return `<p class="empty">${T("no_both")}</p>`;

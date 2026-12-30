@@ -131,7 +131,7 @@ problems of others that the study keeps.
 
 ## A conclusion
 
-`conclusions.yaml` says which model to choose. In `services`, one for each type of model (`service` in the data) and GPU:
+`conclusions.yaml` says which model to choose. In `services`, one for each use case (`service` in the data) and GPU:
 
 | Field | What it is |
 |---|---|
