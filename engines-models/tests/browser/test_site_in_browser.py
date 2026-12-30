@@ -235,6 +235,25 @@ def test_a_quality_is_that_of_the_same_recordings(opened, site):
         assert all(other.endswith(test) for other in page.locator("#sy option").all_text_contents()[1:]), name
 
 
+def test_without_both_measures_the_quality_can_be_ignored(opened, site):
+    """If no model has the two measures chosen, a button leaves only the speed, instead of an empty chart."""
+    page = opened("types/chat")
+    speed, quality, button = page.get_by_label("Speed or capacity (horizontal)"), page.get_by_label("Quality (vertical)"), page.get_by_role("button", name="Ignore quality")
+    pairs = ((x, y) for x in range(speed.locator("option").count()) for y in range(1, quality.locator("option").count()))
+    for x, y in pairs:
+        speed.select_option(index=x)
+        quality.select_option(index=y)
+        if button.count():
+            break
+    chosen = speed.input_value()
+    button.click()
+    expect(button).to_have_count(0)
+    expect(quality).to_have_value("")
+    expect(quality).to_be_focused()
+    assert speed.input_value() == chosen
+    assert page.locator("main .chart a.mark").count() > 0
+
+
 def test_with_what_command_a_model_is_started(opened, site):
     """The second one: the model, its recipe and its command; and of one that is not whole, what it lacks.
 

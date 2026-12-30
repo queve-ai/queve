@@ -221,9 +221,9 @@ ui:
   and_more: and {n} more
   quality_against: Quality against speed or capacity
   figures: The figures of the chart
-  axis_x: Horizontal axis
-  axis_y: Vertical axis
-  no_quality: Without quality
+  axis_x: Speed or capacity (horizontal)
+  axis_y: Quality (vertical)
+  no_quality: Ignore quality
   quality: Quality
   borrow: Use the quality measured on another GPU if it is missing
   borrowed: '* Quality measured on another GPU (the mean). It is a guide: the format and the engine can change it.'
@@ -231,7 +231,7 @@ ui:
   borrowed_mark: quality of another GPU
   no_selection: Without measures for this selection.
   without_quality: 'Without a quality measured: {models}.'
-  no_both: No model has both measures.
+  no_both: No model has both this quality and this speed or capacity measured on the GPUs chosen.
   off_scale: 'Off the scale, drawn at the bottom: {points}.'
   up_right: Up and to the right, better. The metrics in which less is better are drawn inverted.
   compare_title: Compare face to face

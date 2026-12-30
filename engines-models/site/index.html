@@ -163,7 +163,7 @@ details > summary { cursor: pointer; color: var(--muted); font-size: .85rem; mar
 .tabs a[aria-current="page"] { border-color: var(--c); box-shadow: inset 0 -3px 0 var(--c); }
 ul.compact { margin: 6px 0; padding-left: 18px; }
 ul.compact li { margin: 2px 0; }
-.empty { color: var(--muted); font-style: italic; }
+.empty { color: var(--muted); font-style: italic; } .empty .btn { font-style: normal; }
 @media (max-width: 900px) { .layout-models { grid-template-columns: 1fr; } .list { position: static; max-height: 320px; } .g2 { grid-template-columns: 1fr; } }
 @media print { header { position: static; } .list { display: none; } .layout-models { grid-template-columns: 1fr; } }
 
@@ -695,16 +695,16 @@ function viewTypes(key) {
     ${uses.length > 1 ? `<div class="filters" id="uses"><span class="small muted">${T("service")}</span>${uses.map(u => chip(u, useName(u), u === key)).join("")}</div>` : ""}
     ${aboutUse(key)}
     <h3>${T("quality_against")}</h3>
-    <div class="filters"><span class="axis-choice"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}</span><span class="axis-choice"><label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T("no_quality"))}</span></div>
+    <div class="filters"><span class="axis-choice"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}</span><span class="axis-choice"><label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T(oy.length ? "no_quality" : "no_measure"))}</span></div>
     <div class="filters">${GPUS.map(g => `<button class="chip" data-sgpu="${esc(g)}" aria-pressed="${kept.gpus.includes(g)}"><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</button>`).join("")}<label class="small"><input type="checkbox" id="borrow" ${kept.borrow ? "checked" : ""}> ${T("borrow")}</label></div>
-    <div class="grid"><div class="card chart">${varies(vx)}${other ? varies(vy) : ""}${other ? qualityChart(both, first, other) : bars(vx.sort(byValue).map(x => ({ label: shortName(x.model), sub: [short(x.gpu), several(x)].filter(Boolean).join(" · "), x, color: color(x.gpu) })))}
+    <div class="grid"><div class="card chart">${varies(vx)}${other ? varies(vy) : ""}${!vx.length ? `<p class="empty">${T("no_selection")}</p>` : other ? qualityChart(both, first, other) : bars(vx.sort(byValue).map(x => ({ label: shortName(x.model), sub: [short(x.gpu), several(x)].filter(Boolean).join(" · "), x, color: color(x.gpu) })))}
       ${alone.length && other ? `<p class="small muted">${T("without_quality", { models: alone.map(p => esc(`${modelName(p.x.model)} (${short(p.x.gpu)})`)).join(", ") })}</p>` : ""}</div>
     </div>
     ${chosen.length ? `<h3>${T("which_model")}</h3><div class="grid g2">${chosen.map(c => conclusionCard(c, `<a href="#gpus/${esc(c.gpu)}/${esc(key)}">${esc(short(c.gpu))}</a>`)).join("")}</div>` : ""}
     <h3>${T("figures")}</h3>${table}`;
 }
 function qualityChart(points, mx, my) {
-  if (!points.length) return `<p class="empty">${T("no_both")}</p>`;
+  if (!points.length) return `<div class="empty"><p>${T("no_both")}</p><button class="btn" id="ignore-quality">${T("no_quality")}</button></div>`;
   const small = narrow.matches, W = small ? 360 : 1000, H = small ? 420 : 520, L = small ? 50 : 64, R = small ? 14 : 30, TOP = 20, B = 50;
   /* An error many times that of the rest would leave the rest in a line: it is drawn at the bottom, and said below */
   const sorted = points.map(p => p.y.value).sort((a, b) => a - b), limit = less(my.metric) && sorted[0] >= 0 ? 10 * sorted[Math.floor(sorted.length / 2)] || Infinity : Infinity, off = points.filter(p => p.y.value > limit);
@@ -848,7 +848,7 @@ function paint() {
   const on = (id, event, what) => { const e = $("#" + id, v); if (e) e[event] = () => { what(e); paint(); }; };
   const each = (name, what) => v.querySelectorAll(`[data-${name}]`).forEach(b => { b.onclick = () => { what(b.dataset[name]); paint(); }; });
   const kept = serviceState[SERVICES[args[0]] ? args[0] : "chat"];
-  on("sx", "onchange", e => { kept.x = e.value; }); on("sy", "onchange", e => { kept.y = e.value; }); on("borrow", "onchange", e => { kept.borrow = e.checked; });
+  on("sx", "onchange", e => { kept.x = e.value; }); on("sy", "onchange", e => { kept.y = e.value; }); on("ignore-quality", "onclick", () => { kept.y = ""; $("#sy", v).focus(); }); on("borrow", "onchange", e => { kept.borrow = e.checked; });
   each("sgpu", g => { kept.gpus = kept.gpus.includes(g) ? kept.gpus.filter(q => q !== g) : [...kept.gpus, g]; });
   each("cmode", m => { cmp.mode = m; }); [["ca", "a"], ["cb", "b"], ["cga", "ga"], ["cgb", "gb"], ["cs", "service"]].forEach(([id, k]) => on(id, "onchange", e => { cmp[k] = e.value; }));
   each("kind", k => { modelFilter.kind = k; history.replaceState(null, "", "#models"); }); each("mkind", k => { matrixFilter.kind = k; }); each("fgpu", g => { failFilter.gpu = g; });
