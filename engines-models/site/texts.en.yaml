@@ -4,6 +4,7 @@ ui:
   eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
+  nav_about: About
   nav_types: By model type
   nav_lessons: Lessons
   nav_models: By model
@@ -68,12 +69,43 @@ ui:
   weights_unpublished: weights not published
   image_unpublished: image not published
   not_here: 'There is nothing at this address. It may have changed its name: look for it in the views above.'
-  have_gpu: 'I have this GPU: what can I put on it?'
   want_model: 'I want this model: where does it fit, and how do I start it?'
   what_fails: What does not work, and why?
-  summary_intro: 'Measures of open models on {gpus} GPUs: {measures} figures, {recipes} recipes and {models} models. They were taken
-    in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one measures</a>.'
+  intro_why: 'Which open models work best on the GPUs that we have in our organization, and with which engine? This study answers it with
+    measures taken on them, for each use: chat, documents, voice, images and others.'
+  intro_again: We intend to repeat it periodically, so that when new models and engines come out we know whether they are better than
+    what we already use.
+  intro_more: Why we do it, how we choose and how to read it
+  about_title: About this study
+  about_why: Why we do it
+  about_why_text: 'We want to run open models on our own machines, and for that we need to know which ones to use, with which engine and
+    with which options. It depends on the hardware: the same model can be fast on one GPU, slow on another, and not start on a third. The
+    figures that others publish are often of hardware that we do not have, so we measure on ours.'
+  about_what: What we have measured
+  about_what_text: '{models} open models on {gpus} kinds of GPU: {names}. They are the ones that we have, not a selection of those that can
+    be bought. There are {measures} figures and {recipes} recipes, and the last measure is of {to}.'
+  about_choice: How we choose
+  about_choice_text: 'For each use case and each GPU we say with which model to start. We look at its quality, at how many people it can
+    serve at once and at how long they wait, and each choice says why and shows its figures. The first choice always has a recipe that can
+    be repeated: the engine, its version, its options and the weights. Where no model was good enough, we say so.'
+  about_again: Why we will repeat it
+  about_again_text: 'New models and new versions of the engines come out all the time, and what is best today may not be in some months. We
+    intend to repeat the study periodically. Each time will be a new edition, with its number and its date, and the earlier ones will stay
+    as they were, to compare them. <a href="#sources/version">The editions</a>.'
+  about_limits: What it does not say
+  about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried every model.
+    The figures were taken in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one
+    measures</a>. Many come from a single test, so a small difference does not decide anything.'
+  about_read: How to read it
+  read_gpus: what each GPU can run, and with what to start.
+  read_types: which model to choose for each use, with the charts and the reasons.
+  read_models: where each model works, and how it was started.
+  read_matrix: all the models and all the GPUs, at a glance.
+  read_lessons: what we have learned, whatever the model.
+  read_problems: what we tried and did not work, and why.
+  read_sources: how it was measured, and the editions.
   the_gpus: The GPUs
+  the_gpus_sub: The GPU decides which models fit and how fast they answer, so start with yours.
   what_decides: What decides the performance, besides the memory
   memory_bandwidth: Memory and bandwidth of each GPU
   memory_bandwidth_sub: The memory says what fits; the bandwidth, how fast it writes.

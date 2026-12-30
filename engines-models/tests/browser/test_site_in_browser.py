@@ -14,7 +14,7 @@ from playwright.sync_api import Browser, Page, expect
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 
-VIEWS = ("summary", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
+VIEWS = ("summary", "about", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
          "gpus/tesla-v100s/chat", "matrix", "compare", "environments", "problems", "sources")
 NOWHERE = ("recipes/gb10/none/none", "nothing")
 
@@ -77,6 +77,20 @@ def test_the_summary_says_what_to_choose_for_each_use_case(opened, site):
         expect(page.locator("main")).not_to_contain_text("bLEU")
     assert page.evaluate("""() => { const [chart, card, table] = [".chart", ".card.gpu", "table"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
         return chart < card && card < table; }""")
+
+
+def test_it_begins_with_why_and_then_the_gpus(opened, site):
+    """What the study is for, the GPUs, which decide the rest, and only then the models; and the whole reason, in a page of its own."""
+    page = opened()
+    gpus = page.locator("main a.card.gpu")
+    assert gpus.evaluate_all("all => all.map(one => one.getAttribute('href'))") == [f"#gpus/{gpu}" for gpu in site["report"]["order"]]
+    assert page.evaluate("""() => { const [why, gpu, choice] = [".intro", "a.card.gpu", "#choice"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
+        return why < gpu && gpu < choice; }""")
+    page.locator('main .intro a[href="#about"]').click()
+    expect(page.locator("main h2")).to_have_text("About this study")
+    expect(page.locator('nav.views a[aria-current="page"]')).to_have_attribute("href", "#about")
+    for row in page.locator("main li a").all():
+        assert row.get_attribute("href").removeprefix("#") in VIEWS or row.get_attribute("href") == "#gpus"
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):
