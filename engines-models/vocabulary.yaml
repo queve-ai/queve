@@ -2,31 +2,27 @@
 methods:
   study-2026-12:
     name: The study of models and engines of December 2026
-    how: 'The bench of the study: loads of users with texts of a known length, within an SLO (each user at 20 tok/s
-      or more, and the first token in time), and quality, agents and media benches. The condition of each measure
-      says its load.'
+    how: 'Loads of users with texts of a known length, and how many the model serves in time: each one at 20 tok/s or more, and the first
+      token soon. Besides, tests of quality, of agents and of images, sound and documents. The condition of each figure says its load.'
   nano-2026-12:
-    name: The tests of queve-nano of December 2026
-    how: 'One test of each model, to choose and to notice that something is wrong: one person, then 16 requests at
-      once, a long text, and a person who asks while 40 flexible requests wait. The one person asked to count from 1 to
-      60 in words, which is very easy to foresee: with a draft model it goes 1.4 to 1.7 times as fast as with normal text,
-      so tok_s_1 of this method is not that of a real use.'
+    name: The quick tests of December 2026
+    how: 'One test of each model, to notice that something is wrong: one person, then 16 requests at once, a long text, and a person who
+      asks while 40 requests wait. The one person asked to count from 1 to 60 in words, which is very easy to foresee: with a
+      draft model it goes 1.4 to 1.7 times as fast as with normal text. That is why this speed has its own chart, and it is not that of a real use.'
   voice-2026-12:
     name: The tests of voice, meetings and translation of December 2026
-    how: 'Each model on its own server, and a client that plays audio at its real speed or sends requests, with more and more
-      at once (1, 2, 4... up to 256). A session is one person who speaks without pause (or one who listens, in tts; or one meeting,
-      in live_minutes), and what it holds is the most at once that meet the SLO: captions, 95 % of the words stable within
-      1.5 s and the end of each sentence within 2 s, without falling behind; translated_captions, the translated line within 3 s of the end of the
-      phrase (p95); translation, 0.5 s added (p95); tts, the first audio within 0.5 s (p95) and 1 s of gaps per minute at most;
-      voice_translation, the voice starts within 4 s (p95); live_minutes, up to date within 90 s (p95); and no failed request in any of them.
-      Recordings and minutes of a whole meeting have no SLO, only their speed. The sentences are of FLEURS, read, not
-      spoken. The meetings in Spanish are made of read sentences, and those in English are real. The quality with one session comes from few minutes
-      of audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
+    how: 'A client plays audio at its real speed or sends requests, with more and more at once (1, 2, 4... up to 256). A session is one person
+      who speaks without pause, one who listens (text to speech) or one meeting (live minutes). What a model holds is the most sessions at
+      once that are in time, with no failed request. Captions: 95 % of the words stable within 1.5 s, and the end of each sentence within 2 s. Translated
+      captions: the line within 3 s of the end of the phrase. Translation: 0.5 s added. Text to speech: the first audio within 0.5 s, and 1 s of
+      gaps per minute at most. Voice translation: the voice starts within 4 s. Live minutes: up to date within 90 s. All of them in 95 % of the cases.
+      Recordings and minutes of a whole meeting have no limit, only their speed. The sentences are of FLEURS, read, not spoken. The meetings in
+      Spanish are made of read sentences, and those in English (AMI and NOTSOFAR) are real. The quality with one session comes from few minutes of
+      audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
   public-images-2026-12:
-    name: Short tests of published images, December 2026
-    how: 'Each model on its own server, started with an image and weights that anyone can download, and asked through its
-      HTTP API: from some 20 s to 5 min of load, one test of each. It says that it works and about how fast; it says
-      nothing of hours of use. The quality, where there is one, is that of the bench of the study, with its same inputs.'
+    name: Published images and weights, started again, December 2026
+    how: 'Models started again from an image and weights that anyone can download, to check that they work and give the same: from some 20 s to 5 min of
+      load, with the same inputs as the tests above. It says nothing of hours of use.'
 states:
   works: It runs, within the SLO
   slow: It runs, but it does not reach the SLO with real use, or only for one or two users

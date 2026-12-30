@@ -108,8 +108,9 @@ are here so that their measures point to something. Do not fill in a field by gu
 ```
 
 - **`condition`** is what it takes to read the number. A figure without it says little.
-- **`method`** is how it was measured (`vocabulary.yaml`). **Figures of different methods are not compared**: what each one
-  calls a user, a text or a first token is not the same.
+- **`method`** is the round of tests it comes from (`vocabulary.yaml` says how each one measures). The report does not show it beside the
+  figures: it puts together those that mean the same, and gives a name and a chart of their own to those that do not (`testOf` of
+  `site/index.html`: other recordings, another language, an easier text). **A new round that measures something else needs its case there.**
 - **A metric has one unit, and one meaning.** If two figures cannot be in the same chart (pages one by one or many at once,
   sentences or dialogues, with reasoning or without it), they are two metrics. Where it is not worth another one,
   `conditions_vary` of `vocabulary.yaml` says what changes, and the report shows it over the chart.

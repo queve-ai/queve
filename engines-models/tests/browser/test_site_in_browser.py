@@ -181,13 +181,44 @@ def test_the_page_of_a_gpu_shows_the_models_at_once(opened, site):
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):
-    """The first question, with the conclusion beside the figures, and each method in a part of its own."""
+    """The first question, with the conclusion beside the figures."""
     page = opened("gpus/gb10/chat")
     first = site["report"]["catalog"]["conclusions"]["services"]["chat"]["gb10"]["first"]
     main = page.locator("main")
     expect(main.locator(f'a[href="#recipes/gb10/{first}"]').first).to_be_visible()
-    for method in ("study-2026-12", "nano-2026-12"):
-        expect(main.locator(f'a[href="#sources/{method}"]').first).to_be_visible()
+# Together, without the rounds in which they were measured; but a speed with an easy text is not that of a normal one.
+    expect(main.locator('a[href^="#sources/"]')).to_have_count(0)
+    easy = site["report"]["texts"]["ui"]["test_easy"]
+    subs = main.locator(".chart .sub").all_text_contents()
+    assert any(easy in sub for sub in subs) and any("tok/s" in sub and easy not in sub for sub in subs)
+
+
+def test_the_chart_of_a_type_has_the_recipe_that_is_recommended(opened, site):
+    """On the V100S, the recipe of VoxCPM2 that is recommended is five times faster than the first one that was measured."""
+    first = site["report"]["catalog"]["conclusions"]["services"]["tts"]["tesla-v100s"]["first"]
+    page = opened("types/tts")
+    expect(page.locator(f'main .chart a.mark[href="#recipes/tesla-v100s/{first}"]').first).to_be_visible()
+
+
+def test_one_very_bad_figure_does_not_hide_the_others(opened, site):
+    """One model gets 688 % of its words wrong on one GPU: it is said below, and the rest use the whole height of the chart."""
+    page = opened("types/stt")
+    chart = page.locator("main .card.chart").first
+    expect(chart).to_contain_text("Off the scale")
+    heights = chart.locator("a.mark circle:nth-of-type(2)").evaluate_all("all => all.map(one => +one.getAttribute('cy'))")
+    assert max(heights) <= 520 and sorted(heights)[len(heights) * 3 // 4] - min(heights) > 60
+    assert not any(text.startswith("-") for text in chart.locator("text.label").all_text_contents())
+
+
+def test_a_quality_is_that_of_the_same_recordings(opened, site):
+    """Speech to text was measured with several sets of recordings: the two axes are of the same one, whichever is chosen."""
+    page = opened("types/stt")
+    names = [name for name in page.locator("#sx option").all_text_contents() if "real time" in name.lower()]
+    assert len(names) > 1
+    for name in names:
+        page.locator("#sx").select_option(label=name)
+        test = name.split(" · ", 2)[2]
+        assert all(other.endswith(test) for other in page.locator("#sy option").all_text_contents()[1:]), name
 
 
 def test_with_what_command_a_model_is_started(opened, site):

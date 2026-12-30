@@ -45,7 +45,14 @@ ui:
   condition: Condition
   date: Date
   note: Note
-  method: Method
+  test_easy: counting to 60, a very easy text
+  test_16: 16 requests at once
+  test_40: while 40 requests wait
+  test_filter: transcribed with a voice filter
+  test_no_filter: transcribed without a voice filter
+  test_stt: sentences and long recordings
+  test_tts: our set of sentences
+  test_diarization: AMI meetings, in English
   source: Label of who measured
   engine: Engine
   format: Format
@@ -136,8 +143,7 @@ ui:
     as they were, to compare them. <a href="#sources/version">The editions</a>.'
   about_limits: What it does not say
   about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried <a href="#matrix">every model</a>.
-    The figures were taken in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one
-    measures</a>. Many come from a single test, so a small difference does not decide anything.'
+    Many figures come from a single test, so a small difference does not decide anything. <a href="#sources">How we measured</a>.'
   about_read: How to read it
   read_gpus: what each GPU can run, and with what to start.
   read_types: which model to choose for each use, with the charts and the reasons.
@@ -173,7 +179,7 @@ ui:
   not_measured: What is not measured
   decided: Decided on {date}
   evidence: The figures that say so
-  evidence_mixed: 'These figures are of different methods: they are not compared one with another.'
+  figures_all: Figures
   lessons: Lessons
   lessons_sub: What the measures taught, whatever the model.
   lessons_common: Common lessons
@@ -227,6 +233,7 @@ ui:
   no_selection: Without measures for this selection.
   without_quality: 'Without a quality measured: {models}.'
   no_both: No model has both measures.
+  off_scale: 'Off the scale, drawn at the bottom: {points}.'
   up_right: Up and to the right, better. The metrics in which less is better are drawn inverted.
   compare_title: Compare face to face
   two_models: Two models
@@ -236,7 +243,7 @@ ui:
   filled: filled
   striped: striped
   color_is: 'The color is the GPU:'
-  compare_sub: Only the metrics measured in both with the same method, with the measure that represents each one or, if none is marked,
+  compare_sub: Only what was measured in both in the same way, with the measure that represents each one or, if none is marked,
     its best value.
   no_common: There are no measures in common with this selection.
   first_one: First
@@ -259,12 +266,12 @@ ui:
     what is known here of each one is this.'
   fault_n: Fault {n}
   sources_title: Sources
-  sources_sub: 'Each figure has its method, its condition, its date and its recipe, in the window of its bar and in the tables. The
+  sources_sub: 'Each figure has its condition, its date and its recipe, in the window of its bar and in the tables. The
     tables are ordered with the heading of any column. The label of who measured is to ask about a figure: it leads to notes that are
     not published.'
-  methods: How it was measured
-  methods_sub: 'Figures of different methods are never in the same chart nor compared: what each one calls a user, a text or a first
-    token is not the same.'
+  methods: How we measured
+  methods_sub: 'A chart only has figures that mean the same. If the text or the recordings were others, the name of the figure says so, and it has a
+    chart of its own. Its condition, in the window of each bar, says the rest.'
   method_figures: '{n} measures, from {from} to {to}'
   version: Versions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
@@ -429,10 +436,10 @@ states:
   discarded: Discarded
   untested: Not tried
 methods:
-  study-2026-12: Study of models and engines
-  nano-2026-12: Tests of queve-nano
-  voice-2026-12: Voice, meetings and translation
-  public-images-2026-12: Short tests of published images
+  study-2026-12: People at once, quality, agents and media
+  nano-2026-12: A quick test of each chat model
+  voice-2026-12: Voice, meetings and translation, at the speed of speech
+  public-images-2026-12: What anyone can download, started again
 metrics:
   accuracy: Right answers
   agent_questions_per_min: 'Questions per minute to an agent that searches'
