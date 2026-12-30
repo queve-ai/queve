@@ -184,6 +184,20 @@ def test_the_types_of_model_are_the_same_in_every_view(opened, site):
             assert page.locator(".group" if view == "models" else "main tbody tr").count() > 0, (view, name)
 
 
+def test_every_cell_of_the_matrix_says_why(opened, site):
+    """What nobody tried looks the same in every cell. What cannot run says what is missing."""
+    page = opened("matrix")
+    page.locator("main .filters").first.get_by_text("All", exact=True).click()
+    cells = page.locator("main tbody td").evaluate_all("""all => all.map(one => { const its = one.querySelector("a.cell");
+      return { state: one.querySelector(".st").textContent, tip: its?.dataset.tip ?? "", grey: !!its?.style.background }; })""")
+    assert len(cells) == 4 * page.locator("main tbody tr").count()
+    assert all(one["tip"] for one in cells)
+    words = site["report"]["texts"]["states"]
+    assert {one["grey"] for one in cells if one["state"] == words["untested"]} == {False}
+    assert all("<i>" in one["tip"] for one in cells if one["state"] in (words["untested"], words["no_engine"], words["does_not_fit"]))
+    assert not any("engine for" in one["tip"] for one in cells if one["state"] == words["untested"])
+
+
 def test_an_icon_says_what_is_not_published(opened, site):
     """Beside the recipe, without words in the way: they come when it is pressed. Nothing recommended has it, as the introduction says."""
     catalog = site["report"]["catalog"]

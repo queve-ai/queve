@@ -26,8 +26,9 @@ methods:
 states:
   works: It runs, within the SLO
   slow: It runs, but it does not reach the SLO with real use, or only for one or two users
-  does_not_fit: Its memory is not enough
+  does_not_fit: 'Its memory is not enough: seen when starting it or, if the note says so, by the size of its weights'
   does_not_start: It fails when it starts, or its smoke test
+  no_engine: The engine that serves it does not run on this GPU, or does not have the model for it
   untested: Nobody has run it
 choices:
   discarded: 'Tried or looked at, and left out: the note says why'

@@ -37,6 +37,10 @@ vllm-on-volta:
   type: never
   when: {engine: vllm, sm: sm_70}
   reason: The official vLLM, since 0.35, does not run on sm_70. Use 1Cat-vLLM or llama.cpp
+vllm-omni-on-volta:
+  type: never
+  when: {engine: vllm-omni, sm: sm_70}
+  reason: vLLM-Omni does not run on sm_70. For speech, use PyTorch or audio.cpp; for images, sd.cpp
 gemma-4-long-context:
   type: limit
   fault: 11

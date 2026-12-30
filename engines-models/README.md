@@ -123,7 +123,7 @@ are here so that their measures point to something. Do not fill in a field by gu
 
 ## A state
 
-`works`, `slow`, `does_not_fit`, `does_not_start` or `untested`, of a model with an engine and a format, with a `note` that says
+`works`, `slow`, `does_not_fit`, `does_not_start`, `no_engine` or `untested`, of a model with an engine and a format, with a `note` that says
 why. `choice: discarded` is another thing: it was tried or looked at, and left out. What is chosen, `conclusions.yaml` says it. An engine or a format that is
 not there is any of them, or it is not known.
 

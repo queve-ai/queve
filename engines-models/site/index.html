@@ -307,12 +307,14 @@ const ICON = {
 };
 /* From best to worst */
 const STATE = { proposed: ["var(--st-proposed)", ICON.star], works: ["var(--st-works)", ICON.ok], slow: ["var(--st-slow)", ICON.slow], does_not_start: ["var(--st-fails)", ICON.no],
-  does_not_fit: ["var(--st-fails)", ICON.no], discarded: ["var(--st-gray)", ICON.no], untested: ["var(--st-gray)", ICON.none] };
+  does_not_fit: ["var(--st-fails)", ICON.no], no_engine: ["var(--st-fails)", ICON.no], discarded: ["var(--st-gray)", ICON.no], untested: ["var(--st-gray)", ICON.none] };
 const ORDER = Object.keys(STATE);
 const pill = s => `<span class="st" style="--c:${(STATE[s] ?? STATE.untested)[0]}">${(STATE[s] ?? STATE.untested)[1]}${esc(word("states", s))}</span>`;
 /* What was chosen or discarded says also how it went */
 const pills = s => pill(s.shown) + (s.shown !== s.state ? ` <span class="small muted">(${esc(word("states", s.state).toLowerCase())})</span>` : "");
-const statesOf = (model, g) => STATES.filter(x => x.model === model && x.gpu === g).sort((a, b) => ORDER.indexOf(a.shown) - ORDER.indexOf(b.shown));
+/* What is known of a model on a GPU, the best first; if nothing is, that nobody has tried it */
+const statesOf = (model, g) => { const l = STATES.filter(x => x.model === model && x.gpu === g).sort((a, b) => ORDER.indexOf(a.shown) - ORDER.indexOf(b.shown));
+  return l.length ? l : [{ model, gpu: g, state: "untested", shown: "untested", note: T("nobody_tried") }]; };
 const stateLine = s => `${pills(s)} <span class="small">${esc([s.format, engineOf(s), s.gpus > 1 ? s.gpus + " GPUs" : ""].filter(Boolean).join(" · "))}</span>`;
 
 /* ---------- Measures ---------- */
@@ -554,7 +556,7 @@ function modelPage(id) {
   const measures = MEASURES.filter(x => x.model === id);
   const where = GPUS.map(g => { const l = statesOf(id, g), chosen = CONCLUSIONS.filter(c => c.gpu === g && [c.first, c.public].some(r => r?.startsWith(id + "/")));
     return `<div class="card gpu" style="--c:${color(g)};padding:12px 14px"><div class="small muted">${esc(short(g))}</div>
-      ${l.map(s => `<div style="margin:6px 0">${stateLine(s)}${s.note ? `<div class="small muted">${said(s.note)}</div>` : ""}</div>`).join("") || `<div style="margin:4px 0">${pill("untested")}</div>`}
+      ${l.map(s => `<div style="margin:6px 0">${stateLine(s)}${s.note ? `<div class="small muted">${said(s.note)}</div>` : ""}</div>`).join("")}
       ${chosen.length ? `<div class="small"><b>${T("chosen_for")}:</b> ${chosen.map(c => `<a href="#gpus/${esc(g)}/${esc(c.service)}">${esc(serviceName(c.service))}</a>`).join(", ")}</div>` : ""}</div>`; }).join("");
   const charts = [...groupBy(REP.filter(x => x.model === id), x => x.service)].map(([s, l]) => `<h3>${esc(serviceName(s))}</h3>${chartsOf(l, byGpu, gpuRow)}`).join("");
   const size = m.parameters_b ? T("parameters_of", { total: fmt(m.parameters_b) }) + (m.active_b && m.active_b !== m.parameters_b ? ", " + T("active_of", { active: fmt(m.active_b) }) : "") : "—";
@@ -670,9 +672,9 @@ const matrixFilter = { type: "chat" };
 function viewMatrix() {
   const all = byType(), types = [...new Set(all.map(typeOfModel))];
   const rows = all.filter(m => (matrixFilter.type === "all" || typeOfModel(m) === matrixFilter.type) && known(m.id));
-  const cell = (m, g) => { const l = statesOf(m.id, g); if (!l.length) return `<td class="c">${pill("untested")}</td>`;
-    const tip = `<b>${esc(m.name)} · ${esc(short(g))}</b>` + l.map(s => `<br>${esc(word("states", s.shown))}: ${esc([s.format, engineOf(s)].filter(Boolean).join(" · "))}${s.note ? `<br><i>${esc(s.note)}</i>` : ""}`).join("");
-    return `<td class="c"><a class="cell" href="#models/${esc(m.id)}" style="background:color-mix(in srgb, ${STATE[l[0].shown][0]} 14%, transparent)" data-tip="${esc(tip)}">${pill(l[0].shown)}</a>${l.length > 1 ? `<div class="small muted">${T("and_more", { n: l.length - 1 })}</div>` : ""}</td>`; };
+  const cell = (m, g) => { const l = statesOf(m.id, g);
+    const tip = `<b>${esc(m.name)} · ${esc(short(g))}</b>` + l.map(s => `<br>${esc([word("states", s.shown), [s.format, engineOf(s)].filter(Boolean).join(" · ")].filter(Boolean).join(": "))}${s.note ? `<br><i>${esc(s.note)}</i>` : ""}`).join("");
+    return `<td class="c"><a class="cell" href="#models/${esc(m.id)}" ${l[0].shown === "untested" ? "" : `style="background:color-mix(in srgb, ${STATE[l[0].shown][0]} 14%, transparent)"`} data-tip="${esc(tip)}">${pill(l[0].shown)}</a>${l.length > 1 ? `<div class="small muted">${T("and_more", { n: l.length - 1 })}</div>` : ""}</td>`; };
   return `<h2>${T("matrix_title")}</h2><p class="small muted">${T("matrix_sub")}</p>
     <div class="filters">${["all", ...types].map(k => `<button class="chip" data-xtype="${esc(k)}" aria-pressed="${matrixFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join("")}</div>
     <div class="legend">${ORDER.map(pill).join("")}</div>
@@ -821,7 +823,7 @@ function viewCompare() {
 /* ---------- View: what fails ---------- */
 const failFilter = { gpu: "all" };
 function viewProblems() {
-  const failed = STATES.filter(s => ["does_not_start", "does_not_fit", "slow"].includes(s.state) && (failFilter.gpu === "all" || s.gpu === failFilter.gpu)).sort((a, b) => ORDER.indexOf(b.state === "slow" ? "slow" : "does_not_start") - ORDER.indexOf(a.state === "slow" ? "slow" : "does_not_start") || modelName(a.model).localeCompare(modelName(b.model)));
+  const failed = STATES.filter(s => ["does_not_start", "does_not_fit", "no_engine", "slow"].includes(s.state) && (failFilter.gpu === "all" || s.gpu === failFilter.gpu)).sort((a, b) => ORDER.indexOf(b.state === "slow" ? "slow" : "does_not_start") - ORDER.indexOf(a.state === "slow" ? "slow" : "does_not_start") || modelName(a.model).localeCompare(modelName(b.model)));
   return `<h2>${T("fails_title")}</h2>
     <h3>${T("rules")}</h3><p class="small muted">${T("rules_sub")}</p>
     ${scroll(`<table>${heads([T("rule_why"), T("rule_applies"), T("faults")])}<tbody>${Object.entries(C.rules).map(([n, r]) => `<tr id="rule-${esc(n)}"><td>${said(r.reason)}</td><td>${GPUS.filter(g => D.rules[g].includes(n)).map(g => `<a class="chip" href="#gpus/${esc(g)}"><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</a>`).join(" ") || "—"}</td><td>${r.fault ? `<a href="#problems/${r.fault}">${T("fault_n", { n: r.fault })}</a>` : ""}</td></tr>`).join("")}</tbody></table>`, T("rules"))}

@@ -57,6 +57,7 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: c["measures"][GPU].append(dict(c["measures"][GPU][0])), "twice"),
     (lambda c: c["states"][GPU].append({**c["states"][GPU][0], "state": "slow"}), "twice"),
     (lambda c: c["states"][GPU][0].update(state="does_not_fit", note=""), "why is expected"),
+    (lambda c: c["states"].update({GPU: [one for one in c["states"][GPU] if one["model"] != MODEL]}), "was measured, and its state is not said"),
     (lambda c: recipe(c).update(port=8000), "port is not one of its fields"),
     (lambda c: recipe(c).update(digest="latest"), "digest"),
     (lambda c: c["models"][MODEL].update(kind="robot"), "is not in vocabulary.yaml"),

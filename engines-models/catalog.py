@@ -161,7 +161,7 @@ def _points(what: str, row: dict, gpu: str, catalog: dict) -> list[str]:
         wrong.append(f"there is no recipe {row.get('recipe')}")
     if what == "states" and row.get("model") not in catalog["models"]:
         wrong.append(f"there is no model {row.get('model')}")
-    if row.get("state") in ("does_not_fit", "does_not_start") and not row.get("note"):
+    if row.get("state") in ("does_not_fit", "does_not_start", "no_engine") and not row.get("note"):
         wrong.append("why is expected, in its note")
     return wrong
 
@@ -249,6 +249,10 @@ def problems(catalog: dict) -> list[str]:
     wrong += _things(catalog, words) + _recipes(catalog, words)
     wrong += _rows("measures", MEASURE, catalog, words) + _rows("states", STATE, catalog, words)
     wrong += _conclusions(catalog, words)
+    for gpu, rows in catalog["measures"].items():
+        with_state = {row.get("model") for row in catalog["states"].get(gpu, []) if row.get("state") != "untested"}
+        measured = {str(row.get("recipe")).split("/")[0] for row in rows}
+        wrong += [f"states/{gpu}: {model} was measured, and its state is not said" for model in sorted(measured - with_state)]
     for what in ("recipes", "measures", "states"):
         wrong += [f"{what}/{gpu}: there is no such GPU in gpus/" for gpu in catalog[what] if gpu not in catalog["gpus"]]
     return wrong

@@ -215,6 +215,7 @@ ui:
   comparison_on: Comparison of models on {gpu}
   comparison_sub: 'Of each model, the measure that represents it or, if none is marked, its best value. Conditions differ: they are
     in the window of each bar and in its recipe.'
+  nobody_tried: Nobody has tried it on this GPU
   matrix_title: Which model works on which GPU
   matrix_sub: Each cell is the best that was reached. The rest of what was tried is in the window of the cell and in the page of the
     model.
@@ -438,6 +439,7 @@ states:
   slow: Works, slow
   does_not_start: Does not start
   does_not_fit: Does not fit
+  no_engine: No engine
   discarded: Discarded
   untested: Not tried
 methods:
