@@ -6,12 +6,17 @@ llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-vision:
   model: unsloth/Qwen4-35B-A3B-GGUF
   revision: 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
   file: UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+  parts:
+  - role: projector
+    repository: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
+    file: mmproj-F16.gguf
+    sha256: 3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6
   format: gguf
   quantization: UD-IQ4_XS, with its mmproj in F16 on the GPU
   gpus: 1
   options: --jinja --metrics -ngl 999 -fa on -c 131072 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max
     2 --mmproj mmproj-F16.gguf
-  note: mmproj-F16.gguf is in the same repository
 llama.cpp-b13099-gguf-ud-iq4_xs:
   engine: llama.cpp
   version: b13099
@@ -189,10 +194,16 @@ llama.cpp-v1.1.1-gguf-ud-iq4_xs-official-draft-file:
   model: unsloth/Qwen4-35B-A3B-GGUF
   revision: 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
   file: UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+  parts:
+  - role: draft
+    repository: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
+    file: MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf
+    sha256: 09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6
   format: gguf
   quantization: UD-IQ4_XS
   gpus: 1
-  options: -fa on -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --jinja --spec-draft-model unsloth/Qwen4-35B-A3B-GGUF/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf
+  options: -fa on -c 163840 -np 4 -no-kvu -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --jinja --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf
   note: 'As -official-auto-layers, with the head of MTP in its own file. With -ngl 999 it does not start: out of memory'
 llama.cpp-b13099-gguf-ud-iq4_xs-all-layers:
   engine: llama.cpp

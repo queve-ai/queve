@@ -67,6 +67,7 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: c["recipes"]["rtx-pro-4000-blackwell"][conclusion(c, "agents", "rtx-pro-4000-blackwell")["first"]].update(published=False),
      "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
+    (lambda c: c["recipes"][GPU][conclusion(c, "ocr")["first"]].pop("parts"), "is expected in its parts"),
     (lambda c: c["recipes"][GPU][conclusion(c)["first"]].pop("digest"), "an image with its digest is expected"),
     (lambda c: c["recipes"][GPU][conclusion(c)["others"][0]["recipe"]].pop("image"), "an image with its digest is expected"),
     (lambda c: c["recipes"][GPU][conclusion(c)["first"]].update(image_published=False), "an image with its digest is expected"),

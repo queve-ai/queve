@@ -86,8 +86,8 @@ not the name that the model is served with, nor the key, nor the port, nor the p
 |---|---|
 | `engine`, `version` | The engine, and its version, or the tag of its image if it has no other |
 | `image`, `digest` | Its image, and which one exactly. A short digest is all that the source says |
-| `model`, `revision`, `file`, `sha256` | The repository of its weights in Hugging Face, its commit, and its file if it is one, with its SHA-256 |
-| `parts` | Its other files, if it needs several: each one with its `role` (`text_encoder`, `vae`, `projector`, `draft`), `repository`, `revision`, `file` and `sha256` |
+| `model`, `revision`, `file`, `sha256` | The repository of its weights in Hugging Face, its commit, and its file if it is one, with its SHA-256. If it ends in `-00001-of-0000N`, it is the first of N, and the others are beside it |
+| `parts` | Its other files, if it needs several: each one with its `role` (`text_encoder`, `vae`, `projector`, `draft`), `repository`, `revision`, `file` and `sha256`. An option that takes one of them says the name of its `file`, without its folder |
 | `published: false` | Nobody else can download those weights |
 | `image_published: false` | Nobody else can download its image |
 | `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |

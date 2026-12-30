@@ -146,6 +146,10 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
                 wrong.append(f"{where}: <a model of models/>/<lower case, digits, dots and hyphens> is expected")
             if "revision" in recipe and "model" not in recipe or "digest" in recipe and "image" not in recipe and len(recipe["digest"]) == 71:
                 wrong.append(f"{where}: a revision without its model, or a digest without its image")
+            # A program can only download what the recipe lists.
+            listed = {its.get("file", "").rpartition("/")[2] for its in (recipe, *recipe.get("parts", []))}
+            wrong += [f"{where}: {word} is expected in its parts" for word in str(recipe.get("options", "")).split()
+                      if "digest" in recipe and word.endswith((".gguf", ".safetensors")) and word not in listed]
     return wrong
 
 

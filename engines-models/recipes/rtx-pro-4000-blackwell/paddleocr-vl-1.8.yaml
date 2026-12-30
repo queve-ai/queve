@@ -65,10 +65,16 @@ llama.cpp-v1.1.1-gguf-bf16-official:
   model: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
   revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
   file: PaddleOCR-VL-1.8-GGUF.gguf
+  parts:
+  - role: projector
+    repository: PaddlePaddle/PaddleOCR-VL-1.8-GGUF
+    revision: 160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2
+    file: PaddleOCR-VL-1.8-GGUF-mmproj.gguf
+    sha256: 7562bdda11508e21e988791409a01b2e65a7e7dd97d8ecd5baec475ec76ab567
   format: gguf
   quantization: BF16
   gpus: 1
-  options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -np 8 -c 65536
+  options: --mmproj PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 -ngl 999 -np 8 -c 65536
   note: 'The official image. It starts in 1 to 3 s and compiles nothing'
 llama.cpp-b13099-gguf-bf16-all-layers:
   engine: llama.cpp
