@@ -87,6 +87,14 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; }
 .gpu dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0; font-size: .88rem; }
 .gpu dt { color: var(--muted); }
 .gpu dd { margin: 0; }
+/* How the pieces fit: a recipe, with its three parts, and what comes of it */
+.flow { margin: 14px 0; font-size: .88rem; } .after-recipe { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+.piece { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; } .piece h4 { margin: 0; } .piece p { margin: 4px 0 0; }
+.piece.recipe { border: 2px solid var(--accent); background: var(--surface-2); } .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; flex: 1; }
+.piece .example { margin-top: auto; padding-top: 10px; overflow-wrap: anywhere; } .piece .example::before { content: ""; display: block; border-top: 1px dashed var(--line); margin-bottom: 8px; }
+.then { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .8rem; } .then::after { content: "→"; font-size: 1.4rem; line-height: 1; }
+.flow > .then { margin: 6px 0; justify-content: flex-start; padding-left: 7em; } .flow > .then::after { content: "↓"; }
+@media (max-width: 800px) { .flow > .then { justify-content: center; padding: 0; } .parts, .after-recipe { grid-template-columns: 1fr; } .then::after { content: "↓"; } }
 .strip { padding: 16px 20px 12px; } .strip h2 { margin: 0; } .strip p { margin: 6px 0 0; }
 .strip dl { display: flex; flex-wrap: wrap; gap: 10px 32px; } .strip .fact { min-width: 0; } .strip dt { font-size: .8rem; } .strip dd { font-weight: 600; }
 .choices { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; } .after { margin-top: 16px; }
@@ -188,7 +196,7 @@ select.btn { max-width: 100%; }
     </div>
     <nav class="views">
       <a href="#summary" data-t="nav_summary"></a>
-      <a href="#about" data-t="nav_about"></a>
+      <a href="#introduction" data-t="nav_introduction"></a>
       <a href="#gpus" data-t="nav_gpus"></a>
       <a href="#types" data-t="nav_types"></a>
       <a href="#models" data-t="nav_models"></a>
@@ -413,7 +421,7 @@ function viewSummary() {
       <span>${T("architecture")}: <b>${architectureOf(q)}</b></span><span class="num">${T("released")}: <b>${releasedOf(q)}</b></span>
       <span class="num">${T("memory")}: <b>${fmt(q.memory_gb)} GB</b>${q.unified ? `, ${T("unified")}` : ""}</span><span class="num">${T("bandwidth")}: <b>${fmt(q.bandwidth_gb_s / 1000)} TB/s</b></span>${q.support ? `<span class="small muted">${esc(q.support)}</span>` : ""}</a>`; }).join("");
   return `<p class="small" id="edition"><b>${editionLine()}</b> <a href="#sources/version">${T("edition_more")}</a></p>
-  <div class="intro"><p>${T("intro_why")}</p><p>${T("intro_again")} <a href="#about">${T("intro_more")}</a></p></div>
+  <div class="intro"><p>${T("intro_why")}</p><p>${T("intro_again")} <a href="#introduction">${T("intro_more")}</a></p></div>
   <h2>${T("the_gpus")}</h2><p class="small muted">${T("the_gpus_sub")}</p><div class="grid g4">${cards}</div>
   <h2>${T("which_model")}</h2><p class="small muted">${T("which_model_sub")}</p>${choiceTable()}
   <div class="tabs"><a href="#models" style="--c:var(--accent)">${T("want_model")}</a><a href="#problems" style="--c:var(--accent)">${T("what_fails")}</a></div>
@@ -424,10 +432,23 @@ function viewSummary() {
   </div>`;
 }
 /* ---------- View: why there is a study, and how to read it ---------- */
-function viewAbout() {
+/* The words that the report uses, with what joins them, in the example of the first recommendation: that of the data, not one written here */
+function piecesCard() {
+  const g = GPUS.find(q => conclusionOf("chat", q)?.first), its = conclusionOf("chat", g), name = its.first, r = recipeOf(g, name), service = `<a href="#gpus/${esc(g)}/chat">${esc(serviceName("chat"))}</a>`;
+  const seen = its.evidence.filter(x => x.recipe === name).map(x => MEASURES.find(m => m.gpu === g && m.recipe === name && `${m.service}/${m.metric}` === x.measure)).find(Boolean);
+  const box = (k, example, more = "") => `<div class="piece ${k}"><h4>${T("piece_" + k)}</h4><p>${T(`piece_${k}_text`, { engines: new Set(RECIPES.map(x => x.engine)).size })}</p>${more}<p class="example">${example}</p></div>`;
+  const then = k => `<div class="then"><span>${T("then_" + k)}</span></div>`;
+  return `<section class="card" id="pieces" tabindex="-1"><h3 style="margin-top:0">${T("pieces")}</h3><p>${T("pieces_text")}</p>
+    <div class="flow"><div class="piece recipe"><h4>${T("piece_recipe")}</h4><p>${T("piece_recipe_text")}</p>
+        <div class="parts">${box("weights", `<a href="#models/${esc(name.split("/")[0])}">${esc(modelName(name.split("/")[0]))}</a><br><code>${esc(r.model)}</code>`)}${box("engine", `${esc(engineOf(r))}<br><code>${esc(r.image)}</code>`)}${box("options", `<code>${esc(r.options.split(" --")[0])}</code>`)}</div></div>
+      ${then("start")}<div class="after-recipe">${box("gpu", `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`)}${then("measure")}${box("figures", seen ? `${esc(metricName(seen.metric))}: <b>${figure(seen)}</b>` : "")}${then("compare")}${box("choice", `${service}: <b>${esc(modelName(name.split("/")[0]))}</b>`)}</div></div>
+    <p class="small muted">${T("pieces_example", { service, gpu: `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`, recipe: `<a href="${esc(recipeUrl(g, name))}">${T("pieces_whole")}</a>` })}</p></section>`;
+}
+function viewIntroduction() {
   const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => `<a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a>`).join(", "), to: esc(dates.at(-1)) };
   const part = (k, html) => `<section class="card"><h3 style="margin-top:0">${T("about_" + k)}</h3>${html}</section>`;
-  return `<h2>${T("about_title")}</h2><div class="grid g2">${["why", "what", "choice", "again", "limits"].map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("")}
+  const parts = names => names.map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("");
+  return `<h2>${T("about_title")}</h2><div class="grid g2">${parts(["why", "what"])}</div><div class="grid after">${piecesCard()}</div><div class="grid g2 after">${parts(["choice", "again", "limits"])}
     ${part("read", `<ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
 }
 function memoryChart() {
@@ -765,7 +786,7 @@ function viewSources() {
 }
 
 /* ---------- Addresses: #view/argument. They are stable: other sites link to them ---------- */
-const VIEWS = { summary: viewSummary, about: viewAbout, types: viewTypes, models: viewModels, gpus: viewGpus, matrix: viewMatrix, compare: viewCompare, lessons: viewLessons, environments: viewEnvironments, problems: viewProblems, sources: viewSources, recipes: viewRecipe };
+const VIEWS = { summary: viewSummary, introduction: viewIntroduction, types: viewTypes, models: viewModels, gpus: viewGpus, matrix: viewMatrix, compare: viewCompare, lessons: viewLessons, environments: viewEnvironments, problems: viewProblems, sources: viewSources, recipes: viewRecipe };
 const address = () => decodeURIComponent(location.hash.slice(1).split("?")[0] || "summary").split("/").filter(Boolean);
 function texts() {
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); });
@@ -801,7 +822,7 @@ function paint() {
 /* To a place of a view (a fault, a method, a lesson), or to its start */
 function go() {
   paint();
-  const [view, arg] = address(), at = arg && { problems: `fault-${arg}`, sources: arg === "version" ? arg : `method-${arg}`, lessons: arg }[view], e = at && document.getElementById(at);
+  const [view, arg] = address(), at = arg && { problems: `fault-${arg}`, sources: arg === "version" ? arg : `method-${arg}`, lessons: arg, introduction: arg }[view], e = at && document.getElementById(at);
   if (e) { e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); $("details", e)?.setAttribute("open", ""); } else window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", go);

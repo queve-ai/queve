@@ -4,7 +4,7 @@ ui:
   eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
-  nav_about: About
+  nav_introduction: Introduction
   nav_types: By model type
   nav_lessons: Lessons
   nav_models: By model
@@ -80,15 +80,39 @@ ui:
     measures taken on them, for each use: chat, documents, voice, images and others.'
   intro_again: We intend to repeat it periodically, so that when new models and engines come out we know whether they are better than
     what we already use.
-  intro_more: Why we do it, how we choose and how to read it
-  about_title: About this study
+  intro_more: Why we do it, what a recipe is, how we choose and how to read it
+  about_title: Introduction
+  pieces: How the pieces fit together
+  pieces_text: A model does not run by itself. An engine runs it, with some options, on a GPU. We write down that combination as a recipe,
+    and what we measure and recommend is always a recipe, not a model alone.
+  pieces_example: 'The example is what we recommend for {service} on the {gpu}: {recipe}.'
+  pieces_whole: the whole recipe, with its command
+  piece_recipe: Recipe
+  piece_recipe_text: How a model was started, written down so that it can be repeated. One model has several, one for each GPU, engine or format.
+  piece_weights: Model and weights
+  piece_weights_text: The weights are the files of the model, downloaded apart. The same model comes in several formats; the small ones
+    take less memory and can lose some quality.
+  piece_engine: Engine and image
+  piece_engine_text: The engine is the program that loads the weights and answers. We have used {engines}. The image is that program in one
+    version, ready for Docker, without the weights.
+  piece_options: Options
+  piece_options_text: 'What the engine is told when it starts: how long a text it takes, how much memory it uses and others.'
+  piece_gpu: GPU
+  piece_gpu_text: It decides what fits and how fast it goes.
+  piece_figures: Figures
+  piece_figures_text: 'Its speed, how many people it serves and its quality.'
+  piece_choice: First choice
+  piece_choice_text: The recipe to start with, for each use case and GPU.
+  then_start: is started on
+  then_measure: gives
+  then_compare: compared, they give
   about_why: Why we do it
   about_why_text: 'We want to run open models on our own machines, and for that we need to know which ones to use, with which engine and
     with which options. It depends on the hardware: the same model can be fast on one GPU, slow on another, and <a href="#problems">not start</a> on a third. The
     figures that others publish are often of hardware that we do not have, so we measure on ours.'
   about_what: What we have measured
   about_what_text: '<a href="#types">{models} open models</a> on <a href="#gpus">{gpus} kinds of GPU</a>: {names}. They are the ones that we have, not a selection of those that can
-    be bought. There are <a href="#sources">{measures} figures</a> and <a href="#models">{recipes} recipes</a>, and the last measure is of {to}.'
+    be bought. There are <a href="#sources">{measures} figures</a> and <a href="#introduction/pieces">{recipes} recipes</a>, and the last measure is of {to}.'
   about_choice: How we choose
   about_choice_text: 'For <a href="#types">each use case</a> and <a href="#gpus">each GPU</a> we say with which model to start. We look at its quality, at how many people it can
     serve at once and at how long they wait, and each choice says why and shows its figures. The first choice always has a recipe that can
@@ -155,13 +179,13 @@ ui:
   chosen_for: Chosen in
   conditions_vary: The conditions change
   how_start: How to start it
-  how_start_sub: Each recipe is what the engine was given. Those with a command can be repeated as they are.
+  how_start_sub: Each <a href="#introduction/pieces">recipe</a> is what the engine was given. Those with a command can be repeated as they are.
   whole: With its command
   lacks_n: 'Lacks: {what}'
   measures_n: Measures
   all_measures: All the measures of {name} ({n})
   engines: Engines
-  engines_most: Engines with the most recipes here
+  engines_most: '<a href="#introduction/pieces">Engines</a> with the most recipes here'
   engines_all: The {n} engines, with their versions
   n_recipes: '{n} recipes'
   one_recipe: 1 recipe

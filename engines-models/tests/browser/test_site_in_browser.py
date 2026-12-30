@@ -4,6 +4,7 @@ three questions without errors and without asking anything of any site."""
 from __future__ import annotations
 
 import json
+import re
 import runpy
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -14,7 +15,7 @@ from playwright.sync_api import Browser, Page, expect
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 
-VIEWS = ("summary", "about", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
+VIEWS = ("summary", "introduction", "introduction/pieces", "types", "types/rag", "types/voice_translation", "lessons", "models", "models/qwen4-35b-a3b", "gpus/gb10",
          "gpus/tesla-v100s/chat", "matrix", "compare", "environments", "problems", "sources")
 NOWHERE = ("recipes/gb10/none/none", "nothing")
 
@@ -66,7 +67,7 @@ def test_the_menu_does_not_move(opened, site):
     first = page.evaluate(where)
     for width in (1000, 1280, 1313, 1328, 1345, 1700):
         page.set_viewport_size({"width": width, "height": 900})
-        for view in ("summary", "about", "gpus"):
+        for view in ("summary", "introduction", "gpus"):
             page.goto(f"{site['url']}#{view}")
             assert page.evaluate(where) == first, (width, view)
     assert page.evaluate("getComputedStyle(document.documentElement).overflowY") == "scroll"
@@ -105,9 +106,9 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
         years = int(site["report"]["version"]["measured"][:4]) - card["released"]
         for words in (card["name"], f"{card['architecture']} ({card['architecture_year']})", f"{card['released']} ({years} year", card.get("support", "")):
             expect(its).to_contain_text(words)
-    page.locator('main .intro a[href="#about"]').click()
-    expect(page.locator("main h2").first).to_have_text("About this study")
-    expect(page.locator('nav.views a[aria-current="page"]')).to_have_attribute("href", "#about")
+    page.locator('main .intro a[href="#introduction"]').click()
+    expect(page.locator("main h2").first).to_have_text("Introduction")
+    expect(page.locator('nav.views a[aria-current="page"]')).to_have_attribute("href", "#introduction")
     # Its links lead to the guide: each GPU, the types of model and the rest, and all of them exist.
     links = set(page.locator("main a").evaluate_all("all => all.map(one => one.getAttribute('href'))"))
     assert {"#types", "#models", *(f"#gpus/{gpu}" for gpu in site["report"]["order"])} <= links
@@ -115,6 +116,22 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
         page.goto(f"{site['url']}{link}")
         expect(page.locator("main :is(h2, h3)").first).to_be_visible()
         expect(page.locator("main .empty")).to_have_count(0)
+
+
+def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
+    """The model, its weights, the engine, its image and the options are parts of a recipe; and the page of a GPU leads there."""
+    page = opened("gpus")
+    page.locator('main .strip a[href="#introduction/pieces"]').click()
+    pieces = page.locator("#pieces")
+    expect(pieces).to_be_focused()
+    expect(pieces.locator(".piece.recipe .parts .piece")).to_have_count(3)
+    gpu = site["report"]["order"][0]
+    name = site["report"]["catalog"]["conclusions"]["services"]["chat"][gpu]["first"]
+    recipe = site["report"]["catalog"]["recipes"][gpu][name]
+    for words in (recipe["model"], recipe["image"], recipe["engine"]):
+        expect(pieces.locator(".piece.recipe")).to_contain_text(words)
+    expect(pieces.locator(".piece.figures .example b")).to_have_text(re.compile(r"\d"))
+    expect(pieces.locator(f'a[href="#recipes/{gpu}/{name}"]')).to_be_visible()
 
 
 def test_the_page_of_a_gpu_shows_the_models_at_once(opened, site):
