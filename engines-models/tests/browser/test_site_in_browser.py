@@ -134,6 +134,24 @@ def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
     expect(pieces.locator(f'a[href="#recipes/{gpu}/{name}"]')).to_be_visible()
 
 
+def test_it_says_what_each_type_of_model_does(opened, site):
+    """The words of the tables: from the table to what they mean, and in the page of each one."""
+    page = opened()
+    page.locator('#choice thead a[href="#introduction/kinds"]').first.click()
+    expect(page.locator("#kinds")).to_be_focused()
+    texts = site["report"]["texts"]["uses_say"]
+    shown = page.locator("#kinds .says dd")
+    assert sorted(shown.all_text_contents()) == sorted(texts.values())
+    page.locator('#kinds a[href="#types/diarization"]').click()
+    for address in ("types/diarization", "gpus/gb10/diarization"):
+        page.goto(f"{site['url']}#{address}")
+        about = page.locator("main .about-use")
+        expect(about).to_contain_text(texts["diarization"])
+        expect(about.locator("details p").first).to_be_hidden()
+        about.locator("summary").click()
+        expect(about.locator("details p").first).to_contain_text("DER")
+
+
 def test_an_icon_says_what_is_not_published(opened, site):
     """Beside the recipe, without words in the way: they come when it is pressed. Nothing recommended has it, as the introduction says."""
     catalog = site["report"]["catalog"]

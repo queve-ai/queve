@@ -95,6 +95,10 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; }
 .then { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .8rem; } .then::after { content: "→"; font-size: 1.4rem; line-height: 1; }
 .flow > .then { margin: 6px 0; justify-content: flex-start; padding-left: 7em; } .flow > .then::after { content: "↓"; }
 @media (max-width: 800px) { .flow > .then { justify-content: center; padding: 0; } .parts, .after-recipe { grid-template-columns: 1fr; } .then::after { content: "↓"; } }
+.about-use { margin: 14px 0; } .about-use p { margin: 4px 0; } .about-use details { margin: 0; }
+.kind { margin-top: 16px; } .kind h4 { margin: 0; } .kind > p { margin: 2px 0 6px; }
+.says { margin: 0; columns: 2; column-gap: 32px; font-size: .88rem; } .says > div { break-inside: avoid; display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); } .says dd { margin: 0; }
+@media (max-width: 900px) { .says { columns: 1; } .says > div { grid-template-columns: 6.5em minmax(0, 1fr); } }
 .strip { padding: 16px 20px 12px; } .strip h2 { margin: 0; } .strip p { margin: 6px 0 0; }
 .strip dl { display: flex; flex-wrap: wrap; gap: 10px 32px; } .strip .fact { min-width: 0; } .strip dt { font-size: .8rem; } .strip dd { font-weight: 600; }
 .choices { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; } .after { margin-top: 16px; }
@@ -397,7 +401,7 @@ const useName = use => USES_OF[use] ? T("use_" + use) : serviceName(use);
 function choiceTable() {
   const cell = (t, g) => { const c = conclusionOf(t, g), name = c?.first && modelName(c.first.split("/")[0]);
     return `<td>${name ? `<a href="${esc(recipeUrl(g, c.first))}">${esc(name)}</a>` : `<span class="muted">${T(c ? "none_enough" : "not_concluded")}</span>`}</td>`; };
-  return `<div class="card wide-table" tabindex="0" role="region" aria-label="${T("which_model")}"><table class="four" id="choice"><thead><tr><th scope="col">${T("type")}</th><th scope="col">${T("service")}</th>${GPUS.map(g =>
+  return `<div class="card wide-table" tabindex="0" role="region" aria-label="${T("which_model")}"><table class="four" id="choice"><thead><tr><th scope="col"><a href="#introduction/kinds">${T("type")}</a></th><th scope="col"><a href="#introduction/kinds">${T("service")}</a></th>${GPUS.map(g =>
       `<th scope="col"><span class="sw" style="--c:${color(g)}"></span> <a href="#gpus/${esc(g)}">${esc(short(g))}</a></th>`).join("")}</tr></thead>
     ${[...TYPES].map(([type, uses]) => `<tbody>${uses.map((use, i) => `<tr>${i ? "" : `<th scope="rowgroup" rowspan="${uses.length}"><a href="#types/${esc(type)}">${esc(serviceName(type))}</a></th>`}
       ${uses.length > 1 ? `<th scope="row"><a href="#types/${esc(use)}">${esc(useName(use))}</a></th>` : "<td></td>"}${GPUS.map(g => cell(use, g)).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
@@ -450,11 +454,20 @@ function piecesCard() {
     <p class="small muted">${T("pieces_example", { service, gpu: `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`, recipe: `<a href="${esc(recipeUrl(g, name))}">${T("pieces_whole")}</a>` })}</p>
     <p class="small" id="own"><span class="muted">${OWN}</span> ${T("own_text", { n: fmt(RECIPES.filter(x => ownOf(x).length).length), recipes: fmt(RECIPES.length) })}</p></section>`;
 }
+/* What a use case is, where it is chosen: in a sentence, and the rest for whoever asks for it */
+const aboutUse = use => { const type = typeOf(use);
+  return D.texts.uses_say[use] ? `<div class="about-use"><p><b>${esc(TYPES.get(type)?.length > 1 ? `${serviceName(type)} · ${useName(use)}` : serviceName(use))}.</b> ${word("uses_say", use)}</p>
+    <details><summary>${T("learn_more")}</summary><p>${word("uses_more", use)}</p>${D.texts.types_say[type] ? `<p>${word("types_say", type)}</p>` : ""}<p><a href="#introduction/kinds">${T("kinds_more")}</a></p></details></div>` : ""; };
+/* What each type of model does, and each of its use cases: all of those that the tables name */
+const typesCard = () => `<section class="card" id="kinds" tabindex="-1"><h3 style="margin-top:0">${T("kinds_title")}</h3><p>${T("kinds_text")}</p>
+    ${[...TYPES].filter(([, uses]) => uses.length > 1).map(([type, uses]) => `<div class="kind"><h4><a href="#types/${esc(type)}">${esc(serviceName(type))}</a></h4><p>${word("types_say", type)}</p>
+      <dl class="says">${uses.map(use => `<div><dt><a href="#types/${esc(use)}">${esc(useName(use))}</a></dt><dd>${word("uses_say", use)}</dd></div>`).join("")}</dl></div>`).join("")}
+    <div class="kind"><h4>${T("kinds_single")}</h4><dl class="says">${[...TYPES].filter(([, uses]) => uses.length === 1).map(([type]) => `<div><dt><a href="#types/${esc(type)}">${esc(serviceName(type))}</a></dt><dd>${word("uses_say", type)}</dd></div>`).join("")}</dl></div></section>`;
 function viewIntroduction() {
   const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => `<a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a>`).join(", "), to: esc(dates.at(-1)) };
   const part = (k, html) => `<section class="card"><h3 style="margin-top:0">${T("about_" + k)}</h3>${html}</section>`;
   const parts = names => names.map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("");
-  return `<h2>${T("about_title")}</h2><div class="grid g2">${parts(["why", "what"])}</div><div class="grid after">${piecesCard()}</div><div class="grid g2 after">${parts(["choice", "again", "limits"])}
+  return `<h2>${T("about_title")}</h2><div class="grid g2">${parts(["why", "what"])}</div><div class="grid after">${piecesCard()}${typesCard()}</div><div class="grid g2 after">${parts(["choice", "again", "limits"])}
     ${part("read", `<ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
 }
 function memoryChart() {
@@ -581,7 +594,7 @@ function viewGpus(g, service) {
   const chips = `<div class="filters"><a class="chip" href="#gpus/${esc(g)}" ${service ? "" : 'aria-current="true"'}>${T("all")}</a>${services.map(s => `<a class="chip" href="#gpus/${esc(g)}/${esc(s)}" ${s === service ? 'aria-current="true"' : ""}>${esc(serviceName(s))}</a>`).join("")}</div>`;
   const all = folded(T("all_measures", { name: esc([short(g), service && serviceName(service)].filter(Boolean).join(" · ")), n: measures.length }), () => measuresTable(measures, { gpu: false }));
   if (service) return `${gpuTabs("gpus", g).replace(/href="#gpus\/([^"]+)"/g, (h, other) => conclusionOf(service, other) || MEASURES.some(x => x.gpu === other && x.service === service) ? `href="#gpus/${other}/${service}"` : h)}
-    <h2>${T("comparison_on", { gpu: esc(short(g)) })}</h2>${chips}<p class="small muted">${T("comparison_sub")}</p>${ofService(service)}${all}`;
+    <h2>${T("comparison_on", { gpu: esc(short(g)) })}</h2>${chips}${aboutUse(service)}<p class="small muted">${T("comparison_sub")}</p>${ofService(service)}${all}`;
   const engines = [...groupBy(RECIPES.filter(r => r.gpu === g), r => r.engine)].sort((a, b) => b[1].length - a[1].length).map(([e]) => `<b>${esc(e)}</b>`);
   const card = `${stripOf(g, `<p class="small muted">${T("engines_most")}: ${engines.slice(0, 5).join(", ")}. <a href="#environments/${esc(g)}">${T("engines_all", { n: engines.length })}</a></p>`)}
     <h2>${T("proposed")}</h2>
@@ -661,6 +674,7 @@ function viewTypes(key) {
   return `<h2>${esc(serviceName(type))}${uses.length > 1 ? ` · ${esc(useName(key))}` : ""}</h2>
     <div class="filters">${[...TYPES.keys()].map(t => chip(t, serviceName(t), t === type)).join("")}</div>
     ${uses.length > 1 ? `<div class="filters" id="uses"><span class="small muted">${T("service")}</span>${uses.map(u => chip(u, useName(u), u === key)).join("")}</div>` : ""}
+    ${aboutUse(key)}
     <h3>${T("quality_against")}</h3>
     <div class="filters"><span class="small muted">${T("method")}</span>${methods.map(m => `<button class="chip" data-smethod="${esc(m)}" aria-pressed="${m === kept.method}">${esc(methodName(m))}</button>`).join("")}</div>
     <div class="filters"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}<label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T("no_quality"))}</div>

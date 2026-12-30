@@ -87,7 +87,7 @@ ui:
     measures taken on them, for each use: chat, documents, voice, images and others.'
   intro_again: We intend to repeat it periodically, so that when new models and engines come out we know whether they are better than
     what we already use.
-  intro_more: Why we do it, what a recipe is, how we choose and how to read it
+  intro_more: Why we do it, what a recipe is, what each type of model does and how we choose
   about_title: Introduction
   pieces: How the pieces fit together
   pieces_text: A model does not run by itself. An engine runs it, with some options, on a GPU. We write down that combination as a recipe,
@@ -120,6 +120,12 @@ ui:
   about_what: What we have measured
   about_what_text: '<a href="#types">{models} open models</a> on <a href="#gpus">{gpus} kinds of GPU</a>: {names}. They are the ones that we have, not a selection of those that can
     be bought. There are <a href="#sources">{measures} figures</a> and <a href="#introduction/pieces">{recipes} recipes</a>, and the last measure is of {to}.'
+  kinds_title: Types of model and use cases
+  kinds_text: The type is what a model is made to do. Some types have several use cases, which are different jobs for the same type of model. We
+    choose one for each use case, because the best for one job may not be the best for another.
+  kinds_single: Types with a single use case
+  kinds_more: All the types and use cases
+  learn_more: Learn more
   about_choice: How we choose
   about_choice_text: 'For <a href="#types">each use case</a> and <a href="#gpus">each GPU</a> we say with which model to start. We look at its quality, at how many people it can
     serve at once and at how long they wait, and each choice says why and shows its figures. The first choice always has a recipe that can
@@ -311,6 +317,68 @@ lacks:
   options: the options
   more_options: some of its options
   launch: how its image is started
+types_say:
+  chat: Language models (LLM). They read a text and write an answer. RAG, agents or vision are not other models, but other jobs for these.
+  stt: They write down what is said.
+  translation: They put into another language what is written or said.
+uses_say:
+  chat: A person asks and the model answers, one message after another.
+  rag: The model answers from the passages of your documents that a search has found.
+  agents: The model does a task by itself, in many steps and with tools.
+  documents: The model reads a whole document and answers about it.
+  vision: A chat model answers about an image, such as a chart, a table or a screenshot.
+  minutes: The model writes the minutes of a meeting from its transcript.
+  live_minutes: The minutes are written while the meeting goes on.
+  stt: A recording that is already whole is turned into text.
+  captions: The text appears while the person speaks.
+  diarization: It says who speaks at each moment of a recording, but not what they say.
+  tts: It reads a text aloud, with a synthetic voice.
+  translation: A text is put into another language.
+  translated_captions: The captions appear in another language while the person speaks.
+  voice_translation: A voice says it in another language while the person speaks.
+  ocr: It copies the text of a scanned page or a photo.
+  classification: It chooses, for a text, one of the labels that it is given.
+  extraction: It takes from a document the data that it is asked for, such as the date and the total of an invoice.
+  image: It makes an image from a description.
+  video: It makes a short video from a description.
+  music: It makes a song from a description and its lyrics, or a piece without voice.
+  search: It finds the passages that have to do with a question, by their meaning and not only by their words.
+uses_more:
+  chat: Look at the quality of its answers and at how many people it can serve at once, each one with an answer that is not slow.
+  rag: 'RAG means retrieval-augmented generation. The passages go with the question, so the model reads much more than in a conversation, and a GPU
+    that reads slowly suffers here. Look also at whether it says that something is missing, instead of making it up. The passages are found by
+    the models of <a href="#types/search">Search</a>.'
+  agents: It runs something, reads the result and goes on, so it needs a long context, and one task is many requests. We have measured it with
+    programming tasks. Look at how many it solves, and at how many in an hour.
+  documents: It is for what some passages cannot answer, as in RAG, because it needs the whole text. It takes a lot of memory, and the first answer
+    takes time, because everything has to be read before.
+  vision: 'It is a use of chat, and not another type, but only some chat models take images. <a href="#types/ocr">OCR</a> is another thing: it gives all the text
+    of a page, and vision answers a question about it.'
+  minutes: 'The transcript comes first: it is made by <a href="#types/stt">speech to text</a>, with <a href="#types/diarization">diarization</a> to know who said each thing. Look at how true
+    the minutes are and at how much they tell.'
+  live_minutes: They are brought up to date every little while, with what has been said since. Look at how many meetings it can follow at once.
+  stt: 'Look at the word error (WER), the wrong words in each hundred: less is better. The speed is in times faster than real time: at 60, an
+    hour of recording takes a minute.'
+  captions: The last words can change while the sentence goes on. Look at how long they take to stop changing, and at how many people who speak at once
+    it can follow.
+  diarization: 'It gives «speaker 1» and «speaker 2», without their names. Together with <a href="#types/stt">speech to text</a>, it makes a transcript that says who said each thing. Look at its
+    error (DER), the part of the time that is given to the wrong person, missed or made up: less is better.'
+  tts: 'Look at how long the voice takes to start, and at whether it is understood: another model writes down what the voice says, and the errors are
+    counted (round-trip error).'
+  translation: 'Look at COMET, a measure of how good a translation is: more is better. In live use, look also at the time that it adds.'
+  translated_captions: What is said is written down, and each sentence is translated. Look at how long the translated line takes to come, and at
+    BLEU, its likeness to a reference translation, where more is better.
+  voice_translation: 'It joins what the captions, the translation and the text to speech do, so its delay is that of all of them. Look at how long the
+    translated voice takes to start.'
+  ocr: 'Look at the F1 of the words, how many of the page are right, where 1 is all of them, and at the pages per minute. To ask something about an
+    image, see <a href="#types/vision">Vision</a>.'
+  classification: It is, for example, to send each message to whoever has to answer it. Look at the right answers and at the decisions per second.
+  extraction: Its answer is data and not prose, so that a program can use it. Look at the right data, and at how many documents are right as a whole.
+  image: 'Look at the images per hour and, if the image has to carry words, at the likeness of its text: many models write it wrong.'
+  video: 'Look at the seconds of video that it makes in an hour, and at the size of the image: the larger, the slower.'
+  music: 'Look at the error in the lyrics: a model writes down what is sung, and it is compared with what was asked.'
+  search: 'It is the first half of <a href="#types/rag">RAG</a>. It uses two models: one of embeddings, that finds the candidates, and a reranker, that puts the
+    best ones first.'
 services:
   agents: Agents
   captions: Live captions
