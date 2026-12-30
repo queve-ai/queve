@@ -152,6 +152,20 @@ def test_it_says_what_each_type_of_model_does(opened, site):
         expect(about.locator("details p").first).to_contain_text("DER")
 
 
+def test_the_types_of_model_are_the_same_in_every_view(opened, site):
+    page = opened("types")
+    types = page.locator("main .filters").first.locator(".chip").all_text_contents()
+    assert "Chat" in types
+    for view in ("models", "matrix"):
+        page.goto(f"{site['url']}#{view}")
+        chips = page.locator("main .filters").first.get_by_role("button")
+        assert chips.all_text_contents() == ["All", *types], view
+        assert page.locator("main .filters .chip[aria-pressed=true]").count() == 1, view
+        for name in types:
+            chips.get_by_text(name, exact=True).click()
+            assert page.locator(".group" if view == "models" else "main tbody tr").count() > 0, (view, name)
+
+
 def test_an_icon_says_what_is_not_published(opened, site):
     """Beside the recipe, without words in the way: they come when it is pressed. Nothing recommended has it, as the introduction says."""
     catalog = site["report"]["catalog"]

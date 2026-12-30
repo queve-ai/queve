@@ -276,7 +276,9 @@ const CONCLUSIONS = Object.entries(C.conclusions.services).flatMap(([service, by
 const LESSONS = Object.entries(C.conclusions.lessons);
 const RECIPES = GPUS.flatMap(g => Object.entries(C.recipes[g] ?? {}).map(([name, r]) => ({ ...r, gpu: g, name, model: name.split("/")[0] })));
 const MODELS = Object.entries(C.models).map(([id, m]) => ({ id, ...m }));
-const byKind = () => [...MODELS].sort((a, b) => kindName(a.kind).localeCompare(kindName(b.kind)) || a.name.localeCompare(b.name));
+/* The types of model are the same in every view, and in the same order: those of "By model type". The kind of a model says a little more */
+const TYPE_OF_KIND = { llm: "chat", classifier: "classification", embeddings: "search", reranker: "search", speech_to_speech: "translation" }, typeOfModel = m => TYPE_OF_KIND[m.kind] ?? m.kind;
+const byType = () => { const order = [...TYPES.keys()]; return [...MODELS].sort((a, b) => order.indexOf(typeOfModel(a)) - order.indexOf(typeOfModel(b)) || a.name.localeCompare(b.name)); };
 const known = id => STATES.some(x => x.model === id) || RECIPES.some(x => x.model === id);
 
 /* ---------- Recipes: their words, their marks and their address ---------- */
@@ -507,17 +509,17 @@ function memoryChart() {
 }
 
 /* ---------- View: by model ---------- */
-const modelFilter = { kind: "all", text: "", known: true };
+const modelFilter = { type: "all", text: "", known: true };
 function viewModels(id) {
-  const all = byKind(), kinds = [...new Set(all.map(m => m.kind))];
-  const visible = all.filter(m => (modelFilter.kind === "all" || m.kind === modelFilter.kind) && (!modelFilter.known || known(m.id)) && (m.name + " " + m.id).toLowerCase().includes(modelFilter.text.toLowerCase()));
+  const all = byType(), types = [...new Set(all.map(typeOfModel))];
+  const visible = all.filter(m => (modelFilter.type === "all" || typeOfModel(m) === modelFilter.type) && (!modelFilter.known || known(m.id)) && (m.name + " " + m.id).toLowerCase().includes(modelFilter.text.toLowerCase()));
   if (!id && visible.length) id = visible[0].id;
-  const list = [...groupBy(visible, m => m.kind)].map(([k, l]) => `<div class="group">${esc(kindName(k))}</div>` + l.map(m => {
+  const list = [...groupBy(visible, typeOfModel)].map(([k, l]) => `<div class="group">${esc(serviceName(k))}</div>` + l.map(m => {
     const dots = GPUS.map(g => { const s = statesOf(m.id, g)[0]?.shown;
       return `<i class="${["proposed", "works", "slow"].includes(s) ? "yes" : ""}" style="--c:${color(g)}" title="${esc(short(g))}: ${esc(s ? word("states", s) : T("no_data"))}"></i>`; }).join("");
     return `<a href="#models/${esc(m.id)}" ${m.id === id ? 'aria-current="true"' : ""}><span>${esc(m.name)}</span><span class="dots">${dots}</span></a>`; }).join("")).join("");
   return `<div class="filters">
-      ${["all", ...kinds].map(k => `<button class="chip" data-kind="${esc(k)}" aria-pressed="${modelFilter.kind === k}">${k === "all" ? T("all") : esc(kindName(k))}</button>`).join("")}
+      ${["all", ...types].map(k => `<button class="chip" data-mtype="${esc(k)}" aria-pressed="${modelFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join("")}
       <input type="search" id="search" placeholder="${T("search_model")}" aria-label="${T("search_model")}" value="${esc(modelFilter.text)}">
       <label class="small"><input type="checkbox" id="known" ${modelFilter.known ? "checked" : ""}> ${T("only_known")}</label>
     </div>
@@ -599,7 +601,7 @@ const stripOf = (g, last = "") => `<div class="card gpu strip" style="--c:${colo
 const stabilityOf = g => { const l = MEASURES.filter(x => x.gpu === g && x.metric === "stability_failed_requests");
   return l.length ? `<p class="muted">${esc(metricName("stability_failed_requests"))}</p><ul class="compact">${l.map(x => `<li>${recipeLink(g, x.recipe, true)}: <b class="num">${figure(x)} ${esc(x.unit)}</b> <span class="muted">(${said(x.condition)}; ${esc(x.date)})</span></li>`).join("")}</ul>` : `<p class="empty">${T("no_measures")}</p>`; };
 function statesTable(list, { gpu = false } = {}) {
-  return scroll(`<table>${heads([T("model"), ...(gpu ? [T("gpu")] : []), T("kind"), T("state"), T("format_engine"), T("note")])}<tbody>${list.map(s => `<tr>
+  return scroll(`<table>${heads([T("model"), ...(gpu ? [T("gpu")] : []), T("type"), T("state"), T("format_engine"), T("note")])}<tbody>${list.map(s => `<tr>
     <td><a href="#models/${esc(s.model)}">${esc(modelName(s.model))}</a></td>${gpu ? `<td><span class="sw" style="--c:${color(s.gpu)}"></span> ${esc(short(s.gpu))}</td>` : ""}<td>${esc(kindName(C.models[s.model].kind))}</td>
     <td>${pills(s)}</td><td>${esc([s.format, engineOf(s), s.gpus > 1 ? s.gpus + " GPUs" : ""].filter(Boolean).join(" · "))}</td><td class="small">${said(s.note)}</td></tr>`).join("")}</tbody></table>`, T("state"));
 }
@@ -630,15 +632,15 @@ function viewGpus(g, service) {
 }
 
 /* ---------- View: matrix ---------- */
-const matrixFilter = { kind: "llm" };
+const matrixFilter = { type: "chat" };
 function viewMatrix() {
-  const all = byKind(), kinds = [...new Set(all.map(m => m.kind))];
-  const rows = all.filter(m => (matrixFilter.kind === "all" || m.kind === matrixFilter.kind) && known(m.id));
+  const all = byType(), types = [...new Set(all.map(typeOfModel))];
+  const rows = all.filter(m => (matrixFilter.type === "all" || typeOfModel(m) === matrixFilter.type) && known(m.id));
   const cell = (m, g) => { const l = statesOf(m.id, g); if (!l.length) return `<td class="c">${pill("untested")}</td>`;
     const tip = `<b>${esc(m.name)} · ${esc(short(g))}</b>` + l.map(s => `<br>${esc(word("states", s.shown))}: ${esc([s.format, engineOf(s)].filter(Boolean).join(" · "))}${s.note ? `<br><i>${esc(s.note)}</i>` : ""}`).join("");
     return `<td class="c"><a class="cell" href="#models/${esc(m.id)}" style="background:color-mix(in srgb, ${STATE[l[0].shown][0]} 14%, transparent)" data-tip="${esc(tip)}">${pill(l[0].shown)}</a>${l.length > 1 ? `<div class="small muted">${T("and_more", { n: l.length - 1 })}</div>` : ""}</td>`; };
   return `<h2>${T("matrix_title")}</h2><p class="small muted">${T("matrix_sub")}</p>
-    <div class="filters">${["all", ...kinds].map(k => `<button class="chip" data-mkind="${esc(k)}" aria-pressed="${matrixFilter.kind === k}">${k === "all" ? T("all") : esc(kindName(k))}</button>`).join("")}</div>
+    <div class="filters">${["all", ...types].map(k => `<button class="chip" data-xtype="${esc(k)}" aria-pressed="${matrixFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join("")}</div>
     <div class="legend">${ORDER.map(pill).join("")}</div>
     ${`<div class="card wide-table" tabindex="0" role="region" aria-label="${T("matrix_title")}"><table class="matrix"><thead><tr><th scope="col" tabindex="0">${T("model")}</th>${GPUS.map(g => `<th scope="col" class="m" tabindex="0"><span class="sw" style="--c:${color(g)}"></span> ${esc(short(g))}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(m => `<tr><th scope="row"><a href="#models/${esc(m.id)}">${esc(m.name)}</a><div class="small muted">${esc(kindName(m.kind))}</div></th>${GPUS.map(g => cell(m, g)).join("")}</tr>`).join("")}</tbody></table></div>`}`;
@@ -767,7 +769,7 @@ function viewCompare() {
     const shown = models ? rows.sort((p, q) => GPUS.indexOf(p.k) - GPUS.indexOf(q.k)) : rows.filter(f => f.a && f.b);
     if (!shown.some(f => f.a) || !shown.some(f => f.b)) return "";
     return `<div class="card chart"><div class="title">${esc(serviceName(l[0].service))} · ${esc(titleOf(l[0]))}</div><div class="sub">${under(l[0])}</div>${pairBars(shown.map(f => ({ ...f, label: models ? short(f.k) : shortName(f.k) })))}</div>`; }).join("");
-  const optionsM = chosen => byKind().filter(m => MEASURES.some(x => x.model === m.id)).map(m => `<option value="${esc(m.id)}" ${m.id === chosen ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+  const optionsM = chosen => byType().filter(m => MEASURES.some(x => x.model === m.id)).map(m => `<option value="${esc(m.id)}" ${m.id === chosen ? "selected" : ""}>${esc(m.name)}</option>`).join("");
   const optionsG = chosen => GPUS.map(g => `<option value="${esc(g)}" ${g === chosen ? "selected" : ""}>${esc(C.gpus[g].name)}</option>`).join("");
   const select = (id, label, html) => `<select id="${id}" class="btn" aria-label="${label}">${html}</select>`;
   const sample = striped => `<svg width="22" height="12" aria-hidden="true"><rect x="1" y="1" width="20" height="10" rx="3" fill="${striped ? "url(#stripes-ink)" : "var(--ink)"}" stroke="var(--ink)"/></svg>`;
@@ -860,7 +862,7 @@ function paint() {
   on("sx", "onchange", e => { kept.x = e.value; }); on("sy", "onchange", e => { kept.y = e.value; }); on("ignore-quality", "onclick", () => { kept.y = ""; $("#sy", v).focus(); }); on("borrow", "onchange", e => { kept.borrow = e.checked; });
   each("sgpu", g => { kept.gpus = kept.gpus.includes(g) ? kept.gpus.filter(q => q !== g) : [...kept.gpus, g]; });
   each("cmode", m => { cmp.mode = m; }); [["ca", "a"], ["cb", "b"], ["cga", "ga"], ["cgb", "gb"], ["cs", "service"]].forEach(([id, k]) => on(id, "onchange", e => { cmp[k] = e.value; }));
-  each("kind", k => { modelFilter.kind = k; history.replaceState(null, "", "#models"); }); each("mkind", k => { matrixFilter.kind = k; }); each("fgpu", g => { failFilter.gpu = g; });
+  each("mtype", k => { modelFilter.type = k; history.replaceState(null, "", "#models"); }); each("xtype", k => { matrixFilter.type = k; }); each("fgpu", g => { failFilter.gpu = g; });
   on("known", "onchange", e => { modelFilter.known = e.checked; });
   const search = $("#search", v); if (search) search.oninput = () => { modelFilter.text = search.value; const at = search.selectionStart; paint(); $("#search").setSelectionRange(at, at); };
   v.querySelectorAll("[data-later]").forEach(d => { d.ontoggle = () => { if (d.open && d.childElementCount === 1) d.insertAdjacentHTML("beforeend", later.get(d.dataset.later)()); }; });

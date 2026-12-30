@@ -30,7 +30,6 @@ ui:
   all: All
   'yes': 'yes'
   model: Model
-  kind: Kind
   state: State
   gpu: GPU
   type: Model type
@@ -418,14 +417,14 @@ services:
 kinds:
   classifier: Classification
   diarization: Diarization
-  embeddings: Embeddings
+  embeddings: Search · Embeddings
   extraction: Extraction
   image: Image
-  llm: LLM
+  llm: Chat
   music: Music
   ocr: OCR
-  reranker: Reranker
-  speech_to_speech: Speech to speech
+  reranker: Search · Reranker
+  speech_to_speech: Translation · Speech to speech
   stt: Speech to text
   translation: Translation
   tts: Text to speech
