@@ -87,7 +87,7 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
     assert page.evaluate("""() => { const [why, gpu, choice] = [".intro", "a.card.gpu", "#choice"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
         return why < gpu && gpu < choice; }""")
     page.locator('main .intro a[href="#about"]').click()
-    expect(page.locator("main h2")).to_have_text("About this study")
+    expect(page.locator("main h2").first).to_have_text("About this study")
     expect(page.locator('nav.views a[aria-current="page"]')).to_have_attribute("href", "#about")
     for row in page.locator("main li a").all():
         assert row.get_attribute("href").removeprefix("#") in VIEWS or row.get_attribute("href") == "#gpus"

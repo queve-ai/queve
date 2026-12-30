@@ -147,7 +147,7 @@ ul.compact li { margin: 2px 0; }
 @media print { header { position: static; } .list { display: none; } .layout-models { grid-template-columns: 1fr; } }
 
 /* What the page from the data adds */
-.intro { max-width: 76ch; font-size: 1.02rem; } .intro p { margin: 8px 0; }
+.intro { font-size: 1.02rem; } .intro p { margin: 8px 0; }
 .brief { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; padding: 16px 20px 14px; } .brief h3 { font-size: 1rem; } .brief:hover { border-color: var(--c); }
 .skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 8px; z-index: 20; background: var(--surface); padding: 6px 12px; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -413,8 +413,9 @@ function viewSummary() {
 /* ---------- View: why there is a study, and how to read it ---------- */
 function viewAbout() {
   const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => esc(C.gpus[g].name)).join(", "), to: esc(dates.at(-1)) };
-  return `<div class="intro"><h2>${T("about_title")}</h2>${["why", "what", "choice", "again", "limits"].map(k => `<h3>${T("about_" + k)}</h3><p>${T(`about_${k}_text`, words)}</p>`).join("")}
-    <h3>${T("about_read")}</h3><ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul></div>`;
+  const part = (k, html) => `<section class="card"><h3 style="margin-top:0">${T("about_" + k)}</h3>${html}</section>`;
+  return `<h2>${T("about_title")}</h2><div class="grid g2">${["why", "what", "choice", "again", "limits"].map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("")}
+    ${part("read", `<ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
 }
 function memoryChart() {
   const W = narrow.matches ? 340 : 520, H = 300, L = 56, R = 20, TOP = 14, B = 44;
