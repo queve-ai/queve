@@ -43,6 +43,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* Always with its bar: a short view would be wider than a long one, and what is above would move */
+html { overflow-y: scroll; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); }
 a { color: var(--link); }
 h1, h2, h3, h4 { color: var(--ink-strong); letter-spacing: -0.02em; line-height: 1.2; }
@@ -58,11 +60,12 @@ h4 { font-size: .95rem; margin: 14px 0 6px; }
 
 /* Header and navigation */
 header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
-.bar { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.brand { display: flex; flex-direction: column; }
+.bar { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 12px 18px; align-items: center; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; flex: 1; }
 .brand .eyebrow { font-size: .75rem; color: var(--eyebrow); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-nav.views { display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 14px; gap: 2px; margin-left: auto; }
-nav.views a { text-decoration: none; color: var(--muted); padding: 7px 10px; border-radius: 10px; font-weight: 600; font-size: .9rem; }
+/* In a row of its own, at any width */
+nav.views { display: flex; order: 1; flex: 0 0 100%; justify-content: space-between; overflow-x: auto; background: var(--surface-2); padding: 4px; border-radius: 14px; gap: 2px; }
+nav.views a { text-decoration: none; color: var(--muted); padding: 7px 10px; border-radius: 10px; font-weight: 600; font-size: .9rem; white-space: nowrap; }
 nav.views a[aria-current="page"] { background: var(--surface); color: var(--ink-strong); box-shadow: 0 0 0 1px var(--line); }
 button, select, input { font: inherit; color: inherit; }
 .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 22px; padding: 6px 14px; cursor: pointer; font-size: .85rem; }
@@ -166,7 +169,7 @@ tbody th { background: none; position: static; cursor: default; } tbody th:hover
 .grid > *, .layout-models > * { min-width: 0; } main code { overflow-wrap: anywhere; }
 footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: .82rem; } footer p { margin: 4px 0; }
 select.btn { max-width: 100%; }
-@media (max-width: 900px) { header { position: static; } nav.views { margin-left: 0; overflow-x: auto; max-width: 100%; } nav.views a { white-space: nowrap; } main { padding: 8px 14px 48px; } .bar { padding: 12px 14px; } .table-scroll table { min-width: 720px; } .method { padding-left: 8px; } }
+@media (max-width: 900px) { header { position: static; } main { padding: 8px 14px 48px; } .bar { padding: 12px 14px; } .table-scroll table { min-width: 720px; } .method { padding-left: 8px; } }
 </style>
 </head>
 <body>
@@ -390,15 +393,19 @@ const editions = () => D.version.editions.length ? `<p class="small"><b>${T("cit
   `<tr><td><a href="${esc(addressOf(e))}">${esc(e.version)}</a></td><td>${esc(e.date)}</td><td class="wrap">${esc(e.changes)}</td></tr>`).join("")}</tbody></table>`, T("version")) : "";
 
 /* ---------- View: summary ---------- */
+const architectureOf = q => `${esc(q.architecture)} (${q.architecture_year})`;
+const releasedOf = q => { const years = +D.version.measured.slice(0, 4) - q.released; return `${q.released} (${T(years === 1 ? "year_old" : "years_old", { n: years })})`; };
 const factsOf = g => { const q = C.gpus[g], lacking = D.rules[g].filter(n => C.rules[n].type === "format").map(n => C.rules[n].format.toUpperCase());
-  return `<dt>${T("memory")}</dt><dd class="num">${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}</dd><dt>${T("bandwidth")}</dt><dd class="num">${fmt(q.bandwidth_gb_s / 1000)} TB/s</dd>
+  return `<dt>${T("architecture")}</dt><dd>${architectureOf(q)}</dd><dt>${T("released")}</dt><dd class="num">${releasedOf(q)}</dd>${q.support ? `<dt>${T("support")}</dt><dd>${said(q.support)}</dd>` : ""}
+    <dt>${T("memory")}</dt><dd class="num">${fmt(q.memory_gb)} GB${q.unified ? `, ${T("unified")}` : ""}</dd><dt>${T("bandwidth")}</dt><dd class="num">${fmt(q.bandwidth_gb_s / 1000)} TB/s</dd>
     <dt>${T("generation")}</dt><dd>${esc(q.sm)}</dd><dt>${T("formats")}</dt><dd>${lacking.length ? esc(lacking.join(", ")) : T("formats_none")}</dd>`; };
 /* First why there is a study, then the GPUs, which decide all the rest, and then what to choose for each one */
 const COUNTS = { gpus: GPUS.length, measures: fmt(MEASURES.length), recipes: RECIPES.length, models: MODELS.length, methods: Object.keys(C.vocabulary.methods).length };
 function viewSummary() {
   const cards = GPUS.map(g => { const q = C.gpus[g];
     return `<a class="card gpu brief" style="--c:${color(g)}" href="#gpus/${esc(g)}"><h3>${esc(q.name)}</h3>
-      <span class="num">${T("memory")}: <b>${fmt(q.memory_gb)} GB</b>${q.unified ? `, ${T("unified")}` : ""}</span><span class="num">${T("bandwidth")}: <b>${fmt(q.bandwidth_gb_s / 1000)} TB/s</b></span></a>`; }).join("");
+      <span>${T("architecture")}: <b>${architectureOf(q)}</b></span><span class="num">${T("released")}: <b>${releasedOf(q)}</b></span>
+      <span class="num">${T("memory")}: <b>${fmt(q.memory_gb)} GB</b>${q.unified ? `, ${T("unified")}` : ""}</span><span class="num">${T("bandwidth")}: <b>${fmt(q.bandwidth_gb_s / 1000)} TB/s</b></span>${q.support ? `<span class="small muted">${esc(q.support)}</span>` : ""}</a>`; }).join("");
   return `<p class="small" id="edition"><b>${editionLine()}</b> <a href="#sources/version">${T("edition_more")}</a></p>
   <div class="intro"><p>${T("intro_why")}</p><p>${T("intro_again")} <a href="#about">${T("intro_more")}</a></p></div>
   <h2>${T("the_gpus")}</h2><p class="small muted">${T("the_gpus_sub")}</p><div class="grid g4">${cards}</div>
@@ -412,7 +419,7 @@ function viewSummary() {
 }
 /* ---------- View: why there is a study, and how to read it ---------- */
 function viewAbout() {
-  const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => esc(C.gpus[g].name)).join(", "), to: esc(dates.at(-1)) };
+  const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => `<a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a>`).join(", "), to: esc(dates.at(-1)) };
   const part = (k, html) => `<section class="card"><h3 style="margin-top:0">${T("about_" + k)}</h3>${html}</section>`;
   return `<h2>${T("about_title")}</h2><div class="grid g2">${["why", "what", "choice", "again", "limits"].map(k => part(k, `<p>${T(`about_${k}_text`, words)}</p>`)).join("")}
     ${part("read", `<ul class="compact">${["gpus", "types", "models", "matrix", "lessons", "problems", "sources"].map(v => `<li><a href="#${v}">${T("nav_" + v)}</a>: ${T("read_" + v)}</li>`).join("")}</ul>`)}</div>`;
@@ -701,7 +708,8 @@ function viewEnvironments(g) {
   const tabs = gpuTabs("environments", g, `<a href="#environments" style="--c:var(--accent)" ${g ? "" : 'aria-current="page"'}>${T("environments_all")}</a>`);
   const head = `<h2>${T("environments_title")}</h2><p>${T("environments_sub")}</p>${tabs}`;
   if (!g) {
-    const rows = [[T("generation"), q => esc(C.gpus[q].sm)], [T("memory"), q => `${fmt(C.gpus[q].memory_gb)} GB${C.gpus[q].unified ? `, ${T("unified")}` : ""}`], [T("bandwidth"), q => fmt(C.gpus[q].bandwidth_gb_s / 1000) + " TB/s"],
+    const rows = [[T("architecture"), q => architectureOf(C.gpus[q])], [T("released"), q => releasedOf(C.gpus[q])], [T("support"), q => said(C.gpus[q].support) || "—"],
+      [T("generation"), q => esc(C.gpus[q].sm)], [T("memory"), q => `${fmt(C.gpus[q].memory_gb)} GB${C.gpus[q].unified ? `, ${T("unified")}` : ""}`], [T("bandwidth"), q => fmt(C.gpus[q].bandwidth_gb_s / 1000) + " TB/s"],
       [T("limits"), rulesOf], [T("engines"), enginesOf], [T("models_with"), q => new Set(MEASURES.filter(x => x.gpu === q).map(x => x.model)).size], [T("note"), q => said(C.gpus[q].note) || "—"]];
     return `${head}<div class="wide-table card" tabindex="0" role="region" aria-label="${T("environments_title")}"><table class="four"><thead><tr><td></td>${GPUS.map(q => `<th scope="col"><span class="sw" style="--c:${color(q)}"></span> ${esc(C.gpus[q].name)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(([t, f]) => `<tr><th scope="row">${t}</th>${GPUS.map(q => `<td class="small">${f(q)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>

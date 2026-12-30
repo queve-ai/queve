@@ -52,6 +52,11 @@ ui:
   format_engine: Format · engine
   options: Options
   command: Command
+  architecture: Architecture
+  released: Released
+  year_old: '{n} year old'
+  years_old: '{n} years old'
+  support: Support
   memory: Memory
   bandwidth: Bandwidth
   generation: Generation
@@ -79,13 +84,13 @@ ui:
   about_title: About this study
   about_why: Why we do it
   about_why_text: 'We want to run open models on our own machines, and for that we need to know which ones to use, with which engine and
-    with which options. It depends on the hardware: the same model can be fast on one GPU, slow on another, and not start on a third. The
+    with which options. It depends on the hardware: the same model can be fast on one GPU, slow on another, and <a href="#problems">not start</a> on a third. The
     figures that others publish are often of hardware that we do not have, so we measure on ours.'
   about_what: What we have measured
-  about_what_text: '{models} open models on {gpus} kinds of GPU: {names}. They are the ones that we have, not a selection of those that can
-    be bought. There are {measures} figures and {recipes} recipes, and the last measure is of {to}.'
+  about_what_text: '<a href="#types">{models} open models</a> on <a href="#gpus">{gpus} kinds of GPU</a>: {names}. They are the ones that we have, not a selection of those that can
+    be bought. There are <a href="#sources">{measures} figures</a> and <a href="#models">{recipes} recipes</a>, and the last measure is of {to}.'
   about_choice: How we choose
-  about_choice_text: 'For each use case and each GPU we say with which model to start. We look at its quality, at how many people it can
+  about_choice_text: 'For <a href="#types">each use case</a> and <a href="#gpus">each GPU</a> we say with which model to start. We look at its quality, at how many people it can
     serve at once and at how long they wait, and each choice says why and shows its figures. The first choice always has a recipe that can
     be repeated: the engine, its version, its options and the weights. Where no model was good enough, we say so.'
   about_again: Why we will repeat it
@@ -93,7 +98,7 @@ ui:
     intend to repeat the study periodically. Each time will be a new edition, with its number and its date, and the earlier ones will stay
     as they were, to compare them. <a href="#sources/version">The editions</a>.'
   about_limits: What it does not say
-  about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried every model.
+  about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried <a href="#matrix">every model</a>.
     The figures were taken in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one
     measures</a>. Many come from a single test, so a small difference does not decide anything.'
   about_read: How to read it

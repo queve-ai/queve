@@ -27,6 +27,12 @@ def test_engines_is_well_written():
     assert module["problems"](CATALOG) == []
 
 
+def test_the_gpus_are_named_in_the_same_way():
+    """All with their maker, and none came out before its architecture."""
+    assert [gpu["name"] for gpu in CATALOG["gpus"].values() if not gpu["name"].startswith("NVIDIA ")] == []
+    assert [gpu["name"] for gpu in CATALOG["gpus"].values() if gpu["released"] < gpu["architecture_year"]] == []
+
+
 def test_engines_names_no_machine_nor_person():
     found = [f"{path.relative_to(ROOT)}:{i}: {match[0]}" for path in sorted(ENGINES.rglob("*"))
              if TESTS not in path.parents and path.suffix in (".yaml", ".jsonl", ".md", ".py", ".html")

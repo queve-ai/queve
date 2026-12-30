@@ -59,6 +59,19 @@ def test_every_view_opens_and_fits(opened, site, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), view
 
 
+def test_the_menu_does_not_move(opened, site):
+    """From one view to another, nor when the window is a little wider: a short view without a scroll bar moved it to another row."""
+    page = opened()
+    where = "() => ['.brand', '#theme', 'nav.views'].map(one => Math.round(document.querySelector(one).getBoundingClientRect().top))"
+    first = page.evaluate(where)
+    for width in (1000, 1280, 1313, 1328, 1345, 1700):
+        page.set_viewport_size({"width": width, "height": 900})
+        for view in ("summary", "about", "gpus"):
+            page.goto(f"{site['url']}#{view}")
+            assert page.evaluate(where) == first, (width, view)
+    assert page.evaluate("getComputedStyle(document.documentElement).overflowY") == "scroll"
+
+
 def test_the_summary_says_what_to_choose_for_each_use_case(opened, site):
     """Every use case in one table, by its type of model, with all its rows in sight; and each has a page of its own, where it can be chosen."""
     chosen = site["report"]["catalog"]["conclusions"]["services"]
@@ -86,11 +99,22 @@ def test_it_begins_with_why_and_then_the_gpus(opened, site):
     assert gpus.evaluate_all("all => all.map(one => one.getAttribute('href'))") == [f"#gpus/{gpu}" for gpu in site["report"]["order"]]
     assert page.evaluate("""() => { const [why, gpu, choice] = [".intro", "a.card.gpu", "#choice"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
         return why < gpu && gpu < choice; }""")
+    # Each GPU says its architecture and how old it is, and the one that is losing support, that too.
+    for gpu, card in site["report"]["catalog"]["gpus"].items():
+        its = page.locator(f'main a.card.gpu[href="#gpus/{gpu}"]')
+        years = int(site["report"]["version"]["measured"][:4]) - card["released"]
+        for words in (card["name"], f"{card['architecture']} ({card['architecture_year']})", f"{card['released']} ({years} year", card.get("support", "")):
+            expect(its).to_contain_text(words)
     page.locator('main .intro a[href="#about"]').click()
     expect(page.locator("main h2").first).to_have_text("About this study")
     expect(page.locator('nav.views a[aria-current="page"]')).to_have_attribute("href", "#about")
-    for row in page.locator("main li a").all():
-        assert row.get_attribute("href").removeprefix("#") in VIEWS or row.get_attribute("href") == "#gpus"
+    # Its links lead to the guide: each GPU, the types of model and the rest, and all of them exist.
+    links = set(page.locator("main a").evaluate_all("all => all.map(one => one.getAttribute('href'))"))
+    assert {"#types", "#models", *(f"#gpus/{gpu}" for gpu in site["report"]["order"])} <= links
+    for link in links:
+        page.goto(f"{site['url']}{link}")
+        expect(page.locator("main :is(h2, h3)").first).to_be_visible()
+        expect(page.locator("main .empty")).to_have_count(0)
 
 
 def test_what_can_be_put_on_a_gpu(opened, site):

@@ -5,7 +5,7 @@ was given to start it, and what does not work and why. It does not need queve: i
 
 | | What it is | One file for each |
 |---|---|---|
-| `gpus/` | The GPU: its memory, its generation (`sm`), the bandwidth of its memory, in GB/s, and what to know before running anything on it (`to_know`) | GPU |
+| `gpus/` | The GPU: its architecture and the year of it, the year when the GPU came out (`released`), what has stopped supporting it (`support`), its memory, its generation (`sm`), the bandwidth of its memory, in GB/s, and what to know before running anything on it (`to_know`) | GPU |
 | `models/` | The model: its parameters and those that each token uses (thousands of millions), its license and its weights | model |
 | `recipes/` | What an engine is given to start a model on that GPU | GPU and model, with all of its recipes |
 | `measures/` | The figures, one in each line, with their recipe | GPU |

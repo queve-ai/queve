@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent
 NUMBER, WHOLE, TEXT, YES = (int, float), int, str, bool
 
 # The fields of each thing: the ones it must have, and the ones it may have. One that is not there is not known.
-GPU = ({"name": TEXT, "sm": TEXT, "memory_gb": NUMBER, "bandwidth_gb_s": NUMBER, "unified": YES}, {"note": TEXT, "to_know": list})
+GPU = ({"name": TEXT, "architecture": TEXT, "architecture_year": WHOLE, "released": WHOLE, "sm": TEXT, "memory_gb": NUMBER, "bandwidth_gb_s": NUMBER, "unified": YES},
+       {"support": TEXT, "note": TEXT, "to_know": list})
 MODEL = ({"name": TEXT, "kind": TEXT},
          {"short": TEXT, "parameters_b": NUMBER, "active_b": NUMBER, "license": TEXT, "note": TEXT, "weights": list})
 SHORT = 20      # The letters of a name that fits beside a bar of a chart

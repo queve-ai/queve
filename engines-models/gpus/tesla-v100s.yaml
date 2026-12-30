@@ -1,9 +1,13 @@
-name: Tesla V100S-PCIE-32GB
+name: NVIDIA Tesla V100S-PCIE-32GB
+architecture: Volta
+architecture_year: 2017
+released: 2019
 sm: sm_70
 memory_gb: 32
 bandwidth_gb_s: 1130
 unified: false
 note: Without BF16, FP8 nor FP4
+support: NVIDIA left Volta out of CUDA 13 (2025), and the official vLLM does not run on it since 0.35
 to_know:
 - 'Those measured have no NVLink nor direct access from one GPU to another: a pair adds up through the memory of the machine'
 - '1Cat-vLLM sets options by the model that it thinks it sees: 8 requests at once with Qwen4 (fault 12), and a draft with a cache in
