@@ -169,7 +169,7 @@ ul.compact li { margin: 2px 0; }
 .skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 8px; z-index: 20; background: var(--surface); padding: 6px 12px; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 a.chip { text-decoration: none; } a.chip[aria-current="true"] { background: var(--nav-active-bg); color: var(--nav-active-ink); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.mark-no { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--st-slow); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; white-space: nowrap; }
+.own { display: inline-flex; vertical-align: -1px; border: 0; background: none; color: var(--muted); padding: 3px; margin: -3px 0; border-radius: 6px; cursor: help; } .own:hover, .own:focus-visible { color: var(--accent); }
 .gpu dl.wide { grid-template-columns: 1fr; gap: 0; } .gpu dl.wide dd { margin-bottom: 8px; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; } .facts dt { color: var(--muted); } .facts dd { margin: 0; overflow-wrap: anywhere; }
 .method { border-left: 3px solid var(--line-strong); padding-left: 14px; margin: 10px 0 18px; }
@@ -265,7 +265,12 @@ const engineOf = r => [r.engine, r.version].filter(Boolean).join(" ");
 const formatOf = r => [r.format, r.quantization].filter(Boolean).join(", ");
 const inShort = r => [formatOf(r), engineOf(r), r.gpus ? r.gpus + " GPU" + (r.gpus > 1 ? "s" : "") : ""].filter(Boolean).join(" · ");
 const recipeUrl = (g, name) => `#recipes/${g}/${name}`;
-const marks = r => (r?.published === false ? ` <span class="mark-no">${T("weights_unpublished")}</span>` : "") + (r?.image_published === false ? ` <span class="mark-no">${T("image_unpublished")}</span>` : "");
+/* What nobody else can download of a recipe: an icon that says it when it is pointed at, pressed or focused; in a window, that has no other window, its words */
+const OWN = `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M10.6 1.6a3.9 3.9 0 0 0-3.7 5.2L1.9 11.8a1.6 1.6 0 0 0 2.3 2.3l5-5a3.9 3.9 0 0 0 5-4.9L12 6.4 9.9 6.1 9.6 4 11.8 1.8a3.9 3.9 0 0 0-1.2-.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const ownOf = r => [r?.image_published === false && "image", r?.published === false && "weights"].filter(Boolean);
+const marks = r => { const own = ownOf(r), says = own.map(k => T(`own_${k}`)).join(" ");
+  return own.length ? ` <button type="button" class="own" aria-label="${esc(`${T("own_title")}. ${says}`)}" data-tip="${esc(`<b>${T("own_title")}</b><br>${says}`)}">${OWN}</button>` : ""; };
+const marksInWords = r => ownOf(r).map(k => ` · ${T(`${k}_unpublished`)}`).join("");
 const recipeLink = (g, name, withModel) => { const r = recipeOf(g, name), [m, n] = name.split("/");
   return `<a href="${esc(recipeUrl(g, name))}">${withModel ? `${esc(modelName(m))} · ` : ""}${esc(withModel ? inShort(r) : n)}</a>${marks(r)}`; };
 
@@ -305,7 +310,7 @@ const under = x => `${esc([x.unit, x.test].filter(Boolean).join(" · "))}${less(
 const figure = x => (x.bound ? esc(x.bound) + " " : "") + fmt(x.value);
 function tipOf(x) {
   return `<b>${esc(modelName(x.model))} · ${esc(short(x.gpu))}</b><br>${esc(metricName(x.metric))}: <b>${figure(x)} ${esc(x.unit)}</b><br>${esc(x.condition)}` +
-    (x.note ? `<br><i>${esc(x.note)}</i>` : "") + `<br>${T("recipe")}: ${esc(x.recipe.split("/")[1])} (${esc(inShort(x.r))})${marks(x.r)}<br><span class="muted">${esc(methodName(x.method))} · ${esc(x.date)}</span>`;
+    (x.note ? `<br><i>${esc(x.note)}</i>` : "") + `<br>${T("recipe")}: ${esc(x.recipe.split("/")[1])} (${esc(inShort(x.r))}${marksInWords(x.r)})<br><span class="muted">${esc(methodName(x.method))} · ${esc(x.date)}</span>`;
 }
 const spoken = x => `${modelName(x.model)}, ${short(x.gpu)}: ${metricName(x.metric)}, ${figure(x)} ${x.unit}`;
 
@@ -442,7 +447,8 @@ function piecesCard() {
     <div class="flow"><div class="piece recipe"><h4>${T("piece_recipe")}</h4><p>${T("piece_recipe_text")}</p>
         <div class="parts">${box("weights", `<a href="#models/${esc(name.split("/")[0])}">${esc(modelName(name.split("/")[0]))}</a><br><code>${esc(r.model)}</code>`)}${box("engine", `${esc(engineOf(r))}<br><code>${esc(r.image)}</code>`)}${box("options", `<code>${esc(r.options.split(" --")[0])}</code>`)}</div></div>
       ${then("start")}<div class="after-recipe">${box("gpu", `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`)}${then("measure")}${box("figures", seen ? `${esc(metricName(seen.metric))}: <b>${figure(seen)}</b>` : "")}${then("compare")}${box("choice", `${service}: <b>${esc(modelName(name.split("/")[0]))}</b>`)}</div></div>
-    <p class="small muted">${T("pieces_example", { service, gpu: `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`, recipe: `<a href="${esc(recipeUrl(g, name))}">${T("pieces_whole")}</a>` })}</p></section>`;
+    <p class="small muted">${T("pieces_example", { service, gpu: `<a href="#gpus/${esc(g)}">${esc(short(g))}</a>`, recipe: `<a href="${esc(recipeUrl(g, name))}">${T("pieces_whole")}</a>` })}</p>
+    <p class="small" id="own"><span class="muted">${OWN}</span> ${T("own_text", { n: fmt(RECIPES.filter(x => ownOf(x).length).length), recipes: fmt(RECIPES.length) })}</p></section>`;
 }
 function viewIntroduction() {
   const dates = MEASURES.map(x => x.date).sort(), words = { ...COUNTS, names: GPUS.map(g => `<a href="#gpus/${esc(g)}">${esc(C.gpus[g].name)}</a>`).join(", "), to: esc(dates.at(-1)) };

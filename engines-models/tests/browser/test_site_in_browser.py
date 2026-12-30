@@ -134,6 +134,22 @@ def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
     expect(pieces.locator(f'a[href="#recipes/{gpu}/{name}"]')).to_be_visible()
 
 
+def test_an_icon_says_what_is_not_published(opened, site):
+    """Beside the recipe, without words in the way: they come when it is pressed. No first choice has it, as the introduction says."""
+    catalog = site["report"]["catalog"]
+    own = [(gpu, name) for gpu, its in catalog["recipes"].items() for name, recipe in its.items() if recipe.get("image_published") is False]
+    for services in catalog["conclusions"]["services"].values():
+        for gpu, its in services.items():
+            recipe = catalog["recipes"][gpu].get(its.get("first"), {})
+            assert recipe.get("image_published", True) and recipe.get("published", True)
+    page = opened(f"recipes/{own[0][0]}/{own[0][1]}")
+    page.locator("main button.own").first.click()
+    expect(page.locator("#tip")).to_be_visible()
+    expect(page.locator("#tip")).to_contain_text("an image of our own")
+    page = opened("introduction/pieces")
+    expect(page.locator("#own svg")).to_be_visible()
+
+
 def test_the_page_of_a_gpu_shows_the_models_at_once(opened, site):
     """What the GPU is, in little space, and then with which model to start: seen without moving the page. The engines, in a line."""
     for gpu in site["report"]["order"]:

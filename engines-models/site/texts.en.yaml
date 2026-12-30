@@ -73,6 +73,12 @@ ui:
   table_of: 'Table: {what}'
   weights_unpublished: weights not published
   image_unpublished: image not published
+  own_title: It cannot be repeated as it is
+  own_image: 'It ran with an image of our own that is not published: the engine compiled for the GPU, changed, or with something more inside.'
+  own_weights: 'Its weights are our own and are not published: we converted them to this format, or changed them.'
+  own_text: '<b>This icon</b> marks {n} of the {recipes} recipes. To repeat them something has to be done before, such as compiling the engine or
+    converting the weights, because we have not published our result. Point at the icon, or press it, to know what is missing. Their figures
+    were measured like the others. None of our first choices has it.'
   not_here: 'There is nothing at this address. It may have changed its name: look for it in the views above.'
   want_model: 'I want this model: where does it fit, and how do I start it?'
   what_fails: What does not work, and why?
