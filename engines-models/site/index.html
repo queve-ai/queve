@@ -251,18 +251,21 @@ const HEARD = /(?:sentences of )?FLEURS in \w+(?:, streams of 18 min)?|sentences
 const EASY = x => x.method.startsWith("nano") && x.metric === "tok_s_1";
 function testOf(x) {
   if (/memory|failed_requests/.test(x.metric)) return "";
-  if (EASY(x)) return T("test_easy");
   if (x.method.startsWith("nano") && x.metric === "tok_s_total") return T("test_16");
   if (x.method.startsWith("nano") && x.metric === "priority_wait") return T("test_40");
-  if (x.metric === "wer_lyrics") return T(x.method.startsWith("nano") ? "test_no_filter" : "test_filter");
-  const found = [/\b(es to en|en to es|text in \w+)\b/, HEARD].map(what => x.condition.match(what)?.[0]).filter(Boolean).join(" · ");
+  const found = [/\b(es to en|en to es|text in (?:English|Spanish))\b/, HEARD].map(what => x.condition.match(what)?.[0]).filter(Boolean).join(" · ");
   return found || ({ stt: T("test_stt"), tts: T("test_tts"), diarization: T("test_diarization") }[x.service] ?? "");
 }
+/* What would confuse in a chart, beside another one with the same name that is better measured: it is only in the tables, with its condition.
+   The speed of a very easy text, the lyrics heard through a filter that takes singing for noise, a wait measured with other loads, and a percentile that only one recipe has. */
+const aside = x => EASY(x) || (x.metric === "wer_lyrics" && x.condition.includes("behind a voice filter")) || (x.metric === "priority_wait" && !x.method.startsWith("nano")) || x.unit === "RTF p90";
 /* The condition, as it was written, and what it did not say */
-const conditionOf = x => `${EASY(x) ? `${T("test_easy")}; ` : ""}${said(x.condition)}`;
+const conditionOf = x => `${UNITS[x.row.unit] ? `${x.row.unit}; ` : ""}${EASY(x) ? `${T("test_easy")}; ` : ""}${said(x.condition)}`;
 const recipeOf = (g, name) => C.recipes[g]?.[name];
+/* The same unit, written in two ways */
+const UNITS = { "RTF p50": "RTF", "% F1 micro": "%" };
 const MEASURES = GPUS.flatMap(g => (C.measures[g] ?? []).map(row => {
-  return { ...row, gpu: g, row, model: row.recipe.split("/")[0], r: recipeOf(g, row.recipe), test: testOf(row) };
+  return { ...row, unit: UNITS[row.unit] ?? row.unit, gpu: g, row, model: row.recipe.split("/")[0], r: recipeOf(g, row.recipe), test: testOf(row) };
 }));
 /* What the conclusions choose to start with: the model, with that engine and, if both say it, that format */
 const isChosen = (g, s) => Object.values(C.conclusions.services).some(by => [by[g]?.first, by[g]?.public].some(name => { const r = name && recipeOf(g, name);
@@ -322,9 +325,14 @@ function representative(list) {
   const key = x => [x.model, x.gpu, keyOf(x)].join("|");
   return pick(pick(list, x => `${x.method}|${key(x)}`, true), key, false);
 }
-const REP = representative(MEASURES);
+const SHOWN = MEASURES.filter(x => !aside(x)), speedOf = (service, x) => x.service === service && x.metric === "tok_s_1";
+/* The speed of a chat model that was measured with real texts, and not with the chat profile, is the one of those texts */
+const CHATS = new Set(SHOWN.filter(x => speedOf("chat", x)).map(x => x.gpu + x.model)), TALKS = new Set(MEASURES.filter(x => x.service === "chat").map(x => x.gpu + x.model));
+const REP = representative([...SHOWN, ...SHOWN.filter(x => speedOf("text", x) && TALKS.has(x.gpu + x.model) && !CHATS.has(x.gpu + x.model)).map(x => ({ ...x, service: "chat" }))]);
+/* The name of a chart: with how many requests, if there is another one with the most, and of how many tasks */
+const titleOf = x => metricName(x.metric) + (x.metric === "tok_s_total" && x.test ? `, ${x.test}` : /^solved\/\d+$/.test(x.unit) ? T("of_tasks", { n: x.unit.slice(7) }) : "");
 const groupBy = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); (m.get(k) ?? m.set(k, []).get(k)).push(x); } return m; };
-const under = x => `${esc([x.unit, x.test].filter(Boolean).join(" · "))}${less(x.metric) ? " · " + T("less") : ""}`;
+const under = x => `${esc([x.unit, x.metric !== "tok_s_total" && x.test].filter(Boolean).join(" · "))}${less(x.metric) ? " · " + T("less") : ""}`;
 const figure = x => (x.bound ? esc(x.bound) + " " : "") + fmt(x.value);
 function tipOf(x) {
   return `<b>${esc(modelName(x.model))} · ${esc(short(x.gpu))}</b><br>${esc(metricName(x.metric))}: <b>${figure(x)} ${esc(x.unit)}</b><br>${conditionOf(x)}` +
@@ -362,7 +370,7 @@ const modelRow = x => ({ label: shortName(x.model), sub: several(x), x, color: c
 /* The charts of a service: one for each metric and test */
 const varies = (list, m = list[0]?.metric) => list.length > 1 && D.metrics[m]?.varies ? `<div class="sub">${T("conditions_vary")}: ${esc(D.metrics[m].varies.replace(/^./, c => c.toLowerCase()))}.</div>` : "";
 function chartsOf(list, order, row) {
-  return list.length ? `<div class="grid g2">${[...groupBy(list, keyOf).values()].map(l => `<div class="chart"><div class="title">${esc(metricName(l[0].metric))}</div><div class="sub">${under(l[0])}</div>${varies(l)}${bars(l.sort(order).map(row))}</div>`).join("")}</div>` : "";
+  return list.length ? `<div class="grid g2">${[...groupBy(list, keyOf).values()].map(l => `<div class="chart"><div class="title">${esc(titleOf(l[0]))}</div><div class="sub">${under(l[0])}</div>${varies(l)}${bars(l.sort(order).map(row))}</div>`).join("")}</div>` : "";
 }
 const gpuLegend = () => `<div class="legend">${GPUS.map(g => `<span><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</span>`).join("")}</div>`;
 
@@ -749,7 +757,7 @@ function viewCompare() {
     const rows = [...groupBy(l, row)].map(([k, its]) => ({ k, a: its.find(x => side(x) === A), b: its.find(x => side(x) === B) }));
     const shown = models ? rows.sort((p, q) => GPUS.indexOf(p.k) - GPUS.indexOf(q.k)) : rows.filter(f => f.a && f.b);
     if (!shown.some(f => f.a) || !shown.some(f => f.b)) return "";
-    return `<div class="card chart"><div class="title">${esc(serviceName(l[0].service))} · ${esc(metricName(l[0].metric))}</div><div class="sub">${under(l[0])}</div>${pairBars(shown.map(f => ({ ...f, label: models ? short(f.k) : shortName(f.k) })))}</div>`; }).join("");
+    return `<div class="card chart"><div class="title">${esc(serviceName(l[0].service))} · ${esc(titleOf(l[0]))}</div><div class="sub">${under(l[0])}</div>${pairBars(shown.map(f => ({ ...f, label: models ? short(f.k) : shortName(f.k) })))}</div>`; }).join("");
   const optionsM = chosen => byKind().filter(m => MEASURES.some(x => x.model === m.id)).map(m => `<option value="${esc(m.id)}" ${m.id === chosen ? "selected" : ""}>${esc(m.name)}</option>`).join("");
   const optionsG = chosen => GPUS.map(g => `<option value="${esc(g)}" ${g === chosen ? "selected" : ""}>${esc(C.gpus[g].name)}</option>`).join("");
   const select = (id, label, html) => `<select id="${id}" class="btn" aria-label="${label}">${html}</select>`;

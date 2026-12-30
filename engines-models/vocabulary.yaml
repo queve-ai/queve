@@ -8,7 +8,7 @@ methods:
     name: The quick tests of December 2026
     how: 'One test of each model, to notice that something is wrong: one person, then 16 requests at once, a long text, and a person who
       asks while 40 requests wait. The one person asked to count from 1 to 60 in words, which is very easy to foresee: with a
-      draft model it goes 1.4 to 1.7 times as fast as with normal text. That is why this speed has its own chart, and it is not that of a real use.'
+      draft model it goes 1.4 to 1.7 times as fast as with normal text. It is not the speed of a real use, so it is in the tables and not in the charts.'
   voice-2026-12:
     name: The tests of voice, meetings and translation of December 2026
     how: 'A client plays audio at its real speed or sends requests, with more and more at once (1, 2, 4... up to 256). A session is one person
@@ -255,7 +255,6 @@ conditions_vary:
   pieces_without_voice: By ear or with a program that separates the voice, and the settings of the request change
   s_per_video_480p: The length of the video changes, or it is not said
   solved_N_sessions: The version of OpenCode and the time limit per task are not the same in all of them
-  wer_lyrics: The transcriber changes, and some have a voice filter that skips singing
   wer_lyrics_median: The transcriber changes, and the same song changes much from one run to another
   tasks_per_hour: How many sessions at once and the time limit per task change
 # The metrics in which less is better. In the others, more is.

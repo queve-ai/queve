@@ -45,11 +45,10 @@ ui:
   condition: Condition
   date: Date
   note: Note
+  of_tasks: ' (of {n})'
   test_easy: counting to 60, a very easy text
   test_16: 16 requests at once
   test_40: while 40 requests wait
-  test_filter: transcribed with a voice filter
-  test_no_filter: transcribed without a voice filter
   test_stt: sentences and long recordings
   test_tts: our set of sentences
   test_diarization: AMI meetings, in English
@@ -271,7 +270,7 @@ ui:
     not published.'
   methods: How we measured
   methods_sub: 'A chart only has figures that mean the same. If the text or the recordings were others, the name of the figure says so, and it has a
-    chart of its own. Its condition, in the window of each bar, says the rest.'
+    chart of its own. What could be taken for another thing, as the speed with a very easy text, is only in the tables. The speed of a chat model that was not measured with conversations is the one with other real texts. The condition, in the window of each bar, says the rest.'
   method_figures: '{n} measures, from {from} to {to}'
   version: Versions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py

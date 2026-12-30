@@ -186,11 +186,25 @@ def test_what_can_be_put_on_a_gpu(opened, site):
     first = site["report"]["catalog"]["conclusions"]["services"]["chat"]["gb10"]["first"]
     main = page.locator("main")
     expect(main.locator(f'a[href="#recipes/gb10/{first}"]').first).to_be_visible()
-# Together, without the rounds in which they were measured; but a speed with an easy text is not that of a normal one.
+    # Together, without the rounds in which they were measured. The speed with an easy text is not that of a normal one: only in the table.
     expect(main.locator('a[href^="#sources/"]')).to_have_count(0)
     easy = site["report"]["texts"]["ui"]["test_easy"]
-    subs = main.locator(".chart .sub").all_text_contents()
-    assert any(easy in sub for sub in subs) and any("tok/s" in sub and easy not in sub for sub in subs)
+    assert not any(easy in chart for chart in main.locator(".chart").all_text_contents())
+    main.locator("details[data-later] > summary").last.click()
+    expect(main.locator("td", has_text=easy).first).to_be_visible()
+
+
+@pytest.mark.parametrize("gpu", ["gb10", "h100-nvl", "rtx-pro-4000-blackwell", "tesla-v100s"])
+def test_no_two_charts_look_the_same(opened, site, gpu):
+    """Two charts of a use case have another name, unless they are of other recordings, which is said below."""
+    page = opened()
+    for service in site["report"]["texts"]["services"]:
+        page.goto(f"{site['url']}#gpus/{gpu}/{service}")
+        charts = page.locator("main .chart").evaluate_all("all => all.map(one => [one.querySelector('.title').textContent, one.querySelector('.sub').textContent])")
+        names = [name for name, _ in charts]
+        assert len(set(map(tuple, charts))) == len(charts), service
+        if service not in ("stt", "tts", "diarization", "captions", "translation", "translated_captions", "voice_translation", "minutes", "live_minutes"):
+            assert len(set(names)) == len(names), (service, sorted(name for name in names if names.count(name) > 1))
 
 
 def test_the_chart_of_a_type_has_the_recipe_that_is_recommended(opened, site):
