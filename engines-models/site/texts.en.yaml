@@ -306,6 +306,7 @@ ui:
     edition.'
   json_title: As data, in JSON
   json_sub: The same recipe for a program to read it. In the folder of the report it is the file <code>{file}</code>.
+  by_hand: It has no command of a single step, because its engine does not download the weights. Download its files, at the revision that is said above, write its file of configuration if it has one, and start its image with those options.
   no_command: 'It cannot be repeated as it was. What is not known, or nobody else can download:'
   whole_others: 'Recipes of the same model on this GPU that have their command:'
   whole_none: No recipe of this model on this GPU has its command yet.
