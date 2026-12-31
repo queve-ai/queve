@@ -53,17 +53,17 @@ services:
         It holds several times the people of Qwen4, that only fits in 24 GB with llama.cpp and part of it out of the GPU. The
         weights are those of RedHatAI, that anyone can download: they hold the same people as a quantization of our own, with
         the same quality. Its window is of 32,768 tokens because with vLLM this model gets lost with a longer context: for that,
-        llama.cpp. The figures are of the same recipe with a window of 131,072.
+        llama.cpp. The quality was measured with a window of 131,072.
       evidence:
-      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: chat/people_paused}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-service, measure: chat/people_paused}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: chat/people_paused}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: chat/stability_failed_requests}
       - {recipe: qwen4-35b-a3b/llama.cpp-b13099-gguf-ud-iq4_xs-merged-q6_k, measure: chat/people_paused, condition: without agents}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: quality/reasoning}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: quality/reasoning}
       - {recipe: minicpm5-15b-a2.5b/vllm-0.35.0-awq, measure: text/tok_s_1}
-      not_measured: The people with the window of 32,768; and the hours of stability with the weights of RedHatAI, those of the evidence are of our own
-      date: '2026-12-29'
+      not_measured: The hours of stability with the weights of RedHatAI, those of the evidence are of our own
+      date: '2026-12-31'
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-public-image-priority
       others:
@@ -117,15 +117,13 @@ services:
       first: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-service
       why: >-
         The best of those that fit with the passages in the prompt: Qwen4 in llama.cpp only holds one request without pauses. The
-        weights of RedHatAI are the ones that anyone can download. With one of the two seeds they held fewer people than those of
-        our own, by the speed of answers of a few words; the median speed is about the same. Its window is of 32,768 tokens because
-        with vLLM this model gets lost with a longer context. The figures are of the same recipe with a window of 131,072.
+        weights of RedHatAI are the ones that anyone can download, and they hold the same people as those of our own. Its window is of 32,768 tokens
+        because with vLLM this model gets lost with a longer context.
       evidence:
-      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat, measure: rag/people_paused}
+      - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-redhat-service, measure: rag/people_paused}
       - {recipe: gemma-4-26b-a4b-it/vllm-0.34.0-nvfp4-own, measure: rag/people_paused}
       - {recipe: qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-ud-iq4_xs, measure: rag/users_slo}
-      not_measured: The people with the window of 32,768
-      date: '2026-12-29'
+      date: '2026-12-31'
     tesla-v100s:
       first: qwen3.6-35b-a3b/1cat-vllm-1.6.1-nvfp4-nvidia-seqs16-2gpu-public-image
       others:

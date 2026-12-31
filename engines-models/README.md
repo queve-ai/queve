@@ -43,6 +43,7 @@ platform has to ask for the image by its digest and for the weights by their rev
 | `weights` | A list: each repository with its `role` (`model`, `draft`, `text_encoder`, `vae`, `projector`), revision, file, its SHA-256, format, quantization and size, if they are known |
 | `options`, `environment` | What the engine is given, whole: each option with its long name, and its value next to it |
 | `container` | The limits that the container needs, if any: `memlock`, in bytes (`-1`, without a limit), and `shared_memory_gb`. Without them, an engine can be several times slower, or stop |
+| `files` | The files of configuration that an option names, if any: each one by its name, with its JSON whole. The paths in it are those of `file` in `weights`: whoever starts it writes where it puts them. Its `host` and `port` are those inside the container |
 | `request` | What each request has to carry, if anything: fields to add to its JSON body, with the values that were measured |
 | `runs_code_of_the_model` | Whether it runs code of the repository of the model |
 | `limits` | From the options: `context`, the tokens of each request, and `requests`, those at once |
@@ -93,6 +94,7 @@ not the name that the model is served with, nor the key, nor the port, nor the p
 | `format`, `quantization` | The family of the format, and what else is known of the weights and of the draft |
 | `gpus` | How many GPUs it uses at once |
 | `options`, `environment` | The options of the command line, and the variables. `partial: true`: it had more options, that are not known. `options: ''`: it has none |
+| `files` | The files of configuration that its options name, as they were when measured, except the paths of the weights, which are those of `file` |
 | `request` | The fields that the body of each request had when measured, if they are not the defaults of the engine and the result depends on them |
 | `note` | What it takes to use it or to read it |
 

@@ -539,3 +539,14 @@ def test_an_old_edition_says_that_there_is_a_newer_one(browser, site, last, newe
         page.wait_for_timeout(300)
         expect(page.locator(".newer")).to_have_count(0)
     context.close()
+
+
+def test_a_recipe_without_a_command_says_whether_it_can_be_started(opened):
+    told, cannot = "Download its files, at the revision that is said above", "It cannot be repeated as it was"
+    page = opened("recipes/tesla-v100s/voxcpm2/audio.cpp-0.9.9-gguf-q8_0")
+    expect(page.locator("main")).to_contain_text(told)
+    expect(page.locator("main")).not_to_contain_text(cannot)
+    # That of the dialogues lacks its file, that names two recordings that are not published.
+    page = opened("recipes/tesla-v100s/voxcpm2/audio.cpp-0.9.9-gguf-q8_0-dialogues")
+    expect(page.locator("main")).to_contain_text(cannot)
+    expect(page.locator("main")).not_to_contain_text(told)

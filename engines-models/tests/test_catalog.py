@@ -15,6 +15,7 @@ TESTS = Path(__file__).resolve().parent
 
 module = runpy.run_path(str(ENGINES / "catalog.py"))
 CATALOG = module["load"](ENGINES)
+AUDIO = "voxcpm2/audio.cpp-0.9.9-gguf-q8_0"
 GPU, MODEL = "gb10", "qwen4-35b-a3b"
 
 # No person, address nor path of a server; and nothing in Spanish. /root/.cache is that of a container, and 127.0.0.1 and 0.0.0.0 are of
@@ -80,6 +81,8 @@ def drafted(catalog):
      "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
     (lambda c: c["recipes"][GPU][conclusion(c, "ocr")["first"]].pop("parts"), "is expected in its parts"),
+    (lambda c: c["recipes"]["tesla-v100s"][AUDIO]["files"]["server.json"]["models"][0].update(path="/models/other.gguf"), "is not a file of the recipe"),
+    (lambda c: c["recipes"]["tesla-v100s"][AUDIO].update(options="server"), "an option that takes it"),
     (lambda c: drafted(c).pop("parts"), "is expected in its parts, with its revision"),
     (lambda c: drafted(c)["parts"][0].pop("revision"), "revision"),
     (lambda c: drafted(c)["parts"][0].update(revision="6e5aaaf"), "its whole revision is expected"),

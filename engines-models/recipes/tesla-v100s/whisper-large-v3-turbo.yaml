@@ -52,6 +52,18 @@ audio.cpp-0.9.9-gguf-q8_0:
   environment:
     CUDA_CACHE_PATH: /cuda
     CUDA_CACHE_MAXSIZE: '4294967296'
+  files:
+    server.json:
+      host: 0.0.0.0
+      port: 8080
+      device: 0
+      threads: 4
+      models:
+      - id: whisper-turbo
+        family: crisperwhisper
+        path: whisper-large-v3-turbo-q8_0.gguf
+        task: asr
+        mode: offline
   note: In server.json, threads 4 and a model of family crisperwhisper, task asr and mode offline. It gives the duration
     of the audio in its field timing, in ms. It compiles its kernels for Volta the first time, so its cache of CUDA goes
     in a volume.
