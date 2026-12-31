@@ -7,7 +7,7 @@ infinity-0.0.80-service:
   gpus: 1
   options: --batch-size 32
   partial: true
-  note: 'For a service in production: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
+  note: 'The configuration of a service: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
 llama.cpp-v1.1.1-gguf-fp16-official:
   engine: llama.cpp
   version: v1.1.1

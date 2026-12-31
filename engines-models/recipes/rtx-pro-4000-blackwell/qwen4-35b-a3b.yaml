@@ -114,7 +114,7 @@ llama.cpp-b13099-gguf-ud-iq4_xs-service:
   options: '--n-gpu-layers 999 --flash-attn on --ctx-size 163840 --parallel 4 --no-kv-unified --cache-type-k q8_0 --cache-type-v
     q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --presence-penalty 0 --chat-template-kwargs ''{"enable_thinking":
     true}'' --jinja'
-  note: For a service in production. It has no measures of its own. Its image is compiled for sm_120, and it is not published
+  note: The configuration of a service. It has no measures of its own. Its image is compiled for sm_120, and it is not published
     yet
 llama.cpp-b13642-gguf-ud-iq4_xs-nano:
   engine: llama.cpp
