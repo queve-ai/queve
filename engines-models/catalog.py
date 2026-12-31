@@ -31,7 +31,8 @@ SHORT = 20      # The letters of a name that fits beside a bar of a chart
 WEIGHTS = ({}, {"repository": TEXT, "revision": TEXT, "format": TEXT, "variant": TEXT, "official": YES, "size_gb": NUMBER})
 RECIPE = ({"engine": TEXT, "gpus": WHOLE},
           {"version": TEXT, "image": TEXT, "digest": TEXT, "model": TEXT, "revision": TEXT, "file": TEXT, "sha256": TEXT, "parts": list, "published": YES,
-           "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict, "request": dict, "note": TEXT})
+           "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict,
+           "files": dict, "request": dict, "note": TEXT})
 PART = ({"role": TEXT, "repository": TEXT, "revision": TEXT}, {"file": TEXT, "sha256": TEXT, "format": TEXT})
 MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "unit": TEXT, "condition": TEXT,
             "method": TEXT, "date": TEXT, "source": TEXT}, {"bound": TEXT, "best": YES, "note": TEXT})
@@ -158,6 +159,12 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
             listed = {its.get("file", "").rpartition("/")[2] for its in (recipe, *recipe.get("parts", []))}
             wrong += [f"{where}: {word} is expected in its parts" for word in str(recipe.get("options", "")).split()
                       if "digest" in recipe and word.endswith((".gguf", ".safetensors")) and word not in listed]
+            for file, its in recipe.get("files", {}).items():
+                if file not in str(recipe.get("options", "")).split() or not isinstance(its, dict):
+                    wrong.append(f"{where}: files: {file}: its fields are expected, and an option that takes it")
+                    continue
+                wrong += [f"{where}: files: {file}: {one.get('path')} is not a file of the recipe" for one in its.get("models", [])
+                          if one.get("path") not in {part.get("file") for part in (recipe, *recipe.get("parts", []))}]
             repositories = {recipe.get("model"), *(its.get("repository") for its in recipe.get("parts", []))}
             wrong += [f"{where}: the draft {draft} is expected in its parts, with its revision" for draft in DRAFT.findall(str(recipe.get("options", "")))
                       if "digest" in recipe and "revision" in recipe and draft not in repositories]

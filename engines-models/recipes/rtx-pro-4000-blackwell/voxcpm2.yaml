@@ -35,5 +35,17 @@ audio.cpp-0.9.9-gguf-q8_0:
   environment:
     CUDA_CACHE_PATH: /cuda
     CUDA_CACHE_MAXSIZE: '4294967296'
+  files:
+    server.json:
+      host: 0.0.0.0
+      port: 8080
+      device: 0
+      threads: 4
+      models:
+      - id: voxcpm2
+        family: voxcpm2
+        path: VoxCPM2-GGUF/voxcpm2-q8_0.gguf
+        task: tts
+        mode: offline
   note: In server.json, threads 4 and a model of family voxcpm2, task tts and mode offline. POST /v1/audio/speech. It has
     no voices of its own.

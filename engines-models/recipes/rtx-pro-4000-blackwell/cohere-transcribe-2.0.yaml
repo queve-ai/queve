@@ -50,5 +50,17 @@ audio.cpp-0.9.9-gguf-q8_0:
   environment:
     CUDA_CACHE_PATH: /cuda
     CUDA_CACHE_MAXSIZE: '4294967296'
+  files:
+    server.json:
+      host: 0.0.0.0
+      port: 8080
+      device: 0
+      threads: 4
+      models:
+      - id: cohere-transcribe
+        family: cohere_asr2
+        path: Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf
+        task: asr
+        mode: offline
   note: In server.json, threads 4 and a model of family cohere_asr2, task asr and mode offline. POST /v1/audio/transcriptions
     gives the text and the duration in its field timing, in ms, with json and with verbose_json; it gives no segments.

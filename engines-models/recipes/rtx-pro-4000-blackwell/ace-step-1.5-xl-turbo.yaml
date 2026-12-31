@@ -18,6 +18,18 @@ audio.cpp-0.9.9-gguf-bf16:
   quantization: BF16
   gpus: 1
   options: server --config server.json
+  files:
+    server.json:
+      host: 0.0.0.0
+      port: 8080
+      device: 0
+      threads: 4
+      models:
+      - id: ace-step
+        family: ace_step
+        path: ACE-Step1.5-GGUF/xl-turbo/ace-step-1.5-xl-turbo-bf16.gguf
+        task: gen
+        mode: offline
   request:
     options:
       shift: '3.0'

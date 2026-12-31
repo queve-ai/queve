@@ -175,7 +175,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
         **({"container": container} if (container := _container(engine)) else {}),
-        **({"request": recipe["request"]} if "request" in recipe else {}),
+        **{name: recipe[name] for name in ("files", "request") if name in recipe},
         "runs_code_of_the_model": "--trust-remote-code" in options,
         **({"limits": limits} if (limits := _limits(engine, options)) else {}),
         "measured": {"figures": len(rows), **({"date": max(row["date"] for row in rows)} if rows else {}),

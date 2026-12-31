@@ -315,6 +315,7 @@ ui:
   file: File
   gpus: GPUs
   environment: Variables
+  config_file: Its file {name}
   request: In each request
   quantization: Quantization
   version_of: Edition

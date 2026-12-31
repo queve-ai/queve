@@ -149,6 +149,20 @@ def test_a_program_reads_what_each_request_has_to_carry():
         "options": {"shift": "3.0", "use_cot_caption": "false"}}
 
 
+def test_a_program_reads_the_files_that_the_options_name():
+    without = set()
+    for recipes in REPORT["recipe_files"].values():
+        for name, one in recipes.items():
+            named = {word for word in one["options"] if word.endswith(".json")}
+            assert set(one.get("files", {})) <= named
+            if named - set(one.get("files", {})):
+                without.add(name)
+            for its in one.get("files", {}).values():
+                assert {model["path"] for model in its["models"]} <= {weights["file"] for weights in one["weights"]}
+    # Its two recordings are not published, and its file names them.
+    assert without == {"voxcpm2/audio.cpp-0.9.9-gguf-q8_0-dialogues"}
+
+
 def test_a_draft_in_its_own_file_is_said_once():
     weights = json.loads(site["files"]()["recipes/tesla-v100s/qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official.json"])["weights"]
     assert [its["role"] for its in weights] == ["model", "draft"] and weights[1]["file"] == "mtp-Qwen4-35B-A3B-Q8_0.gguf"
