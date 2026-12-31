@@ -29,7 +29,7 @@ Each whole recipe is also a file, `recipes/<gpu>/<model>/<recipe>.json`, and `re
 platform can offer them and start them: with the GPU of each one, and the services in which it is chosen (`chosen`).
 
 The page of a recipe gives its address, for a platform that takes it instead of the command. It is that of the published edition, in a
-folder of its own that never changes, so the same address always says the same thing; a draft has none. To start the same thing too, the
+folder of its own; a draft has none. To start the same thing too, the
 platform has to ask for the image by its digest and for the weights by their revision.
 
 | Field | What it is |
@@ -74,7 +74,7 @@ python3 engines-models/site/build.py --edition 1.1 "What changes, in a sentence 
 The second number goes up with new models, engines or measures; the first one, when the way of measuring changes and the figures can no
 longer be compared with those of before. Once merged, it gets the tag `engines-models-v1.1` and a release in GitHub with the report as a
 file: so each version can always be read as it was. It is also published in the site, in <https://queve-ai.github.io/engines-models/>, each
-version in a folder of its own: how, in the README of [its repository](https://github.com/queve-ai/queve-ai.github.io). **A published version is never changed:** a correction is a new one.
+version in a folder of its own: how, in the README of [its repository](https://github.com/queve-ai/queve-ai.github.io). **A version is frozen when it is announced:** from then on, a correction is a new one. 1.0 is not frozen yet.
 
 ## A recipe
 

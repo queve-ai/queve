@@ -296,11 +296,11 @@ ui:
   command_llama: llama.cpp takes the latest weights of the repository, it has no option to ask for a revision. Those of the recipe are
     <code>{file}</code>, of <code>{revision}</code>.
   command_omni: vLLM-Omni takes the latest weights of the repository, although it is asked for a revision.
-  command_draft: The options name a draft model, and its revision is not known.
+  command_draft: The command takes the latest weights of the draft model, <code>{repository}</code>. Those of the recipe are of <code>{revision}</code>.
   command_note: Read its note before.
   address_title: For a platform that reads recipes
   address_sub: 'This address says everything that starts this model: give it to your platform, instead of the command. It is that of this
-    edition, and what it says never changes.'
+    edition.'
   json_title: As data, in JSON
   json_sub: The same recipe for a program to read it. In the folder of the report it is the file <code>{file}</code>.
   no_command: 'It cannot be repeated as it was. What is not known, or nobody else can download:'

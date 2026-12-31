@@ -463,6 +463,15 @@ def test_a_published_recipe_has_an_address_to_give_to_a_platform(opened, site, d
         expect(address).to_have_text(f"https://queve-ai.github.io/engines-models/1.1/recipes/{gpu}/{name}.json")
 
 
+def test_the_page_of_a_recipe_says_the_revision_of_its_draft(opened, site):
+    """Its command takes the latest one: the page says which one was measured."""
+    gpu, name, draft = next((gpu, name, its) for gpu, files in site["report"]["recipe_files"].items() for name, one in files.items()
+                            for its in one["weights"] if its["role"] == "draft" and "file" not in its)
+    page = opened()
+    page.goto(page.url.split("#")[0] + f"#recipes/{gpu}/{name}")
+    expect(page.locator("main")).to_contain_text(f"Those of the recipe are of {draft['revision']}.")
+
+
 @pytest.mark.parametrize("draft, says", [(False, "Version 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since version 1.1")])
 def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page = opened()
