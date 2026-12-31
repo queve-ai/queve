@@ -32,7 +32,7 @@ WEIGHTS = ({}, {"repository": TEXT, "revision": TEXT, "format": TEXT, "variant":
 RECIPE = ({"engine": TEXT, "gpus": WHOLE},
           {"version": TEXT, "image": TEXT, "digest": TEXT, "model": TEXT, "revision": TEXT, "file": TEXT, "sha256": TEXT, "parts": list, "published": YES,
            "image_published": YES, "format": TEXT, "quantization": TEXT, "options": TEXT, "partial": YES, "environment": dict, "request": dict, "note": TEXT})
-PART = ({"role": TEXT, "repository": TEXT, "revision": TEXT, "file": TEXT}, {"sha256": TEXT, "format": TEXT})
+PART = ({"role": TEXT, "repository": TEXT, "revision": TEXT}, {"file": TEXT, "sha256": TEXT, "format": TEXT})
 MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "unit": TEXT, "condition": TEXT,
             "method": TEXT, "date": TEXT, "source": TEXT}, {"bound": TEXT, "best": YES, "note": TEXT})
 STATE = ({"model": TEXT, "state": TEXT, "gpus": WHOLE, "method": TEXT, "source": TEXT},
@@ -48,6 +48,8 @@ RULES = {"format": ({"format": TEXT, "min_sm": WHOLE}, {"except_engines": list})
 WHEN = {"model": TEXT, "engine": TEXT, "format": TEXT, "sm": TEXT, "memory_max_gb": NUMBER, "options": dict, "option_value": TEXT}
 
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
+# The model that an option takes as its draft, when it is a repository.
+DRAFT = re.compile(r'(?:"model": ?"|--spec-draft-model[ =]|--speculative-draft-model-path[ =])([\w.-]+/[\w.-]+)')
 PATTERNS = {"sm": r"sm_\d{2,3}", "digest": r"sha256:[0-9a-f]{8,64}", "revision": r"[0-9a-f]{7,40}", "engine": NAME.pattern,
             "date": r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?", "bound": r"[<>]",
             "sha256": r"[0-9a-f]{64}", "role": r"text_encoder|vae|projector|draft"}
@@ -142,6 +144,11 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
             where = f"recipes/{gpu}/{name}"
             for number, part in enumerate(recipe.get("parts", []) if isinstance(recipe, dict) else [], 1):
                 wrong += _fields(part, PART, f"{where}: parts {number}", words)
+                if len(str(part.get("revision", ""))) != 40:
+                    wrong.append(f"{where}: parts {number}: its whole revision is expected, of 40 digits")
+                # Only a draft can be a whole repository.
+                if "file" not in part and part.get("role") != "draft":
+                    wrong.append(f"{where}: parts {number}: its file is expected")
             wrong += _fields(recipe, RECIPE, where, words)
             if name.split("/")[0] not in catalog["models"] or not NAME.fullmatch(name.split("/")[1]):
                 wrong.append(f"{where}: <a model of models/>/<lower case, digits, dots and hyphens> is expected")
@@ -151,6 +158,9 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
             listed = {its.get("file", "").rpartition("/")[2] for its in (recipe, *recipe.get("parts", []))}
             wrong += [f"{where}: {word} is expected in its parts" for word in str(recipe.get("options", "")).split()
                       if "digest" in recipe and word.endswith((".gguf", ".safetensors")) and word not in listed]
+            repositories = {recipe.get("model"), *(its.get("repository") for its in recipe.get("parts", []))}
+            wrong += [f"{where}: the draft {draft} is expected in its parts, with its revision" for draft in DRAFT.findall(str(recipe.get("options", "")))
+                      if "digest" in recipe and "revision" in recipe and draft not in repositories]
     return wrong
 
 

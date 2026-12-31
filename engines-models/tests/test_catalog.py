@@ -48,6 +48,11 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     return catalog["conclusions"]["services"][service][gpu]
 
 
+def drafted(catalog):
+    """A recipe whose draft is a whole repository."""
+    return catalog["recipes"]["gb10"]["gemma-4-26b-a4b-it/vllm-0.34.0-mtp4-nano"]
+
+
 @pytest.mark.parametrize("change, why", [
     (lambda c: c["measures"][GPU][0].update(recipe=f"{MODEL}/other"), "there is no recipe"),
     (lambda c: c["measures"][GPU][0].pop("method"), "lacks method"),
@@ -75,6 +80,10 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
      "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
     (lambda c: c["recipes"][GPU][conclusion(c, "ocr")["first"]].pop("parts"), "is expected in its parts"),
+    (lambda c: drafted(c).pop("parts"), "is expected in its parts, with its revision"),
+    (lambda c: drafted(c)["parts"][0].pop("revision"), "revision"),
+    (lambda c: drafted(c)["parts"][0].update(revision="6e5aaaf"), "its whole revision is expected"),
+    (lambda c: drafted(c)["parts"][0].update(role="vae"), "its file is expected"),
     (lambda c: c["recipes"][GPU][conclusion(c)["first"]].pop("digest"), "an image with its digest is expected"),
     (lambda c: c["recipes"][GPU][conclusion(c)["others"][0]["recipe"]].pop("image"), "an image with its digest is expected"),
     (lambda c: c["recipes"][GPU][conclusion(c)["first"]].update(image_published=False), "an image with its digest is expected"),

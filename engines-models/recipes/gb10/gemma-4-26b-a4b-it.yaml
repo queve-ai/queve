@@ -8,6 +8,10 @@ vllm-0.34.0-mtp4-nano:
   gpus: 1
   options: --max-model-len 32768 --gpu-memory-utilization 0.85 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
     gemma4 --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}' --speculative-config '{"method":"gemma4_mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":4}'
+  parts:
+  - role: draft
+    repository: google/gemma-4-26B-A4B-it-assistant
+    revision: 6e5aaaf4c42b98394530b8fda2e95cadd65c151c
   note: What queve-nano offers. It has no measures of its own
 vllm-0.34.0-nvfp4-own:
   engine: vllm
