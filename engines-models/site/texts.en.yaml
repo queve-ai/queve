@@ -1,7 +1,7 @@
 # The texts of the interface, by their keys (build.py). {word} is filled in by the page.
 ui:
-  title: Models on the GPUs
-  eyebrow: queve · engines and models
+  title: Engines and models
+  eyebrow: queve
   views: Views
   nav_summary: Summary
   nav_introduction: Introduction
@@ -16,15 +16,15 @@ ui:
   theme: Theme
   theme_title: Change between the light and the dark theme
   skip: Go to the content
-  edition: 'Version {version}, published on {date}.'
-  edition_draft: 'Draft: the data have changed since version {version}, of {date}.'
-  edition_none: 'Draft: no version has been published yet.'
+  edition: 'Edition {version}, published on {date}.'
+  edition_draft: 'Draft: the data have changed since edition {version}, of {date}.'
+  edition_none: 'Draft: no edition has been published yet.'
   edition_newer: 'There is a newer edition, {version}, of {date}. <a href="{url}">See it</a>'
-  edition_more: Versions and how to cite it
+  edition_more: Editions and how to cite them
   edition_date: Published on
   edition_changes: What changes
   cite: 'To cite it:'
-  cite_text: 'queve, <i>Models on the GPUs</i>, version {version}, {date}. {url}'
+  cite_text: 'queve, <i>Engines and models</i>, edition {version}, {date}. {url}'
   footer: '{edition} Figures up to <b>{measured}</b> · data <code title="{digest}">{short}</code> · <a href="LICENSE">Apache License 2.0</a>'
   all: All
   'yes': 'yes'
@@ -82,6 +82,9 @@ ui:
   own_title: It cannot be repeated as it is
   own_image: 'It ran with an image of our own that is not published: the engine compiled for the GPU, changed, or with something more inside.'
   own_weights: 'Its weights are our own and are not published: we converted them to this format, or changed them.'
+  whole_text: 'Of the {recipes} recipes, <b>{whole} are whole</b>: the page of each one gives its command and a file for programs. Of
+    another {rest} something is not known, such as the exact image or all the options, or we have no command to start them: they are here
+    for their figures, and the page of each one says what is missing. The other {n} are those with this icon.'
   own_text: '<b>This icon</b> marks {n} of the {recipes} recipes. They are tests that did not give the best results, or that a better recipe
     replaced, so we have not published the image or the weights that we made for them. We have done it only for the promising ones, those
     that we recommend, so that anyone can start them at once. To repeat one with the icon, something has to be done before, such as compiling
@@ -280,7 +283,7 @@ ui:
   methods_sub: 'A chart only has figures that mean the same. If the text or the recordings were others, the name of the figure says so, and it has a
     chart of its own. What could be taken for another thing, as the speed with a very easy text, is only in the tables. The speed of a chat model that was not measured with conversations is the one with other real texts. The condition, in the window of each bar, says the rest.'
   method_figures: '{n} measures, from {from} to {to}'
-  version: Versions
+  version: Editions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
     --digest</code> says that of a copy of the repository of queve, and if it is the same, the data are the same.'
   how_updated: How it is updated
@@ -314,7 +317,7 @@ ui:
   environment: Variables
   request: In each request
   quantization: Quantization
-  version_of: Version
+  version_of: Edition
   no_options: None
   unknown: It is not known
   partial: it had more, that are not known

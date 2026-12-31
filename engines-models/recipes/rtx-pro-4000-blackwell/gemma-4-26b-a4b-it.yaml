@@ -71,7 +71,8 @@ vllm-0.34.0-nvfp4-redhat:
   gpus: 1
   options: --max-model-len 131072 --gpu-memory-utilization 0.93 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
     gemma4 --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
-  note: Only text, with the whole window. With 0.90 of the memory a request of 131,072 tokens did not fit
+  note: Only text, with the whole window, as it was measured. To use it, better vllm-0.34.0-nvfp4-redhat-service, with a window of
+    32,768, because with a longer context this model gets lost with vLLM. With 0.90 of the memory a request of 131,072 tokens did not fit
 vllm-0.34.0-nvfp4-redhat-mtp4:
   engine: vllm
   version: 0.34.0
@@ -104,7 +105,7 @@ vllm-0.34.0-nvfp4-redhat-service:
   gpus: 1
   options: --max-model-len 32768 --gpu-memory-utilization 0.93 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
     gemma4 --limit-mm-per-prompt '{"image":0,"video":0,"audio":0}'
-  note: The configuration of a service. It has no measures of its own
+  note: Only text. Its measures are those of vllm-0.34.0-nvfp4-redhat, that only differs in its window, of 131,072
 vllm-0.34.0-nvfp4-redhat-vision:
   engine: vllm
   version: 0.34.0

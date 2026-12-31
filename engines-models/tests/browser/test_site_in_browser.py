@@ -134,8 +134,10 @@ def test_it_says_what_a_recipe_is_with_a_real_one(opened, site):
     pieces = page.locator("#pieces")
     expect(pieces).to_be_focused()
     expect(pieces.locator(".piece.recipe .parts .piece")).to_have_count(3)
-    gpu = site["report"]["order"][0]
-    name = site["report"]["catalog"]["conclusions"]["services"]["chat"][gpu]["first"]
+    # The example is the first one that has a figure of its own.
+    chat = site["report"]["catalog"]["conclusions"]["services"]["chat"]
+    gpu = next(gpu for gpu in site["report"]["order"] if any(its["recipe"] == chat[gpu]["first"] for its in chat[gpu]["evidence"]))
+    name = chat[gpu]["first"]
     recipe = site["report"]["catalog"]["recipes"][gpu][name]
     for words in (recipe["model"], recipe["image"], recipe["engine"]):
         expect(pieces.locator(".piece.recipe")).to_contain_text(words)
@@ -463,6 +465,25 @@ def test_a_published_recipe_has_an_address_to_give_to_a_platform(opened, site, d
         expect(address).to_have_text(f"https://queve-ai.github.io/engines-models/1.1/recipes/{gpu}/{name}.json")
 
 
+def test_the_summary_says_what_needs_several_gpus(opened, site):
+    """A first choice of two GPUs is not for who has one."""
+    services, recipes = site["report"]["catalog"]["conclusions"]["services"], site["report"]["catalog"]["recipes"]
+    several = sum(recipes[gpu][its["first"]]["gpus"] > 1 for gpus in services.values() for gpu, its in gpus.items() if "first" in its)
+    page = opened()
+    page.goto(page.url.split("#")[0] + "#summary")
+    assert several and page.locator("#choice td", has_text=" GPUs").count() == several
+
+
+def test_the_introduction_says_what_happens_with_every_recipe(opened, site):
+    recipes = [one for its in site["report"]["catalog"]["recipes"].values() for one in its.values()]
+    whole = sum(len(its) for its in site["report"]["recipe_files"].values())
+    own = sum(one.get("published") is False or one.get("image_published") is False for one in recipes)
+    page = opened()
+    page.goto(page.url.split("#")[0] + "#introduction")
+    expect(page.locator("#whole")).to_contain_text(f"Of the {len(recipes)} recipes, {whole} are whole")
+    expect(page.locator("#whole")).to_contain_text(f"another {len(recipes) - whole - own} something is not known")
+
+
 def test_the_page_of_a_recipe_says_the_revision_of_its_draft(opened, site):
     """Its command takes the latest one: the page says which one was measured."""
     gpu, name, draft = next((gpu, name, its) for gpu, files in site["report"]["recipe_files"].items() for name, one in files.items()
@@ -472,7 +493,7 @@ def test_the_page_of_a_recipe_says_the_revision_of_its_draft(opened, site):
     expect(page.locator("main")).to_contain_text(f"Those of the recipe are of {draft['revision']}.")
 
 
-@pytest.mark.parametrize("draft, says", [(False, "Version 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since version 1.1")])
+@pytest.mark.parametrize("draft, says", [(False, "Edition 1.1, published on 2027-01-31."), (True, "Draft: the data have changed since edition 1.1")])
 def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page = opened()
     page.add_init_script(f"""let data; Object.defineProperty(window, "DATA", {{ get: () => data, set: given => {{ data = given; Object.assign(data.version,
@@ -484,7 +505,7 @@ def test_it_says_its_version_and_how_to_cite_it(opened, draft, says):
     page.locator("#edition a").click()
     main = page.locator("main")
     expect(page.locator("#version")).to_be_focused()
-    expect(main).to_contain_text("Models on the GPUs, version 1.1, 2027-01-31. https://queve-ai.github.io/engines-models/1.1/")
+    expect(main).to_contain_text("Engines and models, edition 1.1, 2027-01-31. https://queve-ai.github.io/engines-models/1.1/")
     expect(main.get_by_role("cell", name="New <models>")).to_be_visible()
     expect(main.get_by_role("link", name="1.0", exact=True)).to_have_attribute("href", "https://queve-ai.github.io/engines-models/1.0/")
 

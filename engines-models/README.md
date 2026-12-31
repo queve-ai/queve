@@ -60,9 +60,9 @@ The texts of its interface are in `site/texts.en.yaml`. **A new service, kind, s
 name there,** and a metric in which less is better goes in `less_is_better`. A model with a name of more than 20 letters needs a
 `short` one in its file, for the charts, that no other model has.
 
-## Its versions
+## Its editions
 
-The report has a version and a date, to cite it: models and engines change, and so do the conclusions. They are in `editions.yaml`, and
+The report has editions, each one with a number and a date, to cite it: models and engines change, and so do the conclusions. They are in `editions.yaml`, and
 the page shows them, with how to cite the last one. If the data have changed since then, the page says that it is a draft.
 
 To publish one, in a pull request of its own:
@@ -73,8 +73,8 @@ python3 engines-models/site/build.py --edition 1.1 "What changes, in a sentence 
 
 The second number goes up with new models, engines or measures; the first one, when the way of measuring changes and the figures can no
 longer be compared with those of before. Once merged, it gets the tag `engines-models-v1.1` and a release in GitHub with the report as a
-file: so each version can always be read as it was. It is also published in the site, in <https://queve-ai.github.io/engines-models/>, each
-version in a folder of its own: how, in the README of [its repository](https://github.com/queve-ai/queve-ai.github.io). **A version is frozen when it is announced:** from then on, a correction is a new one. 1.0 is not frozen yet.
+file: so each edition can always be read as it was. It is also published in the site, in <https://queve-ai.github.io/engines-models/>, each
+edition in a folder of its own: how, in the README of [its repository](https://github.com/queve-ai/queve-ai.github.io). **An edition is frozen when it is announced:** from then on, a correction is a new one. 1.0 is not frozen yet.
 
 ## A recipe
 
