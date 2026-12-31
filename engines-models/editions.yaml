@@ -1,6 +1,6 @@
 # The published editions of the report, the last one first. Written by: python3 engines-models/site/build.py --edition <version> "<what changes>"
 # An edition is never changed: a correction is a new one. The digest is that of its data.
 - version: '1.0'
-  date: '2026-12-30'
+  date: '2026-12-31'
   digest: 0db5b1d88e069b96eda9ebbad1d523f1d612b9b3b4bf53c55bfd75cac149ed85
   changes: 'The first edition: which engine and which model for each use case, on four GPUs, with a recipe that anyone can start'
