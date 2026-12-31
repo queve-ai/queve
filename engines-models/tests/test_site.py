@@ -191,6 +191,13 @@ def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
     assert {its["role"] for its in others} >= {"draft", "text_encoder", "vae"} and all("/" in its["repository"] for its in others)
 
 
+def test_each_weight_of_a_recipe_says_its_revision():
+    """A program downloads what the recipe lists: without its revision, it could be another one tomorrow."""
+    lacking = [(one["id"], its["repository"]) for names in REPORT["recipe_files"].values() for one in names.values() for its in one["weights"]
+               if len(its.get("revision", "")) != 40]
+    assert lacking == []
+
+
 def test_a_program_compares_its_gpu_with_that_of_a_recipe():
     listed = site["index"](REPORT)["gpus"]
     said = {gpu: its["compute_capability"] for gpu, its in listed.items()}

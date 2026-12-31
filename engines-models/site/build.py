@@ -35,7 +35,7 @@ SHORT = {"rtx-pro-4000-blackwell": "RTX PRO 4000", "gb10": "GB10", "tesla-v100s"
 ARM = {"gb10"}
 # Who makes this report: a program that reads several lists says of whom each recipe is.
 PUBLISHER = {"name": "queve-ai", "url": "https://github.com/queve-ai/queve"}
-# Where each published edition is, in a folder of its own that never changes: a recipe has an address for ever.
+# Where each published edition is, in a folder of its own: a recipe has an address for ever.
 ADDRESS = "https://queve-ai.github.io/engines-models/"
 DATA = ("gpus/*.yaml", "models/*.yaml", "recipes/*/*.yaml", "measures/*.jsonl", "states/*.jsonl", "rules.yaml", "conclusions.yaml",
         "vocabulary.yaml")

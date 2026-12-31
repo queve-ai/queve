@@ -18,6 +18,10 @@ vllm-0.34.0-nvfp4-nano:
   gpus: 1
   options: --max-model-len 65536 --gpu-memory-utilization 0.80 --reasoning-parser gemma4 --enable-auto-tool-choice --tool-call-parser
     gemma4 --speculative-config '{"method":"mtp","model":"google/gemma-4-12B-it-assistant","num_speculative_tokens":4}'
+  parts:
+  - role: draft
+    repository: google/gemma-4-12B-it-assistant
+    revision: 3b0b0a4a3b31b5556516329227fb55f275c23c9f
   note: 'Images: yes'
 vllm-0.34.0-nvfp4:
   engine: vllm
