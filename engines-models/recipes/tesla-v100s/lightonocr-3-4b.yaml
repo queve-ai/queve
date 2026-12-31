@@ -14,4 +14,4 @@
   gpus: 1
   options: '--trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768 --default-chat-template-kwargs
     ''{"enable_thinking": false}'''
-  note: straight to the engine, without the adapter ocr@1 of queve
+  note: The requests of the measures went straight to the engine

@@ -7,7 +7,7 @@ infinity-0.0.80-service:
   gpus: 1
   options: --batch-size 32
   partial: true
-  note: 'What queve deploys: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
+  note: 'For a service in production: at most 4 requests at once and 0.35 of the memory, that its image sets. The image is not published'
 infinity-0.0.80-together:
   engine: infinity
   version: 0.0.80
