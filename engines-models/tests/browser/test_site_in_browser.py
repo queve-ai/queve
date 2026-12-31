@@ -327,6 +327,40 @@ def test_without_both_measures_the_quality_can_be_ignored(opened, site):
     expect(page.locator("main .chart .axis-name")).to_contain_text("is better")
 
 
+def test_only_what_can_be_compared_is_offered(opened, site):
+    """With any model or GPU first, the second list has only others with measures in common: as many charts as it says, with both in each one."""
+    page = opened("compare")
+    seen = page.evaluate("""() => {
+      const choose = (id, value) => { const s = document.querySelector(id); s.value = value; s.onchange(); }, values = id => [...document.querySelector(id).options].map(o => o.value), seen = [];
+      for (const [mode, one, two] of [["models", "#ca", "#cb"], ["gpus", "#cga", "#cgb"]]) { document.querySelector(`[data-cmode=${mode}]`).click();
+        for (const a of values(one)) { choose(one, a); const others = values(two);
+          for (const b of new Set([others[0], others.at(-1)])) { choose(two, b);
+            const charts = [...document.querySelectorAll("main .chart")];
+            seen.push({ a, b, others, first: document.querySelector(one).value, said: document.querySelector(two).selectedOptions[0].textContent, uses: values("#cs").length - 1, charts: charts.length,
+              halves: charts.filter(c => !c.querySelector('path[fill^="var"]') || !c.querySelector('path[fill^="url"]')).length }); } } }
+      return seen; }""")
+    pairs = {one["a"]: one["others"] for one in seen}
+    assert len(pairs) > 80
+    for one in seen:
+        assert one["first"] == one["a"] and one["a"] not in one["others"], one
+        assert one["charts"] == int(re.search(r"\((\d+) in common\)$", one["said"])[1]) > 0 and one["uses"] > 0 and not one["halves"], one
+        assert all(one["a"] in pairs[other] for other in one["others"]), one["a"]
+    assert "whisper-large-v3" not in pairs["qwen4-35b-a3b"] and "qwen3.6-35b-a3b" in pairs["qwen4-35b-a3b"]
+    assert not {"bge-m3", "bge-reranker-v2-m3"} & set(pairs)
+
+
+def test_the_second_one_and_the_use_case_follow_the_first(opened, site):
+    """They stay while they can be compared; if not, the page chooses others that can."""
+    page = opened("compare")
+    page.locator("#cs").select_option("rag")
+    page.locator("#ca").select_option("gpt-oss-20b")
+    expect(page.locator("#cb")).to_have_value("qwen3.6-35b-a3b")
+    page.locator("#ca").select_option("whisper-large-v3")
+    expect(page.locator("#cs")).to_have_value("all")
+    assert page.locator("#cb").input_value() not in ("qwen3.6-35b-a3b", "whisper-large-v3")
+    expect(page.locator("main .chart").first).to_be_visible()
+
+
 def test_a_chart_compares_two_or_more(opened, site):
     """A model alone is said in a sentence, the list says how many models each quality has, and the marks of an axis are all different."""
     page = opened("types/chat")

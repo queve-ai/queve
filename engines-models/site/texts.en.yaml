@@ -248,7 +248,10 @@ ui:
   color_is: 'The color is the GPU:'
   compare_sub: Only what was measured in both in the same way, with the measure that represents each one or, if none is marked,
     its best value.
-  no_common: There are no measures in common with this selection.
+  compare_only: 'The second list has only what can be compared with {model}: {n} of the other {all} models. A quality is compared wherever it was
+    measured; a speed, a capacity or a memory, only on the same GPU.'
+  compare_alone: 'Without another one to be compared with: {models}.'
+  in_common: '{n} in common'
   first_one: First
   second_one: Second
   gpus_all: All of them
