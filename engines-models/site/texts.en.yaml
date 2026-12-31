@@ -254,7 +254,8 @@ ui:
   in_common: '{n} in common'
   first_one: First
   second_one: Second
-  gpus_all: All of them
+  show: Show
+  the_models: Models
   gpus_all_sub: What each GPU is and what limits it. Choose one to see which model to put on it and how to run it.
   part_which: Which model
   part_run: How to run it

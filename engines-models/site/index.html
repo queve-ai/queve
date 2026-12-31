@@ -104,8 +104,16 @@ main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; }
 .choices { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; } .after { margin-top: 16px; }
 .choices li { break-inside: avoid; display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 900px) { .choices { columns: 1; } .choices li { grid-template-columns: 6.5em minmax(0, 1fr); } }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font-size: .8rem; color: var(--ink); border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--nav-active-bg); color: var(--nav-active-ink); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* What is chosen looks the same everywhere: a row with its name and its options. Pink, the chosen one. White with a border (.btn) is a list or an action */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: .8rem; color: var(--ink); border: 1px solid transparent; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.chip:hover { border-color: var(--line-strong); }
+.chip:is([aria-pressed="true"], [aria-current="true"]) { background: var(--nav-active-bg); color: var(--nav-active-ink); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* Where several are chosen at once, the color of the one that is out is empty */
+.many .chip[aria-pressed="false"] { color: var(--muted); } .many .chip[aria-pressed="false"] .sw { background: none; box-shadow: inset 0 0 0 2px var(--c); }
+.option-row { display: grid; grid-template-columns: var(--name, 7em) minmax(0, 1fr); gap: 4px 6px; align-items: baseline; margin: 10px 0; } .option-row > .name { font-size: .85rem; color: var(--muted); }
+.option-row > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } @media (max-width: 900px) { .option-row { grid-template-columns: minmax(0, 1fr); } }
+input[type=checkbox] { accent-color: var(--accent); vertical-align: -2px; }
+.tag { color: var(--muted); font-size: .8rem; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
 .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; flex: none; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 .filters input[type=search] { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 22px; padding: 6px 14px; min-width: 220px; }
@@ -157,13 +165,6 @@ details > summary { cursor: pointer; color: var(--muted); font-size: .85rem; mar
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; margin: 8px 0; }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
 
-/* Tabs of the GPUs */
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
-.tabs a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 22px; border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface); font-weight: 600; }
-.halves { display: flex; gap: 24px; margin: -8px 0 16px; border-bottom: 1px solid var(--line-strong); }
-.halves a { padding: 8px 2px; margin-bottom: -1px; color: var(--muted); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; } .halves a:hover { color: var(--ink); }
-.halves a[aria-current="true"] { color: var(--ink); border-color: var(--accent); }
-.tabs a[aria-current="page"] { border-color: var(--c); box-shadow: inset 0 -3px 0 var(--c); }
 ul.compact { margin: 6px 0; padding-left: 18px; }
 ul.compact li { margin: 2px 0; }
 .empty { color: var(--muted); font-style: italic; } .empty .btn { font-style: normal; } .axis-name { margin: 6px 0 0; padding-left: var(--left); color: var(--muted); font-size: 13px; }
@@ -175,7 +176,7 @@ ul.compact li { margin: 2px 0; }
 .brief { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; padding: 16px 20px 14px; } .brief h3 { font-size: 1rem; } .brief:hover { border-color: var(--c); }
 .skip { position: absolute; left: -9999px; } .skip:focus { left: 12px; top: 8px; z-index: 20; background: var(--surface); padding: 6px 12px; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-a.chip { text-decoration: none; } a.chip[aria-current="true"] { background: var(--nav-active-bg); color: var(--nav-active-ink); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+a.btn { display: inline-block; text-decoration: none; color: var(--ink); }
 .own { display: inline-flex; vertical-align: -1px; border: 0; background: none; color: var(--muted); padding: 3px; margin: -3px 0; border-radius: 6px; cursor: help; } .own:hover, .own:focus-visible { color: var(--accent); }
 .gpu dl.wide { grid-template-columns: 1fr; gap: 0; } .gpu dl.wide dd { margin-bottom: 8px; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; } .facts dt { color: var(--muted); } .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -188,7 +189,7 @@ tbody th { background: none; position: static; cursor: default; } tbody th:hover
 .cell { text-decoration: none; }
 .grid > *, .layout-models > * { min-width: 0; } main code { overflow-wrap: anywhere; }
 footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: .82rem; } footer p { margin: 4px 0; }
-select.btn { max-width: 100%; } .axis-choice { display: flex; align-items: center; gap: 8px; max-width: 100%; } .axis-choice label { white-space: nowrap; } .axis-choice select { min-width: 0; max-width: 100%; }
+select.btn { max-width: 100%; }
 @media (max-width: 900px) { header { position: static; } main { padding: 8px 14px 48px; } .bar { padding: 12px 14px; } .table-scroll table { min-width: 720px; } }
 </style>
 </head>
@@ -427,12 +428,15 @@ const TYPES = groupBy(Object.keys(C.conclusions.services), typeOf), USES = [...T
 // The first use case of a type has its name: beside the others, what it is.
 const useName = use => USES_OF[use] ? T("use_" + use) : serviceName(use);
 const wholeName = use => { const type = typeOf(use); return type !== use || TYPES.get(type)?.length > 1 ? `${serviceName(type)} · ${useName(use)}` : serviceName(use); };
+/* A row to choose in: its name and its options. The label of a list already names it */
+const optionRow = (id, name, html, many = false) => `<div class="option-row${many ? " many" : ""}" id="${id}" ${name.startsWith("<label") ? "" : `role="group" aria-labelledby="${id}-name"`}><span class="name" id="${id}-name">${name}</span><div>${html}</div></div>`;
+const swatch = g => `<span class="sw" style="--c:${color(g)}"></span>`;
 /* The types of model and, below, the use cases of the one that is open and its general tests: the same in every view that has them */
 function typeChips(uses, current, to, before = "") {
   const type = current && typeOf(current), its = uses.filter(u => typeOf(u) === type), tests = its.filter(u => TESTS_OF[type]?.includes(u)), cases = its.filter(u => !tests.includes(u));
   const chip = (use, name, on) => `<a class="chip" href="${esc(to(use))}" ${on ? 'aria-current="true"' : ""}>${esc(name)}</a>`;
-  const row = (id, name, list) => list.length ? `<div class="filters" id="${id}"><span class="small muted">${name}</span>${list.map(u => chip(u, useName(u), u === current)).join("")}</div>` : "";
-  return `<div class="filters">${before}${[...groupBy(uses, typeOf)].map(([t, l]) => chip(l[0], serviceName(t), t === type)).join("")}</div>
+  const row = (id, name, list) => list.length ? optionRow(id, name, list.map(u => chip(u, useName(u), u === current)).join("")) : "";
+  return `${optionRow("type", T("type"), before + [...groupBy(uses, typeOf)].map(([t, l]) => chip(l[0], serviceName(t), t === type)).join(""))}
     ${row("uses", T("service"), its.length > 1 ? cases : [])}${row("tests", T("general_tests"), tests)}`;
 }
 /* What to choose: a row for each use case, all in sight, and a column for each GPU */
@@ -471,7 +475,7 @@ function viewSummary() {
   <div class="intro"><p>${T("intro_why")}</p><p>${T("intro_again")} <a href="#introduction">${T("intro_more")}</a></p></div>
   <h2>${T("the_gpus")}</h2><p class="small muted">${T("the_gpus_sub")}</p><div class="grid g4">${cards}</div>
   <h2>${T("which_model")}</h2><p class="small muted">${T("which_model_sub")}</p>${choiceTable()}
-  <div class="tabs"><a href="#models" style="--c:var(--accent)">${T("want_model")}</a><a href="#problems" style="--c:var(--accent)">${T("what_fails")}</a></div>
+  <p class="filters"><a class="btn" href="#models">${T("want_model")}</a><a class="btn" href="#problems">${T("what_fails")}</a></p>
   <h2>${T("what_decides")}</h2>
   <div class="grid g2">
     <div class="card"><div class="chart"><div class="title">${T("memory_bandwidth")}</div><div class="sub">${T("memory_bandwidth_sub")}</div>${memoryChart()}</div></div>
@@ -534,8 +538,8 @@ function viewModels(id) {
     const dots = GPUS.map(g => { const s = statesOf(m.id, g)[0]?.shown;
       return `<i class="${["proposed", "works", "slow"].includes(s) ? "yes" : ""}" style="--c:${color(g)}" title="${esc(short(g))}: ${esc(s ? word("states", s) : T("no_data"))}"></i>`; }).join("");
     return `<a href="#models/${esc(m.id)}" ${m.id === id ? 'aria-current="true"' : ""}><span>${esc(m.name)}</span><span class="dots">${dots}</span></a>`; }).join("")).join("");
-  return `<div class="filters">
-      ${["all", ...types].map(k => `<button class="chip" data-mtype="${esc(k)}" aria-pressed="${modelFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join("")}
+  return `${optionRow("type", T("type"), ["all", ...types].map(k => `<button class="chip" data-mtype="${esc(k)}" aria-pressed="${modelFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join(""))}
+    <div class="filters">
       <input type="search" id="search" placeholder="${T("search_model")}" aria-label="${T("search_model")}" value="${esc(modelFilter.text)}">
       <label class="small"><input type="checkbox" id="known" ${modelFilter.known ? "checked" : ""}> ${T("only_known")}</label>
     </div>
@@ -563,7 +567,7 @@ function modelPage(id) {
   const recipes = GPUS.map(g => RECIPES.filter(r => r.gpu === g && r.model === id)).filter(l => l.length);
   return `<div class="card">
     <div class="small muted">${esc(kindName(m.kind))}</div><h2 style="margin:2px 0 8px">${esc(m.name)}</h2>
-    <p class="small">${[...new Set(measures.map(x => x.service))].map(s => `<span class="chip" style="cursor:default">${esc(serviceName(s))}</span>`).join(" ")}</p>
+    <p class="small">${[...new Set(measures.map(x => x.service))].map(s => `<span class="tag">${esc(serviceName(s))}</span>`).join(" ")}</p>
     <dl class="small facts"><dt>${T("parameters")}</dt><dd>${size}</dd><dt>${T("license")}</dt><dd>${esc(m.license ?? T("unknown"))}</dd>
       ${m.weights?.length ? `<dt>${T("weights")}</dt><dd>${m.weights.map(w => `${w.repository ? weightsLink(w.repository, w.revision) : ""} <span class="muted">${[w.format, w.variant].filter(Boolean).map(esc).join(", ")}${w.size_gb ? ` (${fmt(w.size_gb)} GB)` : ""}${w.official ? `, ${T("official")}` : ""}</span>`).join("<br>")}</dd>` : ""}
     </dl>${m.note ? `<p class="small">${said(m.note)}</p>` : ""}</div>
@@ -623,9 +627,9 @@ function statesTable(list, { gpu = false } = {}) {
 }
 const byState = (a, b) => ORDER.indexOf(a.shown) - ORDER.indexOf(b.shown);
 /* The GPUs, with all of them first. Each one opens what is open now, if that GPU has it */
-const gpuTabs = (g, rest = () => "") => `<div class="tabs"><a href="#gpus" style="--c:var(--accent)" ${g ? "" : 'aria-current="page"'}>${T("gpus_all")}</a>${GPUS.map(q => `<a href="#gpus/${esc(q)}${esc(rest(q))}" style="--c:${color(q)}" ${q === g ? 'aria-current="page"' : ""}><span class="sw"></span>${esc(short(q))}</a>`).join("")}</div>`;
+const gpuTabs = (g, rest = () => "") => optionRow("one-gpu", T("gpu"), `<a class="chip" href="#gpus" ${g ? "" : 'aria-current="true"'}>${T("all")}</a>${GPUS.map(q => `<a class="chip" href="#gpus/${esc(q)}${esc(rest(q))}" ${q === g ? 'aria-current="true"' : ""}>${swatch(q)}${esc(short(q))}</a>`).join("")}`);
 /* The two questions about a GPU: which model to put on it, and what to know to run it */
-const RUN = "run", gpuParts = (g, run) => `<div class="halves">${[["", "part_which"], [`/${RUN}`, "part_run"]].map(([to, name]) => `<a href="#gpus/${esc(g)}${to}" ${run === (to !== "") ? 'aria-current="true"' : ""}>${T(name)}</a>`).join("")}</div>`;
+const RUN = "run", gpuParts = (g, run) => optionRow("part", T("show"), [["", "part_which"], [`/${RUN}`, "part_run"]].map(([to, name]) => `<a class="chip" href="#gpus/${esc(g)}${to}" ${run === (to !== "") ? 'aria-current="true"' : ""}>${T(name)}</a>`).join(""));
 const lessonsOf = l => `<ul class="compact">${l.map(([name, x]) => `<li>${said(x.lesson)} <a href="#lessons/lesson-${esc(name)}">${T("evidence")}</a></li>`).join("")}</ul>`;
 function allGpus() {
   const rows = [[T("architecture"), q => architectureOf(C.gpus[q])], [T("released"), q => releasedOf(C.gpus[q])], [T("support"), q => said(C.gpus[q].support) || "—"],
@@ -676,7 +680,7 @@ function viewMatrix() {
     const tip = `<b>${esc(m.name)} · ${esc(short(g))}</b>` + l.map(s => `<br>${esc([word("states", s.shown), [s.format, engineOf(s)].filter(Boolean).join(" · ")].filter(Boolean).join(": "))}${s.note ? `<br><i>${esc(s.note)}</i>` : ""}`).join("");
     return `<td class="c"><a class="cell" href="#models/${esc(m.id)}" ${l[0].shown === "untested" ? "" : `style="background:color-mix(in srgb, ${STATE[l[0].shown][0]} 14%, transparent)"`} data-tip="${esc(tip)}">${pill(l[0].shown)}</a>${l.length > 1 ? `<div class="small muted">${T("and_more", { n: l.length - 1 })}</div>` : ""}</td>`; };
   return `<h2>${T("matrix_title")}</h2><p class="small muted">${T("matrix_sub")}</p>
-    <div class="filters">${["all", ...types].map(k => `<button class="chip" data-xtype="${esc(k)}" aria-pressed="${matrixFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join("")}</div>
+    ${optionRow("type", T("type"), ["all", ...types].map(k => `<button class="chip" data-xtype="${esc(k)}" aria-pressed="${matrixFilter.type === k}">${k === "all" ? T("all") : esc(serviceName(k))}</button>`).join(""))}
     <div class="legend">${ORDER.map(pill).join("")}</div>
     ${`<div class="card wide-table" tabindex="0" role="region" aria-label="${T("matrix_title")}"><table class="matrix"><thead><tr><th scope="col" tabindex="0">${T("model")}</th>${GPUS.map(g => `<th scope="col" class="m" tabindex="0"><span class="sw" style="--c:${color(g)}"></span> ${esc(short(g))}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(m => `<tr><th scope="row"><a href="#models/${esc(m.id)}">${esc(m.name)}</a><div class="small muted">${esc(kindName(m.kind))}</div></th>${GPUS.map(g => cell(m, g)).join("")}</tr>`).join("")}</tbody></table></div>`}`;
@@ -737,8 +741,8 @@ function viewTypes(key) {
     ${typeChips(USES, key, use => `#types/${use}`)}
     ${aboutUse(key)}
     <h3>${T("quality_against")}</h3>
-    <div class="filters"><span class="axis-choice"><label class="small muted" for="sx">${T("axis_x")}</label>${select("sx", ox, kept.x)}</span><span class="axis-choice"><label class="small muted" for="sy">${T("axis_y")}</label>${select("sy", oy, kept.y, T(oy.length ? "no_quality" : "no_measure"), modelsOf)}</span></div>
-    <div class="filters">${GPUS.map(g => `<button class="chip" data-sgpu="${esc(g)}" aria-pressed="${kept.gpus.includes(g)}"><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</button>`).join("")}<label class="small"><input type="checkbox" id="borrow" ${kept.borrow ? "checked" : ""}> ${T("borrow")}</label></div>
+    <div style="--name: 14em">${optionRow("axis-x", `<label for="sx">${T("axis_x")}</label>`, select("sx", ox, kept.x))}${optionRow("axis-y", `<label for="sy">${T("axis_y")}</label>`, select("sy", oy, kept.y, T(oy.length ? "no_quality" : "no_measure"), modelsOf))}
+    ${optionRow("some-gpus", T("gpus"), `${GPUS.map(g => `<button class="chip" data-sgpu="${esc(g)}" aria-pressed="${kept.gpus.includes(g)}">${swatch(g)}${esc(short(g))}</button>`).join("")}<label class="small"><input type="checkbox" id="borrow" ${kept.borrow ? "checked" : ""}> ${T("borrow")}</label>`, true)}</div>
     <div class="grid"><div class="card chart">${varies(vx)}${other ? varies(vy) : ""}${!vx.length ? `<p class="empty">${T("no_selection")}</p>` : other ? qualityChart(both, first, other) : bars(vx.sort(byValue).map(x => ({ label: shortName(x.model), sub: [short(x.gpu), several(x)].filter(Boolean).join(" · "), x, color: color(x.gpu) }))) + axisOf(first)}
       ${alone.length && both.length > 1 ? `<p class="small muted">${T("without_quality", { models: alone.map(p => esc(`${modelName(p.x.model)} (${short(p.x.gpu)})`)).join(", ") })}</p>` : ""}</div>
     </div>
@@ -835,11 +839,9 @@ function viewCompare() {
   const select = (id, label, html) => `<select id="${id}" class="btn" aria-label="${label}">${html}</select>`;
   const sample = striped => `<svg width="22" height="12" aria-hidden="true"><rect x="1" y="1" width="20" height="10" rx="3" fill="${striped ? "url(#stripes-ink)" : "var(--ink)"}" stroke="var(--ink)"/></svg>`;
   return `${stripes()}<h2>${T("compare_title")}</h2>
-    <div class="filters">
-      <button class="chip" data-cmode="models" aria-pressed="${models}">${T("two_models")}</button><button class="chip" data-cmode="gpus" aria-pressed="${!models}">${T("two_gpus")}</button>
-      ${select(models ? "ca" : "cga", T("first_one"), first) + T("against") + select(models ? "cb" : "cgb", T("second_one"), second)}
-      ${select("cs", T("service"), option("all", T("every_service"), cmp.service) + MEASURED.filter(s => uses.has(s)).map(s => option(s, wholeName(s), cmp.service)).join(""))}
-    </div>
+    ${optionRow("face", T("nav_compare"), `<button class="chip" data-cmode="models" aria-pressed="${models}">${T("two_models")}</button><button class="chip" data-cmode="gpus" aria-pressed="${!models}">${T("two_gpus")}</button>`)}
+    ${optionRow("pair", T(models ? "the_models" : "gpus"), select(models ? "ca" : "cga", T("first_one"), first) + T("against") + select(models ? "cb" : "cgb", T("second_one"), second))}
+    ${optionRow("use", T("service"), select("cs", T("service"), option("all", T("every_service"), cmp.service) + MEASURED.filter(s => uses.has(s)).map(s => option(s, wholeName(s), cmp.service)).join("")))}
     <div class="legend"><span>${sample(false)} <b>${esc(names[0])}</b> (${T("filled")})</span><span>${sample(true)} <b>${esc(names[1])}</b> (${T("striped")})</span>
       ${models ? `<span class="muted">${T("color_is")}</span>${GPUS.map(g => `<span><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</span>`).join("")}` : ""}</div>
     <p class="small muted">${T("compare_sub")}${models ? ` ${T("compare_only", { model: esc(modelName(A)), n: others.size, all: can.length - 1 })}${alone.length ? ` ${T("compare_alone", { models: alone.map(m => `<a href="#models/${esc(m.id)}">${esc(m.name)}</a>`).join(", ") })}` : ""}` : ""}</p>
@@ -852,9 +854,9 @@ function viewProblems() {
   const failed = STATES.filter(s => ["does_not_start", "does_not_fit", "no_engine", "slow"].includes(s.state) && (failFilter.gpu === "all" || s.gpu === failFilter.gpu)).sort((a, b) => ORDER.indexOf(b.state === "slow" ? "slow" : "does_not_start") - ORDER.indexOf(a.state === "slow" ? "slow" : "does_not_start") || modelName(a.model).localeCompare(modelName(b.model)));
   return `<h2>${T("fails_title")}</h2>
     <h3>${T("rules")}</h3><p class="small muted">${T("rules_sub")}</p>
-    ${scroll(`<table>${heads([T("rule_why"), T("rule_applies"), T("faults")])}<tbody>${Object.entries(C.rules).map(([n, r]) => `<tr id="rule-${esc(n)}"><td>${said(r.reason)}</td><td>${GPUS.filter(g => D.rules[g].includes(n)).map(g => `<a class="chip" href="#gpus/${esc(g)}"><span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}</a>`).join(" ") || "—"}</td><td>${r.fault ? `<a href="#problems/${r.fault}">${T("fault_n", { n: r.fault })}</a>` : ""}</td></tr>`).join("")}</tbody></table>`, T("rules"))}
+    ${scroll(`<table>${heads([T("rule_why"), T("rule_applies"), T("faults")])}<tbody>${Object.entries(C.rules).map(([n, r]) => `<tr id="rule-${esc(n)}"><td>${said(r.reason)}</td><td>${GPUS.filter(g => D.rules[g].includes(n)).map(g => `${swatch(g)} <a href="#gpus/${esc(g)}">${esc(short(g))}</a>`).join("<br>") || "—"}</td><td>${r.fault ? `<a href="#problems/${r.fault}">${T("fault_n", { n: r.fault })}</a>` : ""}</td></tr>`).join("")}</tbody></table>`, T("rules"))}
     <h3>${T("fails_states", { n: failed.length })}</h3><p class="small muted">${T("fails_states_sub")}</p>
-    <div class="filters">${["all", ...GPUS].map(g => `<button class="chip" data-fgpu="${esc(g)}" aria-pressed="${failFilter.gpu === g}">${g === "all" ? T("all") : `<span class="sw" style="--c:${color(g)}"></span>${esc(short(g))}`}</button>`).join("")}</div>
+    ${optionRow("one-gpu", T("gpu"), ["all", ...GPUS].map(g => `<button class="chip" data-fgpu="${esc(g)}" aria-pressed="${failFilter.gpu === g}">${g === "all" ? T("all") : swatch(g) + esc(short(g))}</button>`).join(""))}
     ${statesTable(failed, { gpu: true })}
     <h3>${T("faults")}</h3><p class="small muted">${T("faults_sub")}</p>
     <div class="grid g2">${Object.entries(D.faults).map(([n, f]) => `<div class="card small" id="fault-${n}" tabindex="-1"><h4>${T("fault_n", { n })}</h4>${f.rules.map(r => `<p>${said(C.rules[r].reason)}</p>`).join("")}

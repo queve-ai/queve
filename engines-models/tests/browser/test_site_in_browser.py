@@ -86,7 +86,7 @@ def test_the_summary_says_what_to_choose_for_each_use_case(opened, site):
         row = table.locator("tr", has=page.locator(f'a[href="#types/{one}"]'))
         assert row.locator('td a[href^="#recipes/"]').count() == sum("first" in on_a_gpu for on_a_gpu in its.values()), one
         page.goto(f"{site['url']}#types/{one}")
-        expect(page.locator(f'main .filters a[href="#types/{one}"][aria-current="true"]').first).to_be_visible()
+        expect(page.locator(f'main .option-row a[href="#types/{one}"][aria-current="true"]').first).to_be_visible()
         expect(page.locator("main .grid .card.gpu")).to_have_count(len(its))
         expect(page.locator("main")).not_to_contain_text("bLEU")
     assert page.evaluate("""() => { const [chart, card, table] = [".chart", ".card.gpu", "table"].map(one => document.querySelector("main " + one).getBoundingClientRect().top);
@@ -163,31 +163,51 @@ def test_it_says_what_each_type_of_model_does(opened, site):
 
 def test_the_types_of_model_are_the_same_in_every_view(opened, site):
     page = opened("types")
-    types = page.locator("main .filters").first.locator(".chip").all_text_contents()
+    types = page.locator("#type .chip").all_text_contents()
     assert "Chat" in types
     # In a GPU, only those that were measured on it, also with the use cases below
     uses = page.locator("#uses .chip").all_text_contents()
     page.goto(f"{site['url']}#gpus/h100-nvl/chat")
-    its = page.locator("main .filters").first.locator(".chip").all_text_contents()
+    its = page.locator("#type .chip").all_text_contents()
     assert its == ["All", *(name for name in types if name in its)] and len(its) > 10
     assert page.locator("#uses .chip").all_text_contents() == uses
     page.locator("#tests").get_by_text("Quality", exact=True).click()
     expect(page.locator(".about-use")).to_contain_text("Chat · Quality.")
-    expect(page.locator('main .filters .chip[aria-current="true"]')).to_have_text(["Chat", "Quality"])
+    expect(page.locator(':is(#type, #uses, #tests) .chip[aria-current="true"]')).to_have_text(["Chat", "Quality"])
     for view in ("models", "matrix"):
         page.goto(f"{site['url']}#{view}")
-        chips = page.locator("main .filters").first.get_by_role("button")
+        chips = page.locator("#type").get_by_role("button")
         assert chips.all_text_contents() == ["All", *types], view
-        assert page.locator("main .filters .chip[aria-pressed=true]").count() == 1, view
+        assert page.locator("main .chip[aria-pressed=true]").count() == 1, view
         for name in types:
             chips.get_by_text(name, exact=True).click()
             assert page.locator(".group" if view == "models" else "main tbody tr").count() > 0, (view, name)
 
 
+def test_what_is_chosen_looks_the_same_everywhere(opened, site):
+    """One look for the options and one for the chosen one, in a row with its name. What is not an option does not look like one."""
+    page = opened()
+    looks, rows = {True: set(), False: set()}, 0
+    for view in VIEWS:
+        page.goto(f"{site['url']}#{view}")
+        page.mouse.move(0, 0)
+        for row in page.locator("main .option-row").evaluate_all("""all => all.map(row => ({ name: row.querySelector(".name").textContent, many: row.classList.contains("many"),
+              chips: [...row.querySelectorAll(".chip")].map(c => { const s = getComputedStyle(c);
+                return { on: (c.ariaPressed ?? c.getAttribute("aria-current")) === "true", look: [s.backgroundColor, s.color, s.borderColor, s.borderRadius, s.fontSize, s.fontWeight, s.padding, c.offsetHeight].join(" ") }; }) }))"""):
+            rows += 1
+            assert row["name"], view
+            chosen = [chip for chip in row["chips"] if chip["on"]]
+            assert row["many"] or len(chosen) <= 1, (view, row["name"])
+            for chip in row["chips"]:
+                looks[chip["on"]].add(chip["look"])
+        assert page.locator("main .chip").count() == page.locator("main .option-row .chip").count(), view
+    assert rows > 15 and len(looks[True]) == len(looks[False]) == 1, looks
+
+
 def test_every_cell_of_the_matrix_says_why(opened, site):
     """What nobody tried looks the same in every cell. What cannot run says what is missing."""
     page = opened("matrix")
-    page.locator("main .filters").first.get_by_text("All", exact=True).click()
+    page.locator("#type").get_by_text("All", exact=True).click()
     cells = page.locator("main tbody td").evaluate_all("""all => all.map(one => { const its = one.querySelector("a.cell");
       return { state: one.querySelector(".st").textContent, tip: its?.dataset.tip ?? "", grey: !!its?.style.background }; })""")
     assert len(cells) == 4 * page.locator("main tbody tr").count()
@@ -233,8 +253,8 @@ def test_how_to_run_something_on_a_gpu(opened, site):
     expect(page.locator("main table.four thead th")).to_have_text([re.compile(re.escape(gpus[gpu]["name"])) for gpu in order])
     page.locator(f'main table.four a[href="#gpus/{order[0]}"]').click()
     for gpu in order:
-        page.locator(f'.tabs a[href^="#gpus/{gpu}"]').click()
-        page.locator(".halves").get_by_text("How to run it").click()
+        page.locator(f'#one-gpu a[href^="#gpus/{gpu}"]').click()
+        page.locator("#part").get_by_text("How to run it").click()
         expect(page.locator("main h4").first).to_have_text("What limits, and rules")
         titles = page.locator("main :is(h2, h4)").all_text_contents()
         for title in ("What limits, and rules", "Engines", "Lessons with figures of this GPU"):
@@ -244,7 +264,7 @@ def test_how_to_run_something_on_a_gpu(opened, site):
         for known in gpus[gpu].get("to_know", []):
             assert known.split(" (")[0][:40] in page.locator("main").inner_text(), known
         expect(page.locator("main table").last.locator("tbody tr").first).to_be_visible()
-        page.locator(".halves").get_by_text("Which model").click()
+        page.locator("#part").get_by_text("Which model").click()
         expect(page.locator("main .choices")).to_be_visible()
         assert not {"What limits, and rules", "Engines"} & set(page.locator("main :is(h2, h4)").all_text_contents())
 
