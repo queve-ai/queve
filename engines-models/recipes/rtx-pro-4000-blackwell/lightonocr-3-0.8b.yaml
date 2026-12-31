@@ -19,4 +19,4 @@ vllm-0.35.0-bf16-direct:
   format: bf16
   gpus: 1
   options: '--trust-remote-code --gpu-memory-utilization 0.3 --default-chat-template-kwargs ''{"enable_thinking": false}'''
-  note: straight to the engine, without the adapter ocr@1 of queve
+  note: The requests of the measures went straight to the engine

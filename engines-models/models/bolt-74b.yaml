@@ -1,4 +1,5 @@
 name: Bolt 74B
 kind: llm
 parameters_b: 74
+license: openmdw-1.1
 note: Compressed, 24 GB

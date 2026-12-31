@@ -27,7 +27,7 @@ llama.cpp-v1.1.0-gguf-service:
   gpus: 1
   options: --mmproj PaddlePaddle/PaddleOCR-VL-1.8-GGUF/PaddleOCR-VL-1.8-GGUF-mmproj.gguf --temp 0 --n-gpu-layers 999
     --parallel 8 --ctx-size 65536
-  note: What queve deploys. It has no measures of its own. Its image is compiled for Volta, and it is not published yet
+  note: The configuration of a service. It has no measures of its own. Its image is compiled for Volta, and it is not published yet
 llama.cpp-b13099-gguf-parallel8:
   engine: llama.cpp
   version: b13099

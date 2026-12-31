@@ -2,6 +2,7 @@ name: Qwen3.8-27B
 kind: llm
 parameters_b: 27
 active_b: 27
+license: apache-2.0
 note: Hybrid with Mamba, says who measured it on the H100; dense, says who measured it on the GB10
 weights:
 - repository: Qwen/Qwen3.8-27B

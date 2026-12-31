@@ -57,7 +57,7 @@ vllm-qwen4-nvfp4-radixark-kv30g-service:
     --kv-cache-dtype fp8 --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
     --default-chat-template-kwargs '{"enable_thinking":true}' --reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser
     qwen4
-  note: What queve deploys. It has no measures of its own
+  note: The configuration of a service. It has no measures of its own
 vllm-qwen4-nvfp4-radixark-lora1.0:
   engine: vllm
   version: qwen4

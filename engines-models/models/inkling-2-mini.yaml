@@ -1,5 +1,6 @@
 name: Inkling 2 Mini
 kind: llm
+license: apache-2.0
 weights:
 - repository: thinkingmachines/Inkling-2-Mini
   revision: 5703cc20

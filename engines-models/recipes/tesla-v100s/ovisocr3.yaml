@@ -7,7 +7,7 @@
   revision: 5836ee09721235682afe7229595b688e7ba750bb
   gpus: 1
   options: --trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768
-  note: straight to the engine, without the adapter ocr@1 of queve
+  note: The requests of the measures went straight to the engine
 1cat-vllm-1.6.1:
   engine: 1cat-vllm
   version: 1.6.1
@@ -20,7 +20,7 @@
   revision: 5836ee09721235682afe7229595b688e7ba750bb
   gpus: 1
   options: --trust-remote-code --dtype half --gpu-memory-utilization 0.85 --max-model-len 32768
-  note: straight to the engine, without the adapter ocr@1 of queve. The image, with 1Cat 1.6.1 compiled here, is not published
+  note: The requests of the measures went straight to the engine. The image, with 1Cat 1.6.1 compiled here, is not published
 1cat-vllm-1.6.1-service:
   engine: 1cat-vllm
   version: 1.6.1

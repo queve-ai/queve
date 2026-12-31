@@ -1,3 +1,4 @@
 name: Salamandra 7B Instruct
 short: Salamandra 7B
 kind: llm
+license: apache-2.0

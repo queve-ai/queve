@@ -96,7 +96,7 @@ vllm-qwen4-fp8-mtp3-kv-fp8-service:
     --enable-prefix-caching --kv-cache-dtype fp8 --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
     --limit-mm-per-prompt '{"image":4,"video":0}' --max-num-seqs 512 --scheduling-policy priority --default-chat-template-kwargs
     '{"enable_thinking":true}'
-  note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. What queve deploys.
+  note: 'vLLM 0.1.dev26393+gf247de72b, a version in development, as the engine says when it starts. The configuration of a service.
     It has no measures of its own: those of vllm-qwen4-fp8-mtp3-kv-fp8-lora1.0-alone are with the same options, and with
     a language LoRA in the weights'
 vllm-qwen4-fp8-nano:
