@@ -1,4 +1,7 @@
 name: NVIDIA RTX PRO 4000 Blackwell
+architecture: Blackwell
+architecture_year: 2024
+released: 2025
 sm: sm_120
 memory_gb: 24
 bandwidth_gb_s: 670

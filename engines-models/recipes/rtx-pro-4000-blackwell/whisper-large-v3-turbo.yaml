@@ -1,3 +1,20 @@
+speaches-0.8.3-cuda:
+  engine: speaches
+  version: 0.8.3
+  image: ghcr.io/speaches-ai/speaches:0.8.3-cuda
+  digest: sha256:9abc6968a883e77ead9286c38a6ccf3139dcad518b783deeebb7be2ced50e972
+  model: deepdml/faster-whisper-large-v3-turbo-ct2
+  revision: 4df90f75321148c3a29a9e2351b7ddf8f5b115a8
+  format: ct2
+  gpus: 1
+  options: ''
+  environment:
+    WHISPER__COMPUTE_TYPE: float16
+    CUDA_CACHE_PATH: /cuda
+    CUDA_CACHE_MAXSIZE: '4294967296'
+  note: 'CTranslate2 4.5.0, which has no kernels for this GPU: the first request compiles them, and they are kept with a volume
+    in /cuda that its user can write in. The model has to be downloaded first, with POST /v1/models/deepdml/faster-whisper-large-v3-turbo-ct2,
+    which takes its last version'
 speaches-0.8.3-ct2:
   engine: speaches
   version: 0.8.3

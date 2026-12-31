@@ -1,3 +1,15 @@
+llama.cpp-v1.1.1-gguf-mxfp4-official:
+  engine: llama.cpp
+  version: v1.1.1
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1
+  digest: sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  model: unsloth/gemma-4-26B-A4B-it-GGUF
+  revision: c099eb48e663fd284577b04978a94ffccb261841
+  file: gemma-4-26B-A4B-it-MXFP4_MOE.gguf
+  format: gguf
+  quantization: MXFP4_MOE
+  gpus: 1
+  options: --jinja --metrics -ngl 999 -fa on -c 393216 -np 4 -ub 256 -ctk q8_0 -ctv q8_0
 llama.cpp-v1.1.1-gguf:
   engine: llama.cpp
   version: v1.1.1

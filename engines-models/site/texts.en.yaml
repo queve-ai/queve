@@ -4,13 +4,13 @@ ui:
   eyebrow: queve · engines and models
   views: Views
   nav_summary: Summary
-  nav_conclusions: Conclusions
-  nav_services: By service
+  nav_introduction: Introduction
+  nav_types: By model type
+  nav_lessons: Lessons
   nav_models: By model
   nav_gpus: By GPU
   nav_matrix: Matrix
   nav_compare: Compare
-  nav_environments: Environments
   nav_problems: What fails
   nav_sources: Sources
   theme: Theme
@@ -29,10 +29,14 @@ ui:
   all: All
   'yes': 'yes'
   model: Model
-  kind: Type
   state: State
   gpu: GPU
-  service: Service
+  type: Model type
+  service: Use case
+  use_chat: Conversation
+  general_tests: General tests
+  use_stt: Recordings
+  use_translation: Text
   metric: Metric
   value: Value
   unit: Unit
@@ -40,13 +44,24 @@ ui:
   condition: Condition
   date: Date
   note: Note
-  method: Method
+  of_tasks: ' (of {n})'
+  test_easy: counting to 60, a very easy text
+  test_16: 16 requests at once
+  test_40: while 40 requests wait
+  test_stt: sentences and long recordings
+  test_tts: our set of sentences
+  test_diarization: AMI meetings, in English
   source: Label of who measured
   engine: Engine
   format: Format
   format_engine: Format · engine
   options: Options
   command: Command
+  architecture: Architecture
+  released: Released
+  year_old: '{n} year old'
+  years_old: '{n} years old'
+  support: Support
   memory: Memory
   bandwidth: Bandwidth
   generation: Generation
@@ -54,6 +69,7 @@ ui:
   formats: Formats that it lacks
   formats_none: None known
   less: less is better
+  more: more is better
   better: better
   log: logarithmic scale
   no_measures: Without measures.
@@ -63,14 +79,81 @@ ui:
   table_of: 'Table: {what}'
   weights_unpublished: weights not published
   image_unpublished: image not published
+  own_title: It cannot be repeated as it is
+  own_image: 'It ran with an image of our own that is not published: the engine compiled for the GPU, changed, or with something more inside.'
+  own_weights: 'Its weights are our own and are not published: we converted them to this format, or changed them.'
+  own_text: '<b>This icon</b> marks {n} of the {recipes} recipes. They are tests that did not give the best results, or that a better recipe
+    replaced, so we have not published the image or the weights that we made for them. We have done it only for the promising ones, those
+    that we recommend, so that anyone can start them at once. To repeat one with the icon, something has to be done before, such as compiling
+    the engine or converting the weights: point at the icon, or press it, to know what.'
   not_here: 'There is nothing at this address. It may have changed its name: look for it in the views above.'
-  have_gpu: 'I have this GPU: what can I put on it?'
   want_model: 'I want this model: where does it fit, and how do I start it?'
   what_fails: What does not work, and why?
-  summary_intro: 'Measures of open models on {gpus} GPUs: {measures} figures, {recipes} recipes and {models} models. They were taken
-    in {methods} different ways, <b>which are not compared with each other</b>: <a href="#sources">how each one measures</a>.'
+  intro_why: 'Which open models work best on the GPUs that we have in our organization, and with which engine? This study answers it with
+    measures taken on them, for each use: chat, documents, voice, images and others.'
+  intro_again: We intend to repeat it periodically, so that when new models and engines come out we know whether they are better than
+    what we already use.
+  intro_more: Why we do it, what a recipe is, what each type of model does and how we choose
+  about_title: Introduction
+  pieces: How the pieces fit together
+  pieces_text: A model does not run by itself. An engine runs it, with some options, on a GPU. We write down that combination as a recipe,
+    and what we measure and recommend is always a recipe, not a model alone.
+  pieces_example: 'The example is what we recommend for {service} on the {gpu}: {recipe}.'
+  pieces_whole: the whole recipe, with its command
+  piece_recipe: Recipe
+  piece_recipe_text: How a model was started, written down so that it can be repeated. One model has several, one for each GPU, engine or format.
+  piece_weights: Model and weights
+  piece_weights_text: The weights are the files of the model, downloaded apart. The same model comes in several formats; the small ones
+    take less memory and can lose some quality.
+  piece_engine: Engine and image
+  piece_engine_text: The engine is the program that loads the weights and answers. We have used {engines}. The image is that program in one
+    version, ready for Docker, without the weights.
+  piece_options: Options
+  piece_options_text: 'What the engine is told when it starts: how long a text it takes, how much memory it uses and others.'
+  piece_gpu: GPU
+  piece_gpu_text: It decides what fits and how fast it goes.
+  piece_figures: Figures
+  piece_figures_text: 'Its speed, how many people it serves and its quality.'
+  piece_choice: First choice
+  piece_choice_text: The recipe to start with, for each use case and GPU.
+  then_start: is started on
+  then_measure: gives
+  then_compare: compared, they give
+  about_why: Why we do it
+  about_why_text: 'We want to run open models on our own machines, and for that we need to know which ones to use, with which engine and
+    with which options. It depends on the hardware: the same model can be fast on one GPU, slow on another, and <a href="#problems">not start</a> on a third. The
+    figures that others publish are often of hardware that we do not have, so we measure on ours.'
+  about_what: What we have measured
+  about_what_text: '<a href="#types">{models} open models</a> on <a href="#gpus">{gpus} kinds of GPU</a>: {names}. They are the ones that we have, not a selection of those that can
+    be bought. There are <a href="#sources">{measures} figures</a> and <a href="#introduction/pieces">{recipes} recipes</a>, and the last measure is of {to}.'
+  kinds_title: Types of model and use cases
+  kinds_text: The type is what a model is made to do. Some types have several use cases, which are different jobs for the same type of model. We
+    choose one for each use case, because the best for one job may not be the best for another.
+  kinds_single: Types with a single use case
+  kinds_more: All the types and use cases
+  learn_more: Learn more
+  about_choice: How we choose
+  about_choice_text: 'For <a href="#types">each use case</a> and <a href="#gpus">each GPU</a> we say with which model to start. We look at its quality, at how many people it can
+    serve at once and at how long they wait, and each choice says why and shows its figures. The first choice always has a recipe that can
+    be repeated: the engine, its version, its options and the weights. Where no model was good enough, we say so.'
+  about_again: Why we will repeat it
+  about_again_text: 'New models and new versions of the engines come out all the time, and what is best today may not be in some months. We
+    intend to repeat the study periodically. Each time will be a new edition, with its number and its date, and the earlier ones will stay
+    as they were, to compare them. <a href="#sources/version">The editions</a>.'
+  about_limits: What it does not say
+  about_limits_text: 'It is not a general ranking of models: it is about these GPUs, with these versions, and we have not tried <a href="#matrix">every model</a>.
+    Many figures come from a single test, so a small difference does not decide anything. <a href="#sources">How we measured</a>.'
+  about_read: How to read it
+  read_gpus: what each GPU can run, with what to start, and how to run it.
+  read_types: which model to choose for each use, with the charts and the reasons.
+  read_models: where each model works, and how it was started.
+  read_matrix: all the models and all the GPUs, at a glance.
+  read_compare: two models, or two GPUs, face to face.
+  read_lessons: what we have learned, whatever the model.
+  read_problems: what we tried and did not work, and why.
+  read_sources: how it was measured, and the editions.
   the_gpus: The GPUs
-  first_for: First choice
+  the_gpus_sub: The GPU decides which models fit and how fast they answer, so start with yours.
   what_decides: What decides the performance, besides the memory
   memory_bandwidth: Memory and bandwidth of each GPU
   memory_bandwidth_sub: The memory says what fits; the bandwidth, how fast it writes.
@@ -85,10 +168,8 @@ ui:
   decides_slots: '<b>How many requests at once:</b> the slots of llama.cpp, and the KV cache and the limit of requests in vLLM and 1Cat.
     Agents and long documents fill the cache, and then the others wait.'
   decides_software: <b>Software:</b> which engine serves the model on that generation (vLLM, 1Cat, llama.cpp), and with what faults.
-  direct: 'Direct comparison: the same model on the GPUs'
-  direct_sub: With the measure that represents the model on each GPU. Each bar leads to its recipe.
-  which_model: Which model for what
-  which_model_sub: The recipe to start with for each service. Choose a service to see why, with its figures.
+  which_model: Which model to choose
+  which_model_sub: The one to start with, for each use case and GPU. The use case leads to why, with its figures; the model, to its recipe.
   none_enough: None good enough
   not_concluded: No conclusion
   first: To start with
@@ -98,9 +179,9 @@ ui:
   not_measured: What is not measured
   decided: Decided on {date}
   evidence: The figures that say so
-  evidence_mixed: 'These figures are of different methods: they are not compared one with another.'
+  figures_all: Figures
   lessons: Lessons
-  lessons_common: Common lessons
+  lessons_sub: What the measures taught, whatever the model.
   lessons_of: Lessons with figures of this GPU
   to_know: What to know before running anything
   search_model: Search a model
@@ -116,30 +197,34 @@ ui:
   chosen_for: Chosen in
   conditions_vary: The conditions change
   how_start: How to start it
-  how_start_sub: Each recipe is what the engine was given. Those with a command can be repeated as they are.
+  how_start_sub: Each <a href="#introduction/pieces">recipe</a> is what the engine was given. Those with a command can be repeated as they are.
   whole: With its command
   lacks_n: 'Lacks: {what}'
   measures_n: Measures
   all_measures: All the measures of {name} ({n})
   engines: Engines
+  engines_most: '<a href="#introduction/pieces">Engines</a> with the most recipes here'
+  engines_all: The {n} engines, with their versions
   n_recipes: '{n} recipes'
   one_recipe: 1 recipe
   limits: What limits, and rules
   stability: Stability
   faults: Faults with a number
-  proposed: To start with, by service
+  proposed: To start with, by use case
   tried_on: Models tried on {gpu}
   comparison_on: Comparison of models on {gpu}
   comparison_sub: 'Of each model, the measure that represents it or, if none is marked, its best value. Conditions differ: they are
     in the window of each bar and in its recipe.'
+  nobody_tried: Nobody has tried it on this GPU
   matrix_title: Which model works on which GPU
   matrix_sub: Each cell is the best that was reached. The rest of what was tried is in the window of the cell and in the page of the
     model.
   and_more: and {n} more
-  services_title: 'By AI service: quality against speed or capacity'
-  axis_x: Horizontal axis
-  axis_y: Vertical axis
-  no_quality: Without quality
+  quality_against: Quality against speed or capacity
+  figures: The figures of the chart
+  axis_x: Speed or capacity (horizontal)
+  axis_y: Quality (vertical)
+  no_quality: Ignore quality
   quality: Quality
   borrow: Use the quality measured on another GPU if it is missing
   borrowed: '* Quality measured on another GPU (the mean). It is a guide: the format and the engine can change it.'
@@ -147,28 +232,36 @@ ui:
   borrowed_mark: quality of another GPU
   no_selection: Without measures for this selection.
   without_quality: 'Without a quality measured: {models}.'
-  no_both: No model has both measures.
+  only_one: 'Only {model} has both measures: {x} and {y}. There is nothing to compare it with.'
+  one_model: 1 model
+  n_models: '{n} models'
+  no_both: No model has both this quality and this speed or capacity measured on the GPUs chosen.
+  off_scale: 'Off the scale, drawn at the bottom: {points}.'
   up_right: Up and to the right, better. The metrics in which less is better are drawn inverted.
   compare_title: Compare face to face
   two_models: Two models
   two_gpus: Two GPUs
   against: against
-  every_service: Every service
+  every_service: Every use case
   filled: filled
   striped: striped
   color_is: 'The color is the GPU:'
-  compare_sub: Only the metrics measured in both with the same method, with the measure that represents each one or, if none is marked,
+  compare_sub: Only what was measured in both in the same way, with the measure that represents each one or, if none is marked,
     its best value.
-  no_common: There are no measures in common with this selection.
+  compare_only: 'The second list has only what can be compared with {model}: {n} of the other {all} models. A quality is compared wherever it was
+    measured; a speed, a capacity or a memory, only on the same GPU.'
+  compare_alone: 'Without another one to be compared with: {models}.'
+  in_common: '{n} in common'
   first_one: First
   second_one: Second
-  environments_title: Environments
-  environments_all: All of them
-  environments_sub: 'What to know to run something on each GPU: what it is, what was learned, and with what options its models start.'
+  show: Show
+  the_models: Models
+  gpus_all_sub: What each GPU is and what limits it. Choose one to see which model to put on it and how to run it.
+  part_which: Which model
+  part_run: How to run it
   models_with: Models with measures
   options_known: Options to start, when they are known ({n})
   engine_image: Engine and image
-  models_run: Models run ({n})
   fails_title: What does not work, and why
   rules: Rules
   rules_sub: What is known without measuring it each time.
@@ -180,12 +273,12 @@ ui:
     what is known here of each one is this.'
   fault_n: Fault {n}
   sources_title: Sources
-  sources_sub: 'Each figure has its method, its condition, its date and its recipe, in the window of its bar and in the tables. The
+  sources_sub: 'Each figure has its condition, its date and its recipe, in the window of its bar and in the tables. The
     tables are ordered with the heading of any column. The label of who measured is to ask about a figure: it leads to notes that are
     not published.'
-  methods: How it was measured
-  methods_sub: 'Figures of different methods are never in the same chart nor compared: what each one calls a user, a text or a first
-    token is not the same.'
+  methods: How we measured
+  methods_sub: 'A chart only has figures that mean the same. If the text or the recordings were others, the name of the figure says so, and it has a
+    chart of its own. What could be taken for another thing, as the speed with a very easy text, is only in the tables. The speed of a chat model that was not measured with conversations is the one with other real texts. The condition, in the window of each bar, says the rest.'
   method_figures: '{n} measures, from {from} to {to}'
   version: Versions
   version_sub: 'The last measure is of {measured}. The digest of the data is <code>{digest}</code>: <code>python3 engines-models/site/build.py
@@ -238,6 +331,72 @@ lacks:
   options: the options
   more_options: some of its options
   launch: how its image is started
+types_say:
+  chat: Language models (LLM). They read a text and write an answer. RAG, agents or vision are not other models, but other jobs for these.
+  stt: They write down what is said.
+  translation: They put into another language what is written or said.
+uses_say:
+  chat: A person asks and the model answers, one message after another.
+  rag: The model answers from the passages of your documents that a search has found.
+  agents: The model does a task by itself, in many steps and with tools.
+  documents: The model reads a whole document and answers about it.
+  vision: A chat model answers about an image, such as a chart, a table or a screenshot.
+  minutes: The model writes the minutes of a meeting from its transcript.
+  live_minutes: The minutes are written while the meeting goes on.
+  stt: A recording that is already whole is turned into text.
+  captions: The text appears while the person speaks.
+  diarization: It says who speaks at each moment of a recording, but not what they say.
+  tts: It reads a text aloud, with a synthetic voice.
+  translation: A text is put into another language.
+  translated_captions: The captions appear in another language while the person speaks.
+  voice_translation: A voice says it in another language while the person speaks.
+  ocr: It copies the text of a scanned page or a photo.
+  classification: It chooses, for a text, one of the labels that it is given.
+  extraction: It takes from a document the data that it is asked for, such as the date and the total of an invoice.
+  image: It makes an image from a description.
+  video: It makes a short video from a description.
+  music: It makes a song from a description and its lyrics, or a piece without voice.
+  search: It finds the passages that have to do with a question, by their meaning and not only by their words.
+tests_say:
+  quality: How well the model knows, reasons, writes code and uses tools, in questions with a known answer.
+  languages: How often a word of another language slips into the answer.
+  text: How fast the model writes and how many people it serves at once, with texts of a usual length.
+uses_more:
+  chat: Look at the quality of its answers and at how many people it can serve at once, each one with an answer that is not slow.
+  rag: 'RAG means retrieval-augmented generation. The passages go with the question, so the model reads much more than in a conversation, and a GPU
+    that reads slowly suffers here. Look also at whether it says that something is missing, instead of making it up. The passages are found by
+    the models of <a href="#types/search">Search</a>.'
+  agents: It runs something, reads the result and goes on, so it needs a long context, and one task is many requests. We have measured it with
+    programming tasks. Look at how many it solves, and at how many in an hour.
+  documents: It is for what some passages cannot answer, as in RAG, because it needs the whole text. It takes a lot of memory, and the first answer
+    takes time, because everything has to be read before.
+  vision: 'It is a use of chat, and not another type, but only some chat models take images. <a href="#types/ocr">OCR</a> is another thing: it gives all the text
+    of a page, and vision answers a question about it.'
+  minutes: 'The transcript comes first: it is made by <a href="#types/stt">speech to text</a>, with <a href="#types/diarization">diarization</a> to know who said each thing. Look at how true
+    the minutes are and at how much they tell.'
+  live_minutes: They are brought up to date every little while, with what has been said since. Look at how many meetings it can follow at once.
+  stt: 'Look at the word error (WER), the wrong words in each hundred: less is better. The speed is in times faster than real time: at 60, an
+    hour of recording takes a minute.'
+  captions: The last words can change while the sentence goes on. Look at how long they take to stop changing, and at how many people who speak at once
+    it can follow.
+  diarization: 'It gives «speaker 1» and «speaker 2», without their names. Together with <a href="#types/stt">speech to text</a>, it makes a transcript that says who said each thing. Look at its
+    error (DER), the part of the time that is given to the wrong person, missed or made up: less is better.'
+  tts: 'Look at how long the voice takes to start, and at whether it is understood: another model writes down what the voice says, and the errors are
+    counted (round-trip error).'
+  translation: 'Look at COMET, a measure of how good a translation is: more is better. In live use, look also at the time that it adds.'
+  translated_captions: What is said is written down, and each sentence is translated. Look at how long the translated line takes to come, and at
+    BLEU, its likeness to a reference translation, where more is better.
+  voice_translation: 'It joins what the captions, the translation and the text to speech do, so its delay is that of all of them. Look at how long the
+    translated voice takes to start.'
+  ocr: 'Look at the F1 of the words, how many of the page are right, where 1 is all of them, and at the pages per minute. To ask something about an
+    image, see <a href="#types/vision">Vision</a>.'
+  classification: It is, for example, to send each message to whoever has to answer it. Look at the right answers and at the decisions per second.
+  extraction: Its answer is data and not prose, so that a program can use it. Look at the right data, and at how many documents are right as a whole.
+  image: 'Look at the images per hour and, if the image has to carry words, at the likeness of its text: many models write it wrong.'
+  video: 'Look at the seconds of video that it makes in an hour, and at the size of the image: the larger, the slower.'
+  music: 'Look at the error in the lyrics: a model writes down what is sung, and it is compared with what was asked.'
+  search: 'It is the first half of <a href="#types/rag">RAG</a>. It uses two models: one of embeddings, that finds the candidates, and a reranker, that puts the
+    best ones first.'
 services:
   agents: Agents
   captions: Live captions
@@ -257,7 +416,6 @@ services:
   search: Search
   stt: Speech to text
   text: Text
-  tools: Tools
   translated_captions: Translated captions
   translation: Translation
   tts: Text to speech
@@ -267,14 +425,14 @@ services:
 kinds:
   classifier: Classification
   diarization: Diarization
-  embeddings: Embeddings
+  embeddings: Search · Embeddings
   extraction: Extraction
   image: Image
-  llm: LLM
+  llm: Chat
   music: Music
   ocr: OCR
-  reranker: Reranker
-  speech_to_speech: Speech to speech
+  reranker: Search · Reranker
+  speech_to_speech: Translation · Speech to speech
   stt: Speech to text
   translation: Translation
   tts: Text to speech
@@ -285,13 +443,14 @@ states:
   slow: Works, slow
   does_not_start: Does not start
   does_not_fit: Does not fit
+  no_engine: No engine
   discarded: Discarded
   untested: Not tried
 methods:
-  study-2026-12: Study of models and engines
-  nano-2026-12: Tests of queve-nano
-  voice-2026-12: Voice, meetings and translation
-  public-images-2026-12: Short tests of published images
+  study-2026-12: People at once, quality, agents and media
+  nano-2026-12: A quick test of each chat model
+  voice-2026-12: Voice, meetings and translation, at the speed of speech
+  public-images-2026-12: What anyone can download, started again
 metrics:
   accuracy: Right answers
   agent_questions_per_min: 'Questions per minute to an agent that searches'
@@ -318,12 +477,12 @@ metrics:
   judge_coverage: 'Minutes: how much they tell'
   judge_faithfulness: 'Minutes: how true they are'
   knowledge: 'Quality: knowledge'
-  knowledge_es: Knowledge in Spanish
+  knowledge_es: 'Quality: knowledge, asked in Spanish'
   kv_cache_tokens: KV cache
   leaks_en: Answers in English with words of another language
-  leaks_en_reasoning: The same in English, with reasoning
+  leaks_en_reasoning: Answers in English with words of another language, with reasoning
   leaks_es: Answers in Spanish with words of another language
-  leaks_es_reasoning: 'The same in Spanish, reasoning'
+  leaks_es_reasoning: Answers in Spanish with words of another language, with reasoning
   materials_per_hour: Study materials per hour
   median_task_N_sessions: 'Median of an agent task, sessions at once: {n}'
   median_task_mixed: 'Median of an agent task, with other uses'
@@ -355,7 +514,7 @@ metrics:
   s_per_video_720p_81: Seconds per video, 720p, 81 frames
   s_per_video_720p_121: Seconds per video, 720p, 121 frames
   says_missing: Answers that say that the passage is missing
-  says_missing_no_reasoning: Answers that say it is missing, without reasoning
+  says_missing_no_reasoning: Answers that say that the passage is missing, without reasoning
   reranks_per_min: Requests to the reranker per minute
   searches_per_min: Searches per minute
   searches_per_min_shared: Searches per minute, sharing the GPU
@@ -392,10 +551,10 @@ metrics:
   ttft_Nk_1: First token, document of {n}K, 1 user
   ttft_p90_with_agents: First token p90 with agents running
   unsupported: Answers without support that mislead
-  unsupported_no_reasoning: Misleading answers, without reasoning
-  users_follow_up_Nk: Users going on about {n}K
+  unsupported_no_reasoning: Answers without support that mislead, without reasoning
+  users_follow_up_Nk: Users who ask again about a document of {n}K
   users_new_document_Nk: Users with a new document of {n}K
-  users_screening: Users of screening
+  users_screening: Users at once that are in time, first quick test
   users_slo: Users at once that are in time
   users_vision: Users with images
   videos_preferred: Videos preferred by eye

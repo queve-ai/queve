@@ -2,6 +2,7 @@ vllm-nightly-fc695559-mxfp4-mtp3:
   engine: vllm
   version: nightly-fc695559
   image: vllm/vllm-openai:nightly-fc6955592016cc3ab267446c9613936ef35e7823
+  digest: sha256:5b98bd1ff3a05d6769438a24fdf2b700a6a97fd34a2981379d49f8b28c65e903
   model: mistralai/NemoChonk-Nano-95B-A7B-Preview
   format: mxfp4
   gpus: 1

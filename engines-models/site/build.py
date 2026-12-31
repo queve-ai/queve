@@ -48,7 +48,8 @@ FAULT = re.compile(r"\bfaults? (\d+)(?: and (\d+))?", re.IGNORECASE)
 VLLM = (["--shm-size 8g", "-p 127.0.0.1:8000:8000", "-v models:/root/.cache/huggingface", "--entrypoint vllm"],
         ["serve", "--model {model}", "--revision {revision}"])
 LAUNCH = {
-    "vllm": VLLM, "1cat-vllm": VLLM, "vllm-omni": VLLM,
+    # Without memlock, 1Cat reads some tables of the weights from the disk, and it is several times slower.
+    "vllm": VLLM, "1cat-vllm": (["--ulimit memlock=-1", *VLLM[0]], VLLM[1]), "vllm-omni": VLLM,
     "sglang": ([*VLLM[0][:-1], "--entrypoint python3"],
                ["-m sglang.launch_server", "--model-path {model}", "--revision {revision}", "--host 0.0.0.0", "--port 8000"]),
     "llama.cpp": (["-p 127.0.0.1:8000:8080", "-v models:/root/.cache"],
@@ -134,13 +135,22 @@ def _weights(recipe: dict, model: dict, options: list[str]) -> list[dict]:
     found = [main if size is None or "file" in recipe else {**main, "size_gb": size}, *recipe.get("parts", [])]
     speculative = _value(options, "--speculative-config")
     draft = json.loads(speculative).get("model") if speculative else _value(options, "--spec-draft-model", "--speculative-draft-model-path")
-    return [*found, {"role": "draft", "repository": draft}] if draft and draft != recipe["model"] else found
+    if not draft or draft == recipe["model"] or any(part["role"] == "draft" for part in found):
+        return found
+    return [*found, {"role": "draft", "repository": draft}]
 
 
 def capability(card: dict) -> str:
     """The generation of a GPU as nvidia-smi says it (compute_cap): sm_121 is 12.1."""
     digits = card["sm"].removeprefix("sm_")
     return f"{digits[:-1]}.{digits[-1]}"
+
+
+def _container(engine: str) -> dict:
+    """The limits that the container of an engine needs, those of its command: without them it is slower, or it stops."""
+    before = " ".join(LAUNCH.get(engine, ([],))[0])
+    memlock, shared = re.search(r"--ulimit memlock=(-?\d+)", before), re.search(r"--shm-size (\d+)g", before)
+    return {**({"memlock": int(memlock[1])} if memlock else {}), **({"shared_memory_gb": int(shared[1])} if shared else {})}
 
 
 def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
@@ -164,6 +174,7 @@ def recipe_file(gpu: str, name: str, catalog: dict) -> dict:
         "weights": _weights(recipe, model, options),
         "options": options,
         "environment": {key: str(value) for key, value in recipe.get("environment", {}).items()},
+        **({"container": container} if (container := _container(engine)) else {}),
         **({"request": recipe["request"]} if "request" in recipe else {}),
         "runs_code_of_the_model": "--trust-remote-code" in options,
         **({"limits": limits} if (limits := _limits(engine, options)) else {}),

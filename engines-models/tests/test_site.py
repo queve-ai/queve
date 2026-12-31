@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "engines-models" / "site"
@@ -69,6 +70,9 @@ def test_every_word_of_the_data_has_its_name():
     assert set(vocabulary["methods"]) <= set(TEXTS["methods"])
     used = {row["service"] for rows in CATALOG["measures"].values() for row in rows} | set(CATALOG["conclusions"]["services"])
     assert used <= set(TEXTS["services"])
+    # And what each one is, for whoever does not know the word.
+    assert set(CATALOG["conclusions"]["services"]) == set(TEXTS["uses_say"]) == set(TEXTS["uses_more"])
+    assert set(TEXTS["uses_say"]) | set(TEXTS["tests_say"]) == set(TEXTS["services"])
     assert {model["kind"] for model in CATALOG["models"].values()} <= set(TEXTS["kinds"])
     assert {row.get(field) for rows in CATALOG["states"].values() for row in rows for field in ("state", "choice")} - {None} <= set(TEXTS["states"])
     assert {missing for recipes in REPORT["lacks"].values() for its in recipes.values() for missing in its} <= set(TEXTS["lacks"])
@@ -132,6 +136,7 @@ def test_a_command_is_that_of_its_recipe(gpu, name):
     assert words[len(words) - len(options):] == options
     assert any(word.removeprefix("MODEL=").split(":")[0] == recipe["model"] for word in words)
     assert {f"{key}={value}" for key, value in recipe.get("environment", {}).items()} <= set(words)
+    assert ("memlock=-1" in words[:words.index(f"{recipe['image']}@{recipe['digest']}")]) == (recipe["engine"] == "1cat-vllm")
 
 
 def test_a_program_reads_what_each_request_has_to_carry():
@@ -142,6 +147,11 @@ def test_a_program_reads_what_each_request_has_to_carry():
                 assert json.loads(made[f"recipes/{gpu}/{name}.json"]).get("request") == recipe.get("request")
     assert json.loads(made["recipes/rtx-pro-4000-blackwell/ace-step-1.5-xl-turbo/audio.cpp-0.9.9-gguf-bf16.json"])["request"] == {
         "options": {"shift": "3.0", "use_cot_caption": "false"}}
+
+
+def test_a_draft_in_its_own_file_is_said_once():
+    weights = json.loads(site["files"]()["recipes/tesla-v100s/qwen4-35b-a3b/llama.cpp-v1.1.1-gguf-q4_k_m-mtp-official.json"])["weights"]
+    assert [its["role"] for its in weights] == ["model", "draft"] and weights[1]["file"] == "mtp-Qwen4-35B-A3B-Q8_0.gguf"
 
 
 def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
@@ -161,6 +171,14 @@ def test_a_program_finds_every_whole_recipe_and_starts_it_from_its_file():
     first = {(gpu, its["first"]) for gpus in CATALOG["conclusions"]["services"].values() for gpu, its in gpus.items() if "first" in its}
     marked = {(its["gpu"], its["file"].split("/", 2)[2].removesuffix(".json")) for its in listed["recipes"] if "first" in its.get("chosen", {})}
     assert marked and marked == {(gpu, name) for gpu, name in first if name in REPORT["recipe_files"][gpu]}
+
+
+@pytest.mark.parametrize("gpu, name", [(gpu, name) for gpu, names in REPORT["commands"].items() for name in names])
+def test_the_file_of_a_recipe_asks_for_the_same_limits_of_the_container_as_its_command(gpu, name):
+    words, asked = shlex.split(REPORT["commands"][gpu][name].replace("\\\n", "")), REPORT["recipe_files"][gpu][name].get("container", {})
+    given = {option: words[words.index(option) + 1] for option in ("--ulimit", "--shm-size") if option in words}
+    assert given == {**({"--ulimit": f"memlock={asked['memlock']}"} if "memlock" in asked else {}),
+                     **({"--shm-size": f"{asked['shared_memory_gb']}g"} if "shared_memory_gb" in asked else {})}
 
 
 def test_the_file_of_a_recipe_says_its_limits_and_its_draft():
@@ -263,3 +281,19 @@ def test_a_catalog_with_a_fault_is_not_published(monkeypatch):
     monkeypatch.setitem(site["files"].__globals__["CATALOG"], "load", lambda root: wrong)
     with pytest.raises(SystemExit, match="lacks method"):
         site["files"]()
+
+
+def test_the_name_of_a_measure_is_understood_alone():
+    """In a list of axes or over a chart there is nothing before it that says what "the same" is."""
+    here = Path(__file__).resolve().parents[1]
+    names = yaml.safe_load((here / "site/texts.en.yaml").read_text())["metrics"]
+    explained = yaml.safe_load((here / "vocabulary.yaml").read_text())["metrics"]
+    assert [name for name, text in [*names.items(), *explained.items()] if str(text).lower().startswith("the same")] == []
+
+
+def test_no_memory_nor_time_is_better_for_being_more():
+    """The charts say which end is better: what a model takes, in GB, seconds or minutes, is better if it is less."""
+    here = Path(__file__).resolve().parents[1]
+    less = yaml.safe_load((here / "vocabulary.yaml").read_text())["less_is_better"]
+    measures = [json.loads(line) for file in (here / "measures").glob("*.jsonl") for line in file.read_text().splitlines()]
+    assert {re.sub(r"_\d+(k?)(?=_)", r"_N\1", one["metric"]) for one in measures if one["unit"] in ("GB", "s", "min", "ms")} - set(less) == set()

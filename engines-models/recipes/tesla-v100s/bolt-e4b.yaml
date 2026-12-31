@@ -1,3 +1,13 @@
+1cat-vllm-1.6.1-fp16-public-image-minutes:
+  engine: 1cat-vllm
+  version: 1.6.1
+  image: queveai/vllm-volta:1.6.1
+  digest: sha256:6ad419db071add51827a92cf2fe72b05ef830190f455418861fb719cac6ccfa3
+  model: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+  revision: 45cdd367821cb229f1484dfa665954f738f710dc
+  format: fp16
+  gpus: 1
+  options: --enable-prefix-caching --max-model-len 65536 --max-num-seqs 512 --dtype half
 1cat-vllm-1.6.1-fp16-voice-minutes:
   engine: 1cat-vllm
   version: 1.6.1

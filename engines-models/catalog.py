@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent
 NUMBER, WHOLE, TEXT, YES = (int, float), int, str, bool
 
 # The fields of each thing: the ones it must have, and the ones it may have. One that is not there is not known.
-GPU = ({"name": TEXT, "sm": TEXT, "memory_gb": NUMBER, "bandwidth_gb_s": NUMBER, "unified": YES}, {"note": TEXT, "to_know": list})
+GPU = ({"name": TEXT, "architecture": TEXT, "architecture_year": WHOLE, "released": WHOLE, "sm": TEXT, "memory_gb": NUMBER, "bandwidth_gb_s": NUMBER, "unified": YES},
+       {"support": TEXT, "note": TEXT, "to_know": list})
 MODEL = ({"name": TEXT, "kind": TEXT},
          {"short": TEXT, "parameters_b": NUMBER, "active_b": NUMBER, "license": TEXT, "note": TEXT, "weights": list})
 SHORT = 20      # The letters of a name that fits beside a bar of a chart
@@ -37,7 +38,7 @@ MEASURE = ({"recipe": TEXT, "service": TEXT, "metric": TEXT, "value": NUMBER, "u
 STATE = ({"model": TEXT, "state": TEXT, "gpus": WHOLE, "method": TEXT, "source": TEXT},
          {"choice": TEXT, "engine": TEXT, "version": TEXT, "format": TEXT, "note": TEXT})
 CONCLUSION = ({"why": TEXT, "evidence": list, "date": TEXT},
-              {"first": TEXT, "public": TEXT, "others": list, "not_measured": TEXT})
+              {"first": TEXT, "public": TEXT, "none": YES, "others": list, "not_measured": TEXT})
 OTHER = ({"recipe": TEXT, "when": TEXT}, {})
 LESSON = ({"lesson": TEXT, "evidence": list, "date": TEXT}, {})
 EVIDENCE = ({"recipe": TEXT, "measure": TEXT}, {"condition": TEXT})
@@ -146,6 +147,10 @@ def _recipes(catalog: dict, words: dict) -> list[str]:
                 wrong.append(f"{where}: <a model of models/>/<lower case, digits, dots and hyphens> is expected")
             if "revision" in recipe and "model" not in recipe or "digest" in recipe and "image" not in recipe and len(recipe["digest"]) == 71:
                 wrong.append(f"{where}: a revision without its model, or a digest without its image")
+            # A program can only download what the recipe lists.
+            listed = {its.get("file", "").rpartition("/")[2] for its in (recipe, *recipe.get("parts", []))}
+            wrong += [f"{where}: {word} is expected in its parts" for word in str(recipe.get("options", "")).split()
+                      if "digest" in recipe and word.endswith((".gguf", ".safetensors")) and word not in listed]
     return wrong
 
 
@@ -156,7 +161,7 @@ def _points(what: str, row: dict, gpu: str, catalog: dict) -> list[str]:
         wrong.append(f"there is no recipe {row.get('recipe')}")
     if what == "states" and row.get("model") not in catalog["models"]:
         wrong.append(f"there is no model {row.get('model')}")
-    if row.get("state") in ("does_not_fit", "does_not_start") and not row.get("note"):
+    if row.get("state") in ("does_not_fit", "does_not_start", "no_engine") and not row.get("note"):
         wrong.append("why is expected, in its note")
     return wrong
 
@@ -207,8 +212,12 @@ def _conclusion(its: dict, gpu: str, where: str, catalog: dict, words: dict) -> 
     recipes = catalog["recipes"].get(gpu, {})
     named = [its.get("first"), its.get("public"), *(o.get("recipe") for o in its.get("others", []) if isinstance(o, dict))]
     wrong += [f"{where}: there is no recipe {name}" for name in named if name is not None and name not in recipes]
-    if "first" not in its and not its.get("not_measured") and not its.get("others"):
-        wrong.append(f"{where}: without a first, others or what is not measured is expected")
+    if its.get("none") and any(name is not None for name in named):
+        wrong.append(f"{where}: none, and it names a recipe")
+    if "first" not in its and not any(its.get(name) for name in ("none", "others", "not_measured")):
+        wrong.append(f"{where}: without a first, none, others or what is not measured is expected")
+    wrong += [f"{where}: nobody else can start {name}: an image with its digest is expected" for name in named
+              if name in recipes and not (recipes[name].get("image") and recipes[name].get("digest") and recipes[name].get("image_published") is not False)]
     if recipes.get(its.get("first"), {}).get("published") is False and "public" not in its:
         wrong.append(f"{where}: nobody else can download the weights of its first: public is expected")
     if recipes.get(its.get("public"), {}).get("published") is False:
@@ -240,6 +249,10 @@ def problems(catalog: dict) -> list[str]:
     wrong += _things(catalog, words) + _recipes(catalog, words)
     wrong += _rows("measures", MEASURE, catalog, words) + _rows("states", STATE, catalog, words)
     wrong += _conclusions(catalog, words)
+    for gpu, rows in catalog["measures"].items():
+        with_state = {row.get("model") for row in catalog["states"].get(gpu, []) if row.get("state") != "untested"}
+        measured = {str(row.get("recipe")).split("/")[0] for row in rows}
+        wrong += [f"states/{gpu}: {model} was measured, and its state is not said" for model in sorted(measured - with_state)]
     for what in ("recipes", "measures", "states"):
         wrong += [f"{what}/{gpu}: there is no such GPU in gpus/" for gpu in catalog[what] if gpu not in catalog["gpus"]]
     return wrong

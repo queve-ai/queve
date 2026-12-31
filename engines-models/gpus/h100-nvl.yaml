@@ -1,4 +1,7 @@
 name: NVIDIA H100 NVL
+architecture: Hopper
+architecture_year: 2022
+released: 2023
 sm: sm_90
 memory_gb: 94
 bandwidth_gb_s: 3900

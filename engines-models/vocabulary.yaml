@@ -2,36 +2,33 @@
 methods:
   study-2026-12:
     name: The study of models and engines of December 2026
-    how: 'The bench of the study: loads of users with texts of a known length, within an SLO (each user at 20 tok/s
-      or more, and the first token in time), and quality, agents and media benches. The condition of each measure
-      says its load.'
+    how: 'Loads of users with texts of a known length, and how many the model serves in time: each one at 20 tok/s or more, and the first
+      token soon. Besides, tests of quality, of agents and of images, sound and documents. The condition of each figure says its load.'
   nano-2026-12:
-    name: The tests of queve-nano of December 2026
-    how: 'One test of each model, to choose and to notice that something is wrong: one person, then 16 requests at
-      once, a long text, and a person who asks while 40 flexible requests wait. The one person asked to count from 1 to
-      60 in words, which is very easy to foresee: with a draft model it goes 1.4 to 1.7 times as fast as with normal text,
-      so tok_s_1 of this method is not that of a real use.'
+    name: The quick tests of December 2026
+    how: 'One test of each model, to notice that something is wrong: one person, then 16 requests at once, a long text, and a person who
+      asks while 40 requests wait. The one person asked to count from 1 to 60 in words, which is very easy to foresee: with a
+      draft model it goes 1.4 to 1.7 times as fast as with normal text. It is not the speed of a real use, so it is in the tables and not in the charts.'
   voice-2026-12:
     name: The tests of voice, meetings and translation of December 2026
-    how: 'Each model on its own server, and a client that plays audio at its real speed or sends requests, with more and more
-      at once (1, 2, 4... up to 256). A session is one person who speaks without pause (or one who listens, in tts; or one meeting,
-      in live_minutes), and what it holds is the most at once that meet the SLO: captions, 95 % of the words stable within
-      1.5 s and the end of each sentence within 2 s, without falling behind; translated_captions, the translated line within 3 s of the end of the
-      phrase (p95); translation, 0.5 s added (p95); tts, the first audio within 0.5 s (p95) and 1 s of gaps per minute at most;
-      voice_translation, the voice starts within 4 s (p95); live_minutes, up to date within 90 s (p95); and no failed request in any of them.
-      Recordings and minutes of a whole meeting have no SLO, only their speed. The sentences are of FLEURS, read, not
-      spoken. The meetings in Spanish are made of read sentences, and those in English are real. The quality with one session comes from few minutes
-      of audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
+    how: 'A client plays audio at its real speed or sends requests, with more and more at once (1, 2, 4... up to 256). A session is one person
+      who speaks without pause, one who listens (text to speech) or one meeting (live minutes). What a model holds is the most sessions at
+      once that are in time, with no failed request. Captions: 95 % of the words stable within 1.5 s, and the end of each sentence within 2 s. Translated
+      captions: the line within 3 s of the end of the phrase. Translation: 0.5 s added. Text to speech: the first audio within 0.5 s, and 1 s of
+      gaps per minute at most. Voice translation: the voice starts within 4 s. Live minutes: up to date within 90 s. All of them in 95 % of the cases.
+      Recordings and minutes of a whole meeting have no limit, only their speed. The sentences are of FLEURS, read, not spoken. The meetings in
+      Spanish are made of read sentences, and those in English (AMI and NOTSOFAR) are real. The quality with one session comes from few minutes of
+      audio: small differences say nothing. Qwen3.6 35B scores the minutes, the same judge for all.'
   public-images-2026-12:
-    name: Short tests of published images, December 2026
-    how: 'Each model on its own server, started with an image and weights that anyone can download, and asked through its
-      HTTP API: from some 20 s to 5 min of load, one test of each. It says that it works and about how fast; it says
-      nothing of hours of use. The quality, where there is one, is that of the bench of the study, with its same inputs.'
+    name: Published images and weights, started again, December 2026
+    how: 'Models started again from an image and weights that anyone can download, to check that they work and give the same: from some 20 s to 5 min of
+      load, with the same inputs as the tests above. It says nothing of hours of use.'
 states:
   works: It runs, within the SLO
   slow: It runs, but it does not reach the SLO with real use, or only for one or two users
-  does_not_fit: Its memory is not enough
+  does_not_fit: 'Its memory is not enough: seen when starting it or, if the note says so, by the size of its weights'
   does_not_start: It fails when it starts, or its smoke test
+  no_engine: The engine that serves it does not run on this GPU, or does not have the model for it
   untested: Nobody has run it
 choices:
   discarded: 'Tried or looked at, and left out: the note says why'
@@ -85,7 +82,6 @@ services:
 - search
 - stt
 - text
-- tools
 - translated_captions
 - translation
 - tts
@@ -159,9 +155,9 @@ metrics:
   knowledge_es: 'Quality bench: knowledge, asked in Spanish'
   kv_cache_tokens: Tokens that fit in the KV cache
   leaks_en: Answers in English with words of another language
-  leaks_en_reasoning: The same, with reasoning
+  leaks_en_reasoning: Answers in English with words of another language, with reasoning
   leaks_es: Answers in Spanish with words of another language
-  leaks_es_reasoning: The same, with reasoning
+  leaks_es_reasoning: Answers in Spanish with words of another language, with reasoning
   materials_per_hour: Study materials (quizzes, flashcards) made per hour, in batch
   median_task_N_sessions: Median time of an agent task, with N sessions at once
   median_task_mixed: Median time of an agent task with other uses at the same time
@@ -180,7 +176,7 @@ metrics:
   prefill_tok_s: Tokens of the input read per second
   priority_wait: Time that an interactive request takes when the engine is full of flexible ones
   questions_per_min: Questions per minute of a chat that has the whole documents in its prompt, without reasoning
-  questions_per_min_reasoning: The same, with reasoning
+  questions_per_min_reasoning: Questions per minute of a chat that has the whole documents in its prompt, with reasoning
   reasoning: 'Quality bench: reasoning'
   reference_recall: Items of the minutes written by a person that are in these
   rtf: 'Real-time factor: seconds of work per second of audio; less than 1 is faster than real time'
@@ -193,7 +189,7 @@ metrics:
   s_per_video_720p_81: Seconds per video of 81 frames at 1280x704
   s_per_video_720p_121: Seconds per video of 121 frames at 1280x704
   says_missing: Answers that say that the passage they need is not there, with reasoning
-  says_missing_no_reasoning: The same, without reasoning
+  says_missing_no_reasoning: Answers that say that the passage they need is not there, without reasoning
   reranks_per_min: Requests to a reranker per minute; how many passages each one has, its condition says
   searches_per_min: Searches of passages per minute; what each one does, its condition says
   searches_per_min_shared: Searches per minute with other services on the GPU
@@ -204,8 +200,8 @@ metrics:
   solved_6_seeds: Agent tasks solved in six passes with different seeds
   solved_8_tasks: Agent tasks solved of a set of eight small ones
   solved_N_sessions: Agent tasks solved with N sessions at once
-  solved_N_sessions_no_limit: The same, without a time limit per task
-  solved_N_sessions_no_reasoning: The same, with the reasoning off
+  solved_N_sessions_no_limit: Agent tasks solved with N sessions at once, without a time limit per task
+  solved_N_sessions_no_reasoning: Agent tasks solved with N sessions at once, with the reasoning off
   solved_mixed: Agent tasks solved with chat at the same time
   solved_no_limit: Agent tasks solved without a time limit per task
   solved_round: Agent tasks solved in rounds of 20 with chat and RAG at the same time
@@ -213,8 +209,8 @@ metrics:
   songs_preferred: Songs with lyrics that one listener preferred by ear to those of another model, without knowing which was which
   stability_failed_requests: Requests that failed in a test of hours
   tasks_per_hour: Agent tasks solved per hour
-  tasks_per_hour_no_limit: The same, without a time limit per task
-  tasks_per_hour_whole_batch: The same, counting until the last task of the batch ends
+  tasks_per_hour_no_limit: Agent tasks solved per hour, without a time limit per task
+  tasks_per_hour_whole_batch: Agent tasks solved per hour, counting until the last task of the batch ends
   text_read: Tokens of the longest text that a test read
   text_similarity: How alike the text of an image is to the one asked for
   tok_s_1: Tokens per second with one user
@@ -230,7 +226,7 @@ metrics:
   ttft_Nk_1: Time to the first token of a new document of N thousand tokens, one user
   ttft_p90_with_agents: Time to the first token of the chat, p90, with agents running
   unsupported: Answers that state something without support that misleads, with reasoning
-  unsupported_no_reasoning: The same, without reasoning
+  unsupported_no_reasoning: Answers that state something without support that misleads, without reasoning
   users_follow_up_Nk: Users at once who go on asking about a document of N thousand tokens, within the SLO
   users_new_document_Nk: Users at once who paste a new document of N thousand tokens and get the first token in time
   users_screening: Users at once within the SLO, in the screening profile (2,000 tokens in, 500 out)
@@ -243,8 +239,8 @@ metrics:
   wer_en: Word error rate in English
   wer_es: Word error rate in Spanish
   wer_lyrics: Word error rate of the lyrics sung in the songs, transcribed again
-  wer_lyrics_8_songs: The same, in only 8 of the songs
-  wer_lyrics_median: The same, of the song in the middle, so that one song that the transcriber spoils does not decide
+  wer_lyrics_8_songs: Word error rate of the lyrics sung in the songs, transcribed again, in only 8 of the songs
+  wer_lyrics_median: Word error rate of the lyrics sung, transcribed again, of the song in the middle, so that one song that the transcriber spoils does not decide
   weights_gb: Memory that only the weights take, without the cache nor the rest of the service
   wer_round_trip: Word error rate of the speech made from sentences, transcribed again
   wer_round_trip_dialogue: Word error rate of the speech made from dialogues, transcribed again
@@ -259,7 +255,6 @@ conditions_vary:
   pieces_without_voice: By ear or with a program that separates the voice, and the settings of the request change
   s_per_video_480p: The length of the video changes, or it is not said
   solved_N_sessions: The version of OpenCode and the time limit per task are not the same in all of them
-  wer_lyrics: The transcriber changes, and some have a voice filter that skips singing
   wer_lyrics_median: The transcriber changes, and the same song changes much from one run to another
   tasks_per_hour: How many sessions at once and the time limit per task change
 # The metrics in which less is better. In the others, more is.
@@ -310,3 +305,4 @@ less_is_better:
 - wer_lyrics_median
 - wer_round_trip
 - wer_round_trip_dialogue
+- weights_gb

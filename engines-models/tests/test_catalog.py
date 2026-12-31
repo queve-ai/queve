@@ -27,6 +27,12 @@ def test_engines_is_well_written():
     assert module["problems"](CATALOG) == []
 
 
+def test_the_gpus_are_named_in_the_same_way():
+    """All with their maker, and none came out before its architecture."""
+    assert [gpu["name"] for gpu in CATALOG["gpus"].values() if not gpu["name"].startswith("NVIDIA ")] == []
+    assert [gpu["name"] for gpu in CATALOG["gpus"].values() if gpu["released"] < gpu["architecture_year"]] == []
+
+
 def test_engines_names_no_machine_nor_person():
     found = [f"{path.relative_to(ROOT)}:{i}: {match[0]}" for path in sorted(ENGINES.rglob("*"))
              if TESTS not in path.parents and path.suffix in (".yaml", ".jsonl", ".md", ".py", ".html")
@@ -51,6 +57,7 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: c["measures"][GPU].append(dict(c["measures"][GPU][0])), "twice"),
     (lambda c: c["states"][GPU].append({**c["states"][GPU][0], "state": "slow"}), "twice"),
     (lambda c: c["states"][GPU][0].update(state="does_not_fit", note=""), "why is expected"),
+    (lambda c: c["states"].update({GPU: [one for one in c["states"][GPU] if one["model"] != MODEL]}), "was measured, and its state is not said"),
     (lambda c: recipe(c).update(port=8000), "port is not one of its fields"),
     (lambda c: recipe(c).update(digest="latest"), "digest"),
     (lambda c: c["models"][MODEL].update(kind="robot"), "is not in vocabulary.yaml"),
@@ -67,6 +74,12 @@ def conclusion(catalog: dict, service: str = "chat", gpu: str = GPU) -> dict:
     (lambda c: c["recipes"]["rtx-pro-4000-blackwell"][conclusion(c, "agents", "rtx-pro-4000-blackwell")["first"]].update(published=False),
      "public is expected"),
     (lambda c: conclusion(c, "voice_translation").pop("others"), "without a first"),
+    (lambda c: c["recipes"][GPU][conclusion(c, "ocr")["first"]].pop("parts"), "is expected in its parts"),
+    (lambda c: c["recipes"][GPU][conclusion(c)["first"]].pop("digest"), "an image with its digest is expected"),
+    (lambda c: c["recipes"][GPU][conclusion(c)["others"][0]["recipe"]].pop("image"), "an image with its digest is expected"),
+    (lambda c: c["recipes"][GPU][conclusion(c)["first"]].update(image_published=False), "an image with its digest is expected"),
+    (lambda c: conclusion(c, "video", "gb10").pop("none"), "without a first"),
+    (lambda c: conclusion(c).update(none=True), "none, and it names a recipe"),
     (lambda c: c["conclusions"]["lessons"]["pairs"]["evidence"][0].pop("gpu"), "lacks gpu"),
 ])
 def test_what_the_check_refuses(change, why):
