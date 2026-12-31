@@ -1,3 +1,4 @@
 name: Puzzle 75B
 kind: llm
 parameters_b: 75
+license: openmdw-1.1

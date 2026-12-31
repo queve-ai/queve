@@ -1,2 +1,3 @@
 name: Whisper large-v3
 kind: stt
+license: apache-2.0

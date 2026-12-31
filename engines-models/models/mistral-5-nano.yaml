@@ -3,6 +3,7 @@ short: Mistral 5 Nano
 kind: llm
 parameters_b: 95
 active_b: 7
+license: mistral-5-ecosystem-open-weight-license
 note: 'Mixture of experts. For evaluation: its license asks for an agreement to offer it as a service'
 weights:
 - repository: mistralai/NemoChonk-Nano-95B-A7B-Preview

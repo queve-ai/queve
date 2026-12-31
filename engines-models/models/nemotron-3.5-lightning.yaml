@@ -3,6 +3,7 @@ short: Nemotron Lightning
 kind: llm
 parameters_b: 30
 active_b: 3
+license: openmdw-1.1
 note: Hybrid with Mamba, mixture of experts
 weights:
 - repository: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
